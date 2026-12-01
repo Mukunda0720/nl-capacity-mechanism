@@ -24,3 +24,6 @@ data/raw/checksums.json
 results/run.log
 results/*_run.txt
 .claude/
+# report build intermediates
+report/report.tex
+report/report.log

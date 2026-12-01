@@ -9,6 +9,7 @@ import ui
 
 def render() -> None:
     ui.headline("How it works, in one picture")
+    st.markdown(f"Full method, results and sources: [study report (PDF)]({ui.REPO_URL}/blob/main/report/report.pdf).")
     ui.chain([
         ("Queue and CBS", "Inputs", "TenneT and Netbeheer queue, CBS 5.7 TWh in 2025"),
         ("Data-centre draws", "10,000", "Build chances, lead times, utilisation"),

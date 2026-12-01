@@ -8,13 +8,20 @@ models. All data is public. Euros are per year and exclude VAT unless stated.
 Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https://github.com/Mukunda0720/nl-capacity-mechanism. Author: Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft), December 2026.
 [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments welcome.
 
+**Full study report (PDF, 87 pages):** [report/report.pdf](report/report.pdf). Source in
+[report/report.md](report/report.md), rebuilt with `python report/build.py`.
+
 ## Three findings
 
-**1. The queue does not reach MVZ high.** MVZ high needs about **1,100 MW** of new data-centre load running by
-2030. Visible routes (time-bound connection sites) give about **210 MW**. MVZ low needs about **627 MW**, three
-times what visible routes give. MVZ low for 2030 sits above the model's P90.
-*Caveat: this counts load beyond today's contracts, and it counts all MVZ "Datacenters & ICT" growth as data
-centres.*
+**1. The visible queue routes do not reach MVZ high.** On the routes visible in public data, MVZ high would need
+about **1,090 MW** (P10 to P90: 1,020 to 1,290 MW) of new data-centre load running by 2030 beyond the model's
+median draw. Visible routes (time-bound connection sites) give about **210 MW**. MVZ low would need about
+**630 MW**. Both MVZ paths sit above every draw. This holds only if no other route opens: if the queue outside the
+seven congested areas connected within about **4.6 years**, the median draw would reach MVZ low. A larger unused
+contracted pool of the existing fleet (2.1 or 3.0 GW instead of 0.5 to 1.2 GW) lifts 2030 growth from about 430 MW
+to 540 or 560 MW, but no draw reaches MVZ low unless the fleet fills that pool two to four times faster than CBS
+measured in 2025.
+*Caveat: conditional on the public queue evidence. It counts all MVZ "Datacenters & ICT" growth as data centres.*
 
 **2. The 400 MW is a threshold, not a fixed need.** In TenneT's coordinated run the Netherlands adds 0.4 GW. That
 need disappears as long as new data-centre load running by 2030 stays below **X = 160 to 490 MW** (P50, ICT share
@@ -134,7 +141,7 @@ every MW is then paid net-CONE.
 **Item 7.** Elia's site refuses scripts, so the six Elia auction PDFs must be saved by hand. The ElaadNL profiles
 are exports from its online generator. See "Rebuild the data" in `DATA_SOURCES.md`.
 
-Tests: `python -m pytest` runs 40 tests. Tests that need raw data skip when it is missing.
+Tests: `python -m pytest` runs 47 tests. Tests that need raw data skip when it is missing.
 
 ## Limits
 

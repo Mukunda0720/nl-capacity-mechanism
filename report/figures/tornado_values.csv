@@ -1,0 +1,9 @@
+assumption,a,b,lo,hi,base,span
+Energy-market share of existing units (0.25 / 0.75),17.16,17.16,17.16,17.16,17.16,0.0
+Global price cap 1.25 x net CONE,17.16,17.16,17.16,17.16,17.16,0.0
+New OCGT energy rent (0% / 40%),17.21,17.03,17.03,17.21,17.16,0.18
+Sloped curve width (0.25 / 1 GW),17.05,17.4,17.05,17.4,17.16,0.35
+Derating: Elia-style instead of MVZ,20.32,17.16,17.16,20.32,17.16,3.15
+R3 window weights (steep / peak only),18.3,21.99,18.3,21.99,17.16,3.68
+Closing gas earns nothing in the market,22.74,17.16,17.16,22.74,17.16,5.58
+Closing gas kept (0% / 50%),29.31,17.16,17.16,29.31,17.16,12.15
