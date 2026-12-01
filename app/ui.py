@@ -98,6 +98,19 @@ GLOSSARY = {
     "R3": "Planned tariff windows. Small users pay by ACM's time-of-use windows. Large users stay on R2.",
     "Threshold X": "Extra new data-centre load by 2030 that the coordinated run can absorb before the Dutch 400 MW "
                    "comes back.",
+    "CISAF band": "The Commission's target model sets the main auction, four to six years ahead, at 75% to 90% of "
+                  "the estimated target demand (C/2025/3602, Annex I, criterion 10). The rest is bought closer to "
+                  "delivery.",
+    "Compliant baseline": "Buy 90% of the MVZ high volume at T-4 and top up to MVZ high at T-1. The compliant "
+                          "policy closest to buying all of MVZ high at T-4.",
+    "Bid rule": "How existing units bid: the share of their fixed costs they recover in the energy market. Our "
+                "default is 0.5. A rule calibrated to Belgian bids gives 0.28 and higher bids.",
+    "System resource cost": "What the whole system spends: the auction cost paid by consumers plus what data "
+                            "centres spend on their own capacity or lose in curtailed computing.",
+    "Transfer": "A cost that moves from one group to another without changing the system's total, such as data "
+                "centres paying for capacity that consumers paid for before.",
+    "CBS trigger": "The CBS-measured data-centre use in 2030 at which the Dutch need in TenneT's coordinated run "
+                   "returns: about 10.8 to 13.7 TWh. It rests only on TenneT's runs and the identity.",
     "Identity": "Flat data-centre load and perfectly firm capacity cancel hour by hour. 1 MW less load means 1 MW "
                 "less firm capacity (MVZ 2026 footnote 20).",
 }

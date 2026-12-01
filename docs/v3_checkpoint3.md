@@ -110,7 +110,7 @@ These are sloped-design results, default / Belgian. "All new sites" means every 
 
 ## C3. A forecast-risk charge on queue holders (Exploratory)
 
-**Finding first.** A queue charge cleans the queue but barely moves the over-forecast cost. At an Ohio-level exit (57% of queued MW) the over-forecast cost of buying all of MVZ high at T-4 falls by only 20, at both ends of the bid rule (195 to 175, 53 to 32). The auction is sized on MVZ, not on the queue. A 590 MW drop in the forecast does not cross the closing-gas step that sets most of the cost. The lever is the target that sizes the auction, and under CISAF the size of the T-1 top-up.
+**Finding first.** A queue charge cleans the queue but barely moves the over-forecast cost. At an Ohio-level exit (57% of queued MW) the over-forecast cost of buying all of MVZ high at T-4 falls by only 20 to 21, at both ends of the bid rule (195 to 175, 53 to 32). The auction is sized on MVZ, not on the queue. A 590 MW drop in the forecast does not cross the closing-gas step that sets most of the cost. The lever is the target that sizes the auction, and under CISAF the size of the T-1 top-up.
 
 ### Evidence (Sourced)
 

@@ -13,6 +13,27 @@ RULES = [("Energy share", "R0 per kWh"), ("Planned tariff windows", "R3"),
          ("Cost-reflective scarcity", "R2 combined"), ("NL single node", "R2 NL single node")]
 
 
+def compliant_costs(s: dict, p: pd.Series) -> tuple[tuple[float, ...], str]:
+    """Cost basis for the euros on this page. The compliant baseline (90% of MVZ high at T-4, top-up to MVZ high at
+    T-1) at both ends of the bid rule, when the view allows it. Otherwise the grid's reference cost."""
+    basis = st.session_state.get("hh_basis", "compliant")
+    ok = (s["design"] in ("sloped", "stepped") and s["cap"] == "none" and s["extra"] == 0 and s["ict"] == 0.0
+          and s["policy"] == dm.POLICIES[0])
+    if basis == "compliant" and ok:
+        d = ui.csv("v3_cisaf_policies.csv")
+        d = d[(d.case == s["case"]) & (d.design == ("sloped" if s["design"] == "sloped" else "clear")) & d.t1_new
+              & (d.policy == "MVZ high target, 90.0% at T-4, top-up to MVZ high")].set_index("bid_rule").total
+        return (float(d["default"]), float(d["Belgian-calibrated"])),             "compliant baseline, default to Belgian-calibrated bid rule"
+    note = "reference: all of MVZ high at T-4" + ("" if basis != "compliant" else
+                                                  " (the compliant baseline is shown only for the default view)")
+    return (float(p.cost),), note
+
+
+def two(f, costs) -> str:
+    v = [f(c) for c in costs]
+    return ui.eur(v[0]) if len(v) == 1 or ui.eur(min(v)) == ui.eur(max(v)) else ui.rng(min(v), max(v), "EUR")
+
+
 def render() -> None:
     ui.headline("Households would pay more than their share of electricity, and the tariff rule decides which "
                 "flexibility pays", robust="households")
@@ -22,22 +43,25 @@ def render() -> None:
                           fmt=lambda v: "Planned tariff windows" if v == "R3" else "Cost-reflective scarcity")
     with c[1]:
         vat = ui.control("toggle", "vat", "Include 21% VAT")
+        st.segmented_control("Cost basis", ["compliant", "reference"], default="compliant", key="hh_basis",
+                             format_func=lambda v: "CISAF-compliant" if v == "compliant" else "Reference (all at T-4)")
     with c[2]:
-        ui.terms("R2", "R3", "Over-forecast cost")
+        ui.terms("R2", "R3", "Over-forecast cost", "Compliant baseline", "Bid rule")
     s = calc.state()
     p = calc.current()
+    costs, basis = compliant_costs(s, p)
     vtxt = "including VAT" if vat else "excluding VAT"
     ui.showing(ui.CASE_SHORT[s["case"]], ui.DESIGN_SHORT[s["design"]], ui.CAP_SHORT[s["cap"]],
-               ui.RULE_SHORT[rule], ui.extra_text(s["extra"]), vtxt)
+               ui.RULE_SHORT[rule], ui.extra_text(s["extra"]), vtxt, basis)
 
     dc = calc.dc_twh()
     sh = {k: dm.shares(k, dc) for _, k in RULES}
     e, s3, s2 = sh["R0 per kWh"]["households"], sh["R3"]["households"], sh["R2 combined"]["households"]
     base = dm.archetypes()[0]
     ui.metrics([
-        ("Average household", f"{ui.eur(calc.hh_eur(p.cost, rule, vat))} a year",
+        ("Average household", f"{two(lambda c: calc.hh_eur(c, rule, vat), costs)} a year",
          f"{ui.RULE_SHORT[rule].capitalize()}, {vtxt}. The average includes heat pumps and EVs."),
-        ("Household without heat pump or EV", f"{ui.eur(calc.arch_eur(p.cost, rule, base, vat))} a year",
+        ("Household without heat pump or EV", f"{two(lambda c: calc.arch_eur(c, rule, base, vat), costs)} a year",
          "2,650 kWh a year, standard profile."),
         ("Households' share of cost", ui.rng(s3, s2, "%"), f"Energy share {ui.pct(e)}."),
     ])
@@ -73,22 +97,25 @@ def render() -> None:
         a, b = st.columns([1, 2])
         with a:
             arch = ui.control("select", "arch", "Household", dm.archetypes())
-            st.metric(f"Pays a year, {ui.RULE_SHORT[rule]}", ui.eur(calc.arch_eur(p.cost, rule, arch, vat)),
+            st.metric(f"Pays a year, {ui.RULE_SHORT[rule]}", two(lambda c: calc.arch_eur(c, rule, arch, vat), costs),
                       help=vtxt.capitalize() + ".")
         with b:
-            sv = calc.lever_savings(p.cost, rule, vat)
+            sv = calc.lever_savings(costs[0], rule, vat)
+            sv_b = calc.lever_savings(costs[-1], rule, vat)
             best = max(sv, key=sv.get)
             fig = go.Figure(go.Bar(y=list(sv), x=list(sv.values()), orientation="h",
                                    marker_color=[ui.BLUE if k == best else ui.LIGHT_GREY for k in sv],
-                                   text=[ui.eur(v) for v in sv.values()], textposition="outside",
+                                   text=[two(lambda c, k=k: c, (sv[k], sv_b[k])) for k in sv], textposition="outside",
                                    hovertemplate="%{y}: saves EUR %{x:.1f} a year<extra></extra>"))
             fig.update_yaxes(autorange="reversed")
-            fig.update_xaxes(title_text=f"Saving a year (EUR, {vtxt})", range=[0, max(sv.values()) * 1.35 + 0.5])
+            fig.update_xaxes(title_text=f"Saving a year (EUR, {vtxt}), default bid rule. Label shows both ends",
+                             range=[0, max(max(sv.values()), max(sv_b.values())) * 1.6 + 0.5])
             st.markdown(f"**Under {ui.RULE_SHORT[rule]}, {best[0].lower() + best[1:]} saves the most**")
             st.plotly_chart(ui.style(fig, 220), config=ui.PLOTLY_CONFIG, width="stretch")
-    l3 = calc.lever_savings(p.cost, "R3", vat)
-    st.markdown(f"Under the planned windows a home battery saves about {ui.eur(l3['Home battery (with PV)'])} a "
-                f"year, smart EV charging only {ui.eur(l3['Smart EV charging'])}.")
+    l3 = [calc.lever_savings(c, "R3", vat) for c in costs]
+    st.markdown(f"Under the planned windows a home battery saves about "
+                f"{two(lambda x: x, [l['Home battery (with PV)'] for l in l3])} a year, smart EV charging only "
+                f"{two(lambda x: x, [l['Smart EV charging'] for l in l3])}.")
     bt = ui.csv("allocation_bootstrap_ranking.csv").set_index("rule")
     st.caption(f"Robustness: across 10,000 resamples of the 36 weather years, the battery beats smart EV charging in "
                f"{bt.loc['R2 combined'].share_resamples_battery_wins * 100:.2f}% under cost-reflective scarcity and "
@@ -107,11 +134,13 @@ def render() -> None:
                                           for g in ui.GROUPS}})
     arch_rows = {"Household": dm.archetypes()}
     for lab, k in RULES:
-        arch_rows[f"{lab} (EUR)"] = [calc.arch_eur(p.cost, k, x, vat) for x in dm.archetypes()]
+        arch_rows[f"{lab} (EUR)"] = [calc.arch_eur(costs[0], k, x, vat) for x in dm.archetypes()]
     t2 = pd.DataFrame(arch_rows)
     ui.numbers([("Group shares", t1, {c: "%.1f%%" for c in t1.columns[1:]}),
                 (f"Euros a year per household ({vtxt})", t2, {c: "%.1f" for c in t2.columns[1:]})])
     ui.caveats([
+        "The compliant baseline buys 90% of MVZ high at T-4 and tops up to MVZ high at T-1. The reference buys all "
+        "of it at T-4, which the Commission's band does not allow, but it isolates the over-forecast cost.",
         "ACM's window weights are not yet public. The planned-windows rule uses linear weights 1 to 5.",
         "Large users stay on cost-reflective scarcity under the planned windows.",
         "Costs are means over 2,000 data-centre draws for the view in the Showing line.",

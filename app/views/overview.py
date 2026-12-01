@@ -15,10 +15,42 @@ def _mini(fig: go.Figure, height: int = 130) -> None:
     st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch")
 
 
+def cbs_gauge() -> None:
+    """The CBS trigger as a gauge: measured use, our model, the back-test-corrected model, and the trigger band."""
+    trig = ui.csv("v3_cbs_trigger.csv")
+    t = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share").cbs_trigger_twh
+    lo, hi = float(t.loc[0.25]), float(t.loc[0.0])
+    bt = ui.csv("v3_backtest_corrected.csv").set_index("correction")
+    m0, m1 = float(bt.loc["model as published", "dc_2030_p50"]), float(bt.loc["mean", "dc_2030_p50"])
+    b10, b90 = float(bt.loc["mean", "dc_2030_p10"]), float(bt.loc["mean", "dc_2030_p90"])
+    cbs25, mvz = 5.664, 20.0
+    with st.container(border=True):
+        st.markdown(ui.badge_md("threshold") + " **The first thing to watch: CBS data-centre use against the trigger**")
+        fig = go.Figure()
+        fig.add_shape(type="rect", x0=lo, x1=hi, y0=0, y1=1, fillcolor="rgba(213,94,0,0.18)", line_width=0)
+        fig.add_annotation(x=(lo + hi) / 2, y=1.0, yanchor="bottom", showarrow=False,
+                           text=f"<b>Trigger {lo:.1f} to {hi:.1f} TWh</b>", font=dict(color=ui.VERMILLION, size=13))
+        fig.add_shape(type="line", x0=b10, x1=b90, y0=0.35, y1=0.35, line=dict(color=ui.SKY, width=8))
+        pts = [(cbs25, 0.7, "CBS 2025: 5.7", ui.INK, "square"), (m0, 0.35, f"Model 2030: {m0:.1f}", ui.BLUE, "circle"),
+               (m1, 0.35, f"Back-test-corrected: {m1:.1f}", ui.SKY, "diamond"),
+               (mvz, 0.7, "MVZ high 2030: 20.0", ui.MVZ_HIGH, "triangle-up")]
+        for x, y, lab, col, sym in pts:
+            fig.add_trace(go.Scatter(x=[x], y=[y], mode="markers+text", marker=dict(color=col, size=13, symbol=sym),
+                                     text=[lab], textposition="bottom center", textfont=dict(size=12, color=ui.INK),
+                                     hovertemplate=lab + " TWh<extra></extra>"))
+        fig.update_yaxes(visible=False, range=[-0.15, 1.25])
+        fig.update_xaxes(title_text="Data-centre electricity use (TWh a year)", range=[4, 21.5], title_font_size=12)
+        _mini(fig, 190)
+        st.caption(f"In TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured use passes "
+                   f"about {lo:.1f} to {hi:.1f} TWh in 2030. The light bar is the back-test-corrected P10 to P90 "
+                   f"({b10:.1f} to {b90:.1f} TWh). The trigger rests only on TenneT's runs and the identity.")
+
+
 def render() -> None:
     s = calc.state()
     p = calc.current()
     ui.headline("Three findings in one minute", ui.SCOPE)
+    cbs_gauge()
     ui.showing(ui.CASE_SHORT[s["case"]], ui.DESIGN_SHORT[s["design"]], ui.CAP_SHORT[s["cap"]],
                ui.RULE_SHORT[s["rule"]], ui.POLICY_SHORT[s["policy"]], ui.extra_text(s["extra"]))
 
@@ -34,7 +66,9 @@ def render() -> None:
         ("4. Household bill", f"{ui.eur(bill)} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, "
                                                         "excluding VAT."),
     ])
-    st.caption("TenneT buys the volume a year ahead of the forecast. Buying more lifts the clearing price on every "
+    st.caption("This chain shows the reference of buying the whole volume at T-4, which isolates the forecast's "
+               "effect. The procurement policy page shows the compliant design. "
+               "TenneT buys the volume a year ahead of the forecast. Buying more lifts the clearing price on every "
                "MW. The allocation rule then decides the household's share.")
 
     nd = calc.needs(0.0)
@@ -100,12 +134,13 @@ def render() -> None:
         if st.button("See why", key="why3"):
             st.switch_page(ui.PAGES["households"])
 
-    ws = calc.width_saving("coordinated", "none")
     lev3 = calc.lever_savings(base_p.cost, "R3")
+    z = ui.csv("v3_cisaf_sizing.csv")
+    sz = z[(z.case == "coordinated") & (z.design == "sloped") & z.t1_new & (z.t4_share == 0.9)].saving_sizing
     ui.means([
-        f"**Volume setting.** {ui.badge_md('price')} Sizing on MVZ low's data-centre path instead of MVZ high saves about "
-        f"{ui.rng(ws.saving_meur.min(), ws.saving_meur.max(), 'EUR M')} a year in the coordinated case. "
-        "TenneT's actual volume rule is not public.",
+        f"**Volume setting.** {ui.badge_md('price')} Under the Commission's band a T-1 auction is mandatory. Sizing "
+        f"the T-1 top-up to the evidence instead of MVZ high saves {ui.rng(sz.min(), sz.max(), 'EUR M')} a year in the "
+        "coordinated case, from the Belgian-calibrated bid rule to our default. See the procurement policy page.",
         f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every MW. The price effect is "
         f"{ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost. A cap on existing units cuts that "
         "cost by up to three quarters.",
