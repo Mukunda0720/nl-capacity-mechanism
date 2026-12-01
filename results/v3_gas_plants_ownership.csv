@@ -1,0 +1,25 @@
+plant,owner,mw,status,source
+"Claus C, Maasbracht",RWE,1304,confirmed,https://benelux.rwe.com/en/locations-and-projects/claus-power-plant/ (MW: Global Energy Monitor)
+"Magnum, Eemshaven",RWE,1410,confirmed,https://www.rwe.com/en/press/rwe-ag/2022-06-02-rwe-acquires-1-4-gigawatt-power-plant-from-vattenfall/
+Moerdijk 1 and 2,RWE,774,uncertain,"https://benelux.rwe.com/en/our-energy/gas (MW: OPSD 2020, 348 + 426)"
+"Swentibold, Geleen",RWE,230,confirmed,https://benelux.rwe.com/en/locations-and-projects/swentibold-power-plant/
+"Hemweg 9, Amsterdam",Vattenfall,440,confirmed,https://powerplants.vattenfall.com/hemweg-9
+Diemen 33 and 34,Vattenfall,684,confirmed,https://powerplants.vattenfall.com/diemen
+Velsen,Vattenfall,725,confirmed,https://powerplants.vattenfall.com/velsen
+"Maxima, Lelystad",Engie,880,uncertain,https://www.gem.wiki/Maxima_power_station
+Eemscentrale EC3 to EC7,Engie,1798,uncertain,OPSD 2020 (5 units). Units mothballed since 2017 not confirmed
+Eemscentrale EC20,Engie,131,uncertain,https://www.gem.wiki/EEM_power_station
+"Sloe, Vlissingen",EP Netherlands,870,confirmed,https://www.eppowereurope.cz/en/companies/ep-netherlands/
+"Rijnmond, Rotterdam",EP Netherlands,800,confirmed,https://www.eppowereurope.cz/en/companies/ep-netherlands/
+"MaasStroom, Rotterdam",EP Netherlands,426,confirmed,https://www.eppowereurope.cz/en/companies/ep-netherlands/
+"Enecogen, Europoort (50/50 EP and Eneco)",EP Netherlands,910,confirmed,https://www.eneco.nl/en/about-us/what-we-do/sustainable-resources/other-projects/enecogen/
+"Lage Weide and Merwedekanaal, Utrecht",Eneco,492,uncertain,https://openinframap.org/stats/area/Netherlands/plants?source=gas
+Leiden,Uniper,85,confirmed,https://www.uniper.energy/energy-sources-view-map
+Rotterdam Capelle,Uniper,264,confirmed,https://www.uniper.energy/energy-sources-view-map
+The Hague,Uniper,107,confirmed,https://www.uniper.energy/energy-sources-view-map
+Maasvlakte Leftbank,Uniper,70,confirmed,https://www.uniper.energy/energy-sources-view-map
+"Elsta, Hoek","Elsta (AES, Dow)",460,uncertain,https://gem.wiki/Elsta_power_station
+"Delesto, Farmsum",Delesto (Nouryon),530,uncertain,https://openinframap.org/stats/area/Netherlands/plants?source=gas
+"Small CHP units (Essent list, 2020)",Other,251,uncertain,"OPSD 2020: Erica, Klazienaveen, Hengelo, Bergen op Zoom, Den Bosch"
+Bergum CB10 and CB20,Other,144,uncertain,"OPSD 2020, owner and status not confirmed"
+Almere and Purmerend CHP,Other,184,uncertain,"OPSD 2020, owner and status not confirmed"

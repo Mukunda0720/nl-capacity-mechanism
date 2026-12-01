@@ -160,18 +160,18 @@ def evaluate(menus, types, cat, U, P, ann, c) -> pd.DataFrame:
     reinf = np.maximum(0, c.plan * q["FIRM"] - c.h_firm)
     net = c.a_reinf * reinf * annuity(c.lead, c) - fees - c.gamma * forfeit
     hh = c.hh_share * (1 + c.vat) * net / annuity(0, c) / c.n_hh
-    # phantom load: reinforcement built for firm MW that is never energised
+    # over-forecast load: reinforcement built for firm MW that is never energised
     firm_built = (mw * Pc * s * (firm == "FIRM")).sum(0)
-    phantom = reinf * np.where(q["FIRM"] > 0, 1 - firm_built / np.maximum(q["FIRM"], 1e-9), 0.0)
-    phantom_cost = c.a_reinf * phantom * annuity(c.lead, c)
+    over_forecast = reinf * np.where(q["FIRM"] > 0, 1 - firm_built / np.maximum(q["FIRM"], 1e-9), 0.0)
+    over_forecast_cost = c.a_reinf * over_forecast * annuity(c.lead, c)
     return pd.DataFrame(dict(
         feasible=feasible, queued_mw=(mw * s).sum(0), firm_mw=q["FIRM"],
         early_mw=q["R438"] + q["AP1314"] + q["TDTR_STD"], r438_mw=q["R438"],
         speculative_mw_left=(mw * s * (p0 < sp.SPECULATIVE_P)).sum(0),
         real_mw_turned_away=(mw * p0 * ~s).sum(0), expected_built_mw=(mw * Pc * s).sum(0),
         reinforced_mw=reinf, network_net_cost_meur=net / 1e6, hh_eur_yr=hh,
-        firm_built_mw=firm_built, phantom_mw=phantom, phantom_cost_meur=phantom_cost / 1e6,
-        phantom_hh_eur_yr=c.hh_share * (1 + c.vat) * phantom_cost / annuity(0, c) / c.n_hh,
+        firm_built_mw=firm_built, over_forecast_mw=over_forecast, over_forecast_cost_meur=over_forecast_cost / 1e6,
+        over_forecast_hh_eur_yr=c.hh_share * (1 + c.vat) * over_forecast_cost / annuity(0, c) / c.n_hh,
         dc_value_beur=welfare / 1e9,
     ))
 
@@ -384,8 +384,8 @@ def run_areas(cflex, menus) -> pd.DataFrame:
                          deposit_tier=one.menu, deposit_hh_eur=one.hh_eur_yr, sq_hh_eur=sq.hh_eur_yr,
                          fcfs_hh_eur=fc.hh_eur_yr, deposit_built_mw=one.expected_built_mw,
                          sq_built_mw=sq.expected_built_mw, fcfs_built_mw=fc.expected_built_mw,
-                         deposit_queue_left_mw=one.queued_mw, sq_phantom_mw=sq.phantom_mw,
-                         fcfs_phantom_mw=fc.phantom_mw, deposit_phantom_mw=one.phantom_mw))
+                         deposit_queue_left_mw=one.queued_mw, sq_over_forecast_mw=sq.over_forecast_mw,
+                         fcfs_over_forecast_mw=fc.over_forecast_mw, deposit_over_forecast_mw=one.over_forecast_mw))
     df = pd.DataFrame(rows)
     tot = df.drop(columns=["area", "deposit_tier", "lead_yr"]).sum()
     df.loc[len(df)] = dict(area="All congested TenneT areas", lead_yr=np.nan, deposit_tier="", **tot.to_dict())
@@ -441,7 +441,7 @@ def crowding_curve(cflex, menus) -> pd.DataFrame:
                             "Screening menu (total welfare)", "First come, first served"):
                 rows.append(dict(battery_share=round(b, 3), headroom_dc_mw=sp.H_1314 * (1 - b), regime=r.regime,
                                  menu=r.menu, hh_eur_yr=r.hh_eur_yr, hh_pct_of_bill=r.hh_pct_of_bill,
-                                 expected_built_mw=r.expected_built_mw, phantom_mw=r.phantom_mw,
+                                 expected_built_mw=r.expected_built_mw, over_forecast_mw=r.over_forecast_mw,
                                  network_net_cost_meur=r.network_net_cost_meur, dc_value_beur=r.dc_value_beur))
     return pd.DataFrame(rows)
 
@@ -504,9 +504,9 @@ def main() -> None:
     foreign = foreign_test(c, cflex, meta["beta_mean"]); foreign.to_csv(TABLES / "screening_model_foreign.csv", index=False)
     crowd = crowding_curve(cflex, menus); crowd.to_csv(TABLES / "screening_model_crowding.csv", index=False)
     hv = headroom_value(crowd, c); hv.to_csv(TABLES / "screening_model_headroom_value.csv", index=False)
-    phantom = base[["regime", "firm_mw", "firm_built_mw", "phantom_mw", "phantom_cost_meur", "phantom_hh_eur_yr",
+    over_forecast = base[["regime", "firm_mw", "firm_built_mw", "over_forecast_mw", "over_forecast_cost_meur", "over_forecast_hh_eur_yr",
                     "hh_eur_yr"]].copy()
-    phantom.to_csv(TABLES / "screening_model_phantom.csv", index=False)
+    over_forecast.to_csv(TABLES / "screening_model_over_forecast.csv", index=False)
     cliff = curve[(curve.flip == c.flip) & (curve.connect_yr == c.lead)]
     knee = cliff[cliff.exit_share >= 0.9 * cliff.exit_share.max()].commitment_eur_mw.min()
 
@@ -548,8 +548,8 @@ def main() -> None:
            areas.drop(columns=["deposit_tier"]).round(1).to_string(index=False),
            f"\nmenu has lowest household cost in {summ.menu_lowest_hh.sum()}/{len(summ)} cases; "
            f"highest total welfare in {summ.menu_total_welfare_best.sum()}/{len(summ)}",
-           "\n=== Phantom load: reinforcement for firm MW that is never energised (base case) ===",
-           phantom.round(1).to_string(index=False),
+           "\n=== Over-forecast load: reinforcement for firm MW that is never energised (base case) ===",
+           over_forecast.round(1).to_string(index=False),
            "\n=== Commitment vs exit share: foreign rules in Dutch fee terms (connect yr 3) ===",
            foreign.round(3).to_string(index=False),
            f"\nExit-curve knee (90% of maximum exit, Dutch lead, flip EUR {c.flip:,.0f}): EUR {knee:,.0f}/MW",

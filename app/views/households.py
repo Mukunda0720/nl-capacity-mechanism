@@ -23,7 +23,7 @@ def render() -> None:
     with c[1]:
         vat = ui.control("toggle", "vat", "Include 21% VAT")
     with c[2]:
-        ui.terms("R2", "R3", "Phantom cost")
+        ui.terms("R2", "R3", "Over-forecast cost")
     s = calc.state()
     p = calc.current()
     vtxt = "including VAT" if vat else "excluding VAT"
@@ -115,6 +115,6 @@ def render() -> None:
         "ACM's window weights are not yet public. The planned-windows rule uses linear weights 1 to 5.",
         "Large users stay on cost-reflective scarcity under the planned windows.",
         "Costs are means over 2,000 data-centre draws for the view in the Showing line.",
-        "Phantom cost per household is shown at 0 MW extra connections (the floor). It is close to zero above "
+        "Over-forecast cost per household is shown at 0 MW extra connections (the floor). It is close to zero above "
         "about 500 MW.",
     ])

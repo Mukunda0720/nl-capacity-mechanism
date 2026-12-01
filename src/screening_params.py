@@ -52,13 +52,23 @@ CONCENTRATION = 2.0               # WORKING: spread of seriousness (Beta a+b); s
 # unique requests / GW at year end. "vooral industriele grootverbruikers, batterijprojecten en datacenters".
 TENNET_AFNAME_QUEUE = {2022: (107, 26.4), 2023: (237, 57.8), 2024: (279, 65.8), 2025: (210, 35.0), 2026.5: (205, 34.2)}
 DSO_AFNAME_QUEUE_GW_2026H1 = 9.986          # same report p.15 (15,498 requests)
-# Nieuwsuur / grid operators, 16 Oct 2026 (NL Times, IO+): data centres ~one third of requested capacity, ~15 GW
+# NOS / Nieuwsuur, 15 Oct 2026, figures from the grid operators: data centres ~one third of requested capacity, ~15 GW
 DC_QUEUE_GW_NL = 15.0
 DC_SHARE = DC_QUEUE_GW_NL / (TENNET_AFNAME_QUEUE[2026.5][1] + DSO_AFNAME_QUEUE_GW_2026H1)   # 0.339, DERIVED
-# TenneT queue clean-up 2025 (TenneT nieuwsbrief netcongestie Dec 2025): 143 non-viable requests removed,
-# 37 GW afname; 212 parties / 38 GW afname remained. Only requests with "een reele economische kans" stayed.
-NL_CLEANUP_REMOVED_GW, NL_CLEANUP_REMAINING_GW = 37.0, 38.0
-NL_EXIT_SHARE = NL_CLEANUP_REMOVED_GW / (NL_CLEANUP_REMOVED_GW + NL_CLEANUP_REMAINING_GW)   # 0.493, SOURCED
+# TenneT queue clean-up 2025. Arithmetic (all GW of demand / afname requests at TenneT):
+#   queue on 1 Sep 2025 (before the clean-up): 212 requests, 38.0 GW. Netbeheer Nederland, Stand van de Uitvoering
+#     September 2025, p.4 and p.11 (peildatum 1 September 2025).
+#   removed in November 2025: 143 non-viable requests, 37 GW afname. TenneT, as reported by Solar Magazine
+#     (7 Nov 2025). No primary TenneT text found.
+#   left at end-2025: 210 requests, 35.0 GW. Netbeheer Nederland, Stand van de Uitvoering halfjaar 2026, p.17.
+#   exit share = removed / (removed + left) = 37 / (37 + 35) = 0.514.
+#   38.0 - 37 is not 35.0, so the 37 GW also covered requests outside the 1 September count (or requests that
+#   entered after it). The share therefore uses removed + left as its base, not the 1 September queue.
+NL_CLEANUP_REMOVED_GW = 37.0
+NL_CLEANUP_REMAINING_GW = TENNET_AFNAME_QUEUE[2025][1]          # 35.0, end-2025
+NL_QUEUE_SEP_2025_GW = 38.0                                       # before the clean-up (cross-check only)
+NL_EXIT_SHARE = NL_CLEANUP_REMOVED_GW / (NL_CLEANUP_REMOVED_GW + NL_CLEANUP_REMAINING_GW)   # 0.514, SOURCED
+NL_EXIT_SHARE_V2 = 37.0 / (37.0 + 38.0)                           # 0.493, v2 base (38 GW read as left), swept
 NL_EXIT_SHARE_ALT = NL_CLEANUP_REMOVED_GW / TENNET_AFNAME_QUEUE[2024][1]                      # 0.562 (end-2024 base)
 P_STAR = 0.25                     # WORKING: build chance below which a request has no "realistic economic chance";
                                   # swept 0.15 / 0.35. Same cut as SPECULATIVE_P.
@@ -137,7 +147,7 @@ REGISTER = [
     ("Household electricity network bill", f"EUR {HH_BILL_2026}/yr incl. VAT", "SOURCED", "Liander 2026, <=3x25A (keuze.nl / Pure Energie)"),
     ("One year's bill rise", f"EUR {HH_RISE_2027}/yr", "SOURCED", "Liander 2027 electricity, ACM proposals 7 Oct 2026 (keuze.nl)"),
     ("Queue pool", f"{QUEUE_TOTAL_MW:,.0f} MW", "DERIVED", "DC share of NL demand queue (15 / 44.2 GW, Nieuwsuur Oct 2026; Netbeheer NL H1 2026) x TenneT 34.2 GW; swept 10.3 / 15 GW"),
-    ("Calibration target (NL)", f"{NL_EXIT_SHARE:.3f} of demand MW not realistic", "SOURCED", "TenneT 2025 clean-up: 37 GW afname removed, 38 GW kept; 0.562 on end-2024 base swept"),
+    ("Calibration target (NL)", f"{NL_EXIT_SHARE:.3f} of demand MW not realistic", "SOURCED", "37 GW removed (Nov 2025, TenneT as reported by Solar Magazine 7 Nov 2025) / (37 + 35.0 GW left at end-2025, Netbeheer NL Stand van de Uitvoering H1 2026 p.17) = 0.514. Queue on 1 Sep 2025 was 38.0 GW (Netbeheer NL Sep 2025). Swept 0.493 (v2) / 0.562 (end-2024 base)"),
     ("Realistic-chance cut", f"build chance < {P_STAR}", "WORKING", "maps the clean-up to the model; swept 0.15 / 0.35"),
     ("AEP exit share (holdout test)", f"{AEP_EXIT_SHARE:.3f}", "SOURCED", "AEP Ohio: 13,022.7 MW studied -> 5,642 MW signed; now predicted, not fitted"),
     ("AEP commitment", "85% min charges x 8 yr, binding if never energized", "SOURCED", "AEP Ohio Schedule DCT sheets 223-1..8"),

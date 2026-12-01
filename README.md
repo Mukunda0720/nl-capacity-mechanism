@@ -74,7 +74,7 @@ connections. Only NL is the upper bound.
 | Households' share | 26.9% | 32.5% | 26.9% | 32.5% |
 | **EUR per household** | **17.2** | **20.7** | **35.5** | **42.9** |
 | With 21% VAT | 20.8 | 25.1 | 43.0 | 51.9 |
-| of which phantom demand | 6.2 | 7.5 | 7.5 | 9.1 |
+| of which over-forecast demand | 6.2 | 7.5 | 7.5 | 9.1 |
 | of which price effect | 5.6 | 6.8 | 6.3 | 7.6 |
 
 Range: EUR 8.7 (pay-as-bid lower bound, coordinated, R2) to 51.9 (only NL, R2, with VAT).
@@ -110,7 +110,7 @@ The study runs as one pipeline (`src/pipeline.py`).
 5. **Allocation (`src/allocation.py`).** Rules R0 (per kWh), R1 (top 100 hours), R2 (scarcity weights) and R3 (ACM
    tariff windows for small users, large users on R2 combined). Household archetypes from MFFBAS profiles and
    ElaadNL charging profiles.
-6. **Headline (`src/headline.py`).** Euros per household, phantom demand, price effect and levers.
+6. **Headline (`src/headline.py`).** Euros per household, over-forecast demand, price effect and levers.
 
 Every volume policy in the dashboard meets the 4-hour standard. TenneT buys the policy volume and tops up to each
 draw's need where that is higher.

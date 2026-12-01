@@ -92,7 +92,7 @@ GLOSSARY = {
     "Coordinated case": "TenneT's run in which neighbouring countries also act. The Netherlands then adds 0.4 GW.",
     "Only-NL case": "TenneT's run in which only the Netherlands acts. It then adds 3.7 GW, because part leaks "
                     "abroad. Shown as the upper bound.",
-    "Phantom cost": "What buying for MVZ high costs above buying for the demand that actually comes. Shown at "
+    "Over-forecast cost": "What buying for MVZ high costs above buying for the demand that actually comes. Shown at "
                     "0 MW extra connections (the floor). It is close to zero above about 500 MW.",
     "R2": "Cost-reflective scarcity. Each hour is weighted by the chance of a shortage across NL, BE, DE, GB and DK.",
     "R3": "Planned tariff windows. Small users pay by ACM's time-of-use windows. Large users stay on R2.",

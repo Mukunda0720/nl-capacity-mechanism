@@ -117,6 +117,6 @@ def render() -> None:
         "The finding cards use the default view (coordinated, pay-as-clear with sloped demand, no cap, "
         "0 MW extra connections). The chain above follows the preset in the sidebar.",
         "Euros exclude VAT. Costs are means over 2,000 of the 10,000 data-centre draws.",
-        "Phantom cost is shown at 0 MW extra connections (the floor). It is close to zero above about 500 MW.",
+        "Over-forecast cost is shown at 0 MW extra connections (the floor). It is close to zero above about 500 MW.",
     ])
     ui.about()

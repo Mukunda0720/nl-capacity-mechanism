@@ -27,3 +27,5 @@ results/*_run.txt
 # report build intermediates
 report/report.tex
 report/report.log
+# OPSD power-plant list (CC-BY 4.0), fetched locally, not republished
+data/raw/opsd/

@@ -39,5 +39,5 @@ for case in ("coordinated", "only NL"):
                         for r in ("R3", "R2 combined", "R0 per kWh", "R2 NL single node")}).round(2).to_string())
 print("\nMVZ-low saving (EUR M):", {(c, d): round(dm.mvz_low_saving(c, DESIGN[d], "No cap"), 1)
                                      for c in ("coordinated", "only NL") for d in ("sloped", "clear")})
-pc = dm.phantom_curve("coordinated", dm.POLICIES[0], 0.0, DESIGN["sloped"], "No cap")
+pc = dm.over_forecast_curve("coordinated", dm.POLICIES[0], 0.0, DESIGN["sloped"], "No cap")
 print(pc[["extra_mw", "cost", "over", "price_part"]].round(1).to_string())

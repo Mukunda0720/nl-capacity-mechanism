@@ -42,7 +42,7 @@ def render() -> None:
         ui.showing(ui.CASE_SHORT[case], ui.DESIGN_SHORT[design], ui.CAP_SHORT[cap], ui.POLICY_SHORT[pol],
                    ui.extra_text(extra), f"ICT share {s['ict']:.0%}")
     with b:
-        ui.terms("Pay-as-clear", "Pay-as-bid", "Demand curve", "Derating", "Phantom cost")
+        ui.terms("Pay-as-clear", "Pay-as-bid", "Demand curve", "Derating", "Over-forecast cost")
 
     p = ui.policy(case, design, cap, s["ict"], pol, extra)
     ws = calc.width_saving(case, cap)
@@ -137,7 +137,7 @@ def render() -> None:
         rows_p.append({"Policy": ui.POLICY_SHORT[pp].capitalize(), "Volume (GW)": r.volume_gw, "Cost (EUR M)": r.cost,
                        "Own need (EUR M)": r.cost_own_need, "Over-forecast (EUR M)": r.over,
                        "Price effect (EUR M)": r.price_part, "Top-up draws (%)": r.topup_share * 100,
-                       "Phantom per household (EUR)": calc.hh_eur(r.over, s["rule"])})
+                       "Over-forecast per household (EUR)": calc.hh_eur(r.over, s["rule"])})
     t1 = pd.DataFrame(rows_p)
     t2 = pd.DataFrame({"Design": [lab for _, lab in DESIGN_ROWS],
                        "Cost at MVZ high (EUR M)": [float(d.loc[m, "cost_h_meur"]) for m, _ in DESIGN_ROWS],
@@ -166,11 +166,11 @@ def render() -> None:
     ui.numbers([("Volume policies that meet the 4-hour standard (2,000 draws)", t1,
                  {"Volume (GW)": "%.2f", "Cost (EUR M)": "%.0f", "Own need (EUR M)": "%.0f",
                   "Over-forecast (EUR M)": "%.0f", "Price effect (EUR M)": "%.0f", "Top-up draws (%)": "%.0f%%",
-                  "Phantom per household (EUR)": "%.1f"}),
+                  "Over-forecast per household (EUR)": "%.1f"}),
                 ("Over-forecast cost by design (10,000 draws, 0 MW extra)", t2,
                  {"Cost at MVZ high (EUR M)": "%.0f", "Over-forecast (EUR M)": "%.0f", "Price share (%)": "%.0f%%"}),
                 ("Demand-curve width sweep", t3, {"Saving (EUR M)": "%.0f"})], extra=unconstrained)
-    st.caption(f"Phantom cost per household: {floor_note}")
+    st.caption(f"Over-forecast cost per household: {floor_note}")
     ui.caveats([
         "Every policy meets the 4-hour standard. Where a draw needs more, the policy tops up to that need.",
         "Truthful pay-as-bid is a lower bound.",

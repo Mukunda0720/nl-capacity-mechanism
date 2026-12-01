@@ -1,0 +1,112 @@
+"""Four charts for the Checkpoint 3 memo (C1 to C4). Reads results/ only. Run: python report/make_cp3_figures.py"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_figures as mf  # noqa: E402  (style, colours, save)
+
+plt = mf.plt
+RES = mf.RES
+RULE_COL = {"default": mf.BLUE, "Belgian-calibrated": mf.ORANGE}
+RULE_LAB = {"default": "Default bid rule (r = 0.5)", "Belgian-calibrated": "Belgian-calibrated (r = 0.28)"}
+
+
+def c1() -> None:
+    d = pd.read_csv(RES / "v3_c3_reservation.csv")
+    d = d[(d.e == 0) & (d.design == "sloped") & (d.case == "coordinated")].set_index("bid_rule")
+    d["remainder"] = d.saving - d.over_forecast_pf - d.segmentation      # = -(C_2 - PF_2)
+    parts = [("over_forecast_pf", "Over-forecast (bias)", mf.VERMILLION), ("segmentation", "Two auctions (segmentation)", mf.SKY),
+             ("remainder", "Remainder (buying under uncertainty)", mf.GREY)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    rules = ["default", "Belgian-calibrated"]
+    for i, rule in enumerate(rules):
+        left_pos, left_neg = 0.0, 0.0
+        for col, lab, c in parts:
+            v = float(d.loc[rule, col])
+            if v >= 0:
+                ax.barh(i, v, left=left_pos, color=c, height=0.5, edgecolor="white", linewidth=2, label=lab if i == 0 else None)
+                left_pos += v
+            else:
+                ax.barh(i, v, left=left_neg, color=c, height=0.5, edgecolor="white", linewidth=2, label=lab if i == 0 else None)
+                left_neg += v
+        ax.annotate(f"saving {d.loc[rule, 'saving']:.0f}", (left_pos, i), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=9, color=mf.INK)
+    ax.set_yticks(range(len(rules)), [RULE_LAB[r] for r in rules])
+    ax.invert_yaxis()
+    ax.set_xlabel("EUR M per year, coordinated case, sloped design")
+    ax.set_xlim(0, 270)
+    ax.legend(loc="lower right", fontsize=8.5)
+    mf.save(fig, "fig_cp3_c1_value_of_information")
+
+
+def c2() -> None:
+    d = pd.read_csv(RES / "v3_c2_firmness.csv")
+    d = d[(d.design == "sloped") & (d.case == "coordinated")]
+    pick = [("V1 bring your own firmness", 1.0, "V1 own firm capacity\n(all new sites)"),
+            ("V2 non-firm connection", 1.0, "V2 non-firm connection\n(all new sites)"),
+            ("V3 existing backup counts", 0.5, "V3 existing backup\n(0.5 GW derated)")]
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    w = 0.36
+    for i, (v, lvl, lab) in enumerate(pick):
+        s = d[(d.variant == v) & (d.level == lvl)].set_index("bid_rule")
+        lo, hi = sorted([float(s.loc["default", "consumer_saving_c2"]), float(s.loc["Belgian-calibrated", "consumer_saving_c2"])])
+        ax.bar(i - w / 2, hi, w, color=mf.GREEN, label="Consumer saving (both bid-rule ends)" if i == 0 else None)
+        ax.bar(i - w / 2, lo, w, color=mf.GREEN, alpha=0.55)
+        ax.annotate(f"{lo:.0f} to {hi:.0f}", (i - w / 2, hi), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5)
+        dcc = float(s.loc["default", "dc_cost"])
+        ax.bar(i + w / 2, dcc, w, color=mf.VERMILLION, label="Cost borne by data centres" if i == 0 else None)
+        ax.annotate(f"{dcc:.0f}", (i + w / 2, dcc), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5)
+    ax.set_xticks(range(len(pick)), [p[2] for p in pick], fontsize=8.5)
+    ax.set_ylabel("EUR M per year")
+    ax.set_title("Against buying for the evidence with a T-1 top-up, coordinated case", fontsize=9.5, loc="left")
+    ax.legend(loc="upper left", fontsize=8.5)
+    ax.set_ylim(0, 34)
+    mf.save(fig, "fig_cp3_c2_firmness")
+
+
+def c3() -> None:
+    d = pd.read_csv(RES / "v3_c3_reservation.csv")
+    d = d[(d.design == "sloped") & (d.case == "coordinated")].sort_values("e")
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    for rule, g in d.groupby("bid_rule"):
+        ax.plot(g.e * 100, g.over_cost, "-o", color=RULE_COL[rule], lw=2, ms=6, label=RULE_LAB[rule])
+        for x, y in zip(g.e * 100, g.over_cost):
+            ax.annotate(f"{y:.0f}", (x, y), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8.5)
+    ax.axvline(57, color=mf.GREY, lw=1, ls="--")
+    ax.annotate("AEP Ohio: 57% of\nrequested MW left", (57, 120), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.axvline(-42, color=mf.GREY, lw=1, ls=":")
+    ax.annotate("Counterpoint: forecast\nrises (85% / 60%)", (-42, 120), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.set_xlabel("Share of the queued new-site MW behind MVZ high that leaves (%)")
+    ax.set_ylabel("Over-forecast cost (EUR M per year)")
+    ax.set_ylim(0, 240)
+    ax.legend(loc="lower left", fontsize=8.5)
+    mf.save(fig, "fig_cp3_c3_reservation")
+
+
+def c4() -> None:
+    d = pd.read_csv(RES / "v3_c4_scans.csv")
+    d = d[d.scan == "demand scale"]
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    ax.plot(d.dc_2030_p50, d.share_coord_need * 100, "-o", color=mf.BLUE, lw=2, ms=5, label="Coordinated need returns")
+    ax.plot(d.dc_2030_p50, d.share_reach_mvz_high * 100, "-s", color=mf.VERMILLION, lw=2, ms=5, label="Demand reaches MVZ high (20.0 TWh)")
+    bt = pd.read_csv(RES / "v3_backtest_corrected.csv")
+    x_bt = float(bt[bt.correction == "mean"].dc_2030_p50.iat[0])
+    ax.axvline(x_bt, color=mf.GREY, lw=1, ls="--")
+    ax.annotate(f"Back-test-corrected\nmedian {x_bt:.1f} TWh", (x_bt, 92), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    x0 = float(d.dc_2030_p50.iat[0])
+    ax.axvline(x0, color=mf.GREY, lw=1, ls=":")
+    ax.annotate(f"Model median\n{x0:.1f} TWh", (x0, 70), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.set_xlabel("Median data-centre use in 2030 (TWh), all draws scaled together")
+    ax.set_ylabel("Share of draws (%)")
+    ax.set_ylim(0, 105)
+    ax.legend(loc="center right", fontsize=8.5)
+    mf.save(fig, "fig_cp3_c4_flip_demand")
+
+
+if __name__ == "__main__":
+    c1(); c2(); c3(); c4()

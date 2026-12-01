@@ -2,7 +2,7 @@
 
 EUR per household = total cost x household share / number of households.
   total cost       pay-as-clear cost of buying for MVZ high (what the MVZ volume implies), src.procurement
-  phantom part     that cost minus the mean cost of buying each draw's own need
+  over-forecast part     that cost minus the mean cost of buying each draw's own need
   volume decision  that cost minus the expected cost of the two-stage optimum (T-4 then T-1)
   flexibility      archetype savings, src.allocation
 
@@ -42,8 +42,8 @@ def headline() -> pd.DataFrame:
             rows.append(dict(case=case, rule=rule, total_cost_meur=c_plan, volume_gw=float(cs.loc[case, "v_h_gw"]),
                              price_keur_mw=float(cs.loc[case, "p_h"]), household_share=s,
                              eur_per_household=per(c_plan), eur_incl_vat=per(c_plan) * (1 + al.VAT),
-                             phantom_eur=per(c_plan - c_need), phantom_volume_eur=per(float(cs.loc[case, "volume_part_mean"])),
-                             phantom_price_eur=per(float(cs.loc[case, "price_part_mean"])),
+                             over_forecast_eur=per(c_plan - c_need), over_forecast_volume_eur=per(float(cs.loc[case, "volume_part_mean"])),
+                             over_forecast_price_eur=per(float(cs.loc[case, "price_part_mean"])),
                              saving_two_stage_eur=per(c_plan - c_best)))
     return pd.DataFrame(rows)
 
@@ -61,7 +61,7 @@ def connection_sweep() -> pd.DataFrame:
         for _, r in grp.iterrows():
             rows.append(dict(extra_mw=extra, design=r.market, case=r.case, household_share=s,
                              eur_buy_mvz_high=per(r.cost_h_meur), eur_own_need_p50=per(r.cost_i_p50),
-                             phantom_eur=per(r.over_cost_mean), price_share=r.price_share))
+                             over_forecast_eur=per(r.over_cost_mean), price_share=r.price_share))
     return pd.DataFrame(rows)
 
 

@@ -75,7 +75,7 @@ def policy_eval(case: str, policy: str, extra_mw: float, ict_share: float, desig
                 topup_needs_new_build=float(((need > vp) & (need > top_total)).mean()))
 
 
-def phantom_curve(case: str, policy: str, ict_share: float, design: str, cap: str) -> pd.DataFrame:
+def over_forecast_curve(case: str, policy: str, ict_share: float, design: str, cap: str) -> pd.DataFrame:
     rows = [dict(extra_mw=x, **policy_eval(case, policy, float(x), ict_share, design, cap))
             for x in range(0, 1001, 50)]
     return pd.DataFrame(rows)

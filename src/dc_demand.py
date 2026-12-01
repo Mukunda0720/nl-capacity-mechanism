@@ -8,11 +8,11 @@ Method, in plain steps
    capacity it does not use yet (`unused_mw`, 0.5 to 1.2 GW). That pool needs no new grid, so it can grow
    before 2030. Utilisation of the fleet's contracted MW rises from its 2025 level towards the drawn
    utilisation. The speed is set so that growth from 2025 to 2026 equals CBS's 12% from 2024 to 2025.
-2. Queue. About 15 GW of data-centre requests wait for a connection (Nieuwsuur, Oct 2026). The part in the
+2. Queue. About 15 GW of data-centre requests wait for a connection (NOS / Nieuwsuur, 15 Oct 2026). The part in the
    seven congested TenneT areas is the data-centre share of each area's demand queue (capacity map).
    The rest sits in areas without a TenneT demand limit.
 3. Build chance. Each 50 MW block gets a build chance from the screening model's Beta distribution
-   (mean fitted so that 49% of queued MW sits below a 25% chance, as in TenneT's 2025 clean-up).
+   (mean fitted so that 51% of queued MW sits below a 25% chance, as in TenneT's 2025 clean-up).
    The chance falls by `decay` per year of waiting.
 4. Timing. Congested areas connect firm in their relief year (2034-36). A small part connects earlier
    on time-bound (non-firm) headroom, capped by TenneT's 2025 TDTR round less the battery share.
@@ -67,13 +67,15 @@ class Params:
     queue_mw: float = 1000 * sp.DC_QUEUE_GW_NL          # 15 GW national data-centre queue
     dc_share: float = sp.DC_SHARE                       # data centres' share of each congested area's queue
     conc: float = sp.CONCENTRATION                      # Beta a+b
-    exit_target: float = sp.NL_EXIT_SHARE               # 0.493 of queued MW not realistic (TenneT 2025)
+    exit_target: float = sp.NL_EXIT_SHARE               # 0.514 of queued MW not realistic (TenneT 2025 clean-up)
     p_star: tuple[float, float] = (0.15, 0.35)          # realistic-chance cut, drawn uniformly per draw
     util: tuple[float, float] = (0.44, 0.80)            # utilisation of contracted MW, drawn per draw
     decay: tuple[float, float] = (0.04, 0.12)           # yearly fall in build chance while waiting
     outside_connects: bool = False                       # base: queue outside the 7 areas gets no assumed date
     lead_mid: float = 5.0                               # sweep only: years until capacity outside the 7 areas
     lead_spread: float = 2.0                            # +/- spread across blocks
+    outside_cap_mw_yr: float | None = None              # sweep only: most contracted MW connecting per year outside
+                                                        # the 7 areas (grid and build limit). None = no limit
     congested_dc_share: float = sp.DC_SHARE             # data-centre share of the 7 congested areas' demand queue
     nh_max_share: float = 0.9                           # most of Noord-Holland's queue that can be data centres
     nonfirm_year: int = SNAPSHOT_YEAR + sp.T_FLEX        # 2028: earliest time-bound connection
@@ -96,10 +98,10 @@ ASSUMPTIONS = pd.DataFrame([
     ("Contracted but unused MW of the existing fleet", "U(0.5, 1.2) GW per draw", "WORKING",
      "Mukunda's earlier study 0.5-1.2 GW. Check: 647 MW / Ember 44% = 1.47 GW contracted, 0.82 GW unused", "2.1 GW (TenneT NH study) / 3.0 GW (national, working)"),
     ("Existing-fleet growth 2025 to 2026", "12%", "CALIBRATED", "CBS: +12% in 2025, from sites already connected", "6% (slow) / 20% (fast)"),
-    ("National data-centre queue", "15 GW", "SOURCED", "Nieuwsuur via NL Times / gadgetreview, 16 Oct 2026", "11.6 GW (TenneT only)"),
+    ("National data-centre queue", "15 GW", "SOURCED", "NOS / Nieuwsuur, 15 Oct 2026, figures from the grid operators", "11.6 GW (TenneT only)"),
     ("Data-centre share of congested-area queue", f"{sp.DC_SHARE:.3f}", "DERIVED", "15 / (34.2 TenneT + 10.0 DSO) GW", ""),
     ("Congested-area queues and relief years", "7 areas, 7.9 GW, 2034-36", "SOURCED", "TenneT capacity map, 20 Nov 2026", "relief +2 yr"),
-    ("Build chance", "Beta, a+b = 2, mean fitted", "CALIBRATED", "TenneT 2025 clean-up: 49% of demand MW removed", "a+b = 1 / 8"),
+    ("Build chance", "Beta, a+b = 2, mean fitted", "CALIBRATED", "TenneT 2025 clean-up: 37 GW removed (Nov 2025, as reported by Solar Magazine 7 Nov 2025) / (37 + 35.0 GW left at end-2025, Netbeheer NL Stand van de Uitvoering H1 2026 p.17) = 51.4% of demand MW. Queue on 1 Sep 2025: 38.0 GW (Netbeheer NL, Sep 2025)", "a+b = 1 / 8; target 49.3% (v2) / 56.2%"),
     ("Realistic-chance cut", "U(0.15, 0.35) per draw", "WORKING", "screening model base 0.25", "fixed 0.15 / 0.35"),
     ("Decay of build chance while waiting", "U(4%, 12%) per draw", "WORKING", "prompt base 8%; regional queue cancels 7.9%/yr", "fixed 4% / 8% / 12%"),
     ("Utilisation of contracted MW", "U(0.44, 0.80) per draw", "WORKING", "Ember 44% (2024 EU average) as floor", "fixed 0.44 / 0.80"),
@@ -216,6 +218,29 @@ def _cap_in_order(mw: np.ndarray, ok: np.ndarray, cap: float, order: np.ndarray)
     return ok & keep
 
 
+def _cap_per_year(conn: np.ndarray, sel: np.ndarray, mw: np.ndarray, cap: float, order: np.ndarray) -> np.ndarray:
+    """Delay selected blocks so that at most `cap` MW connect in any year. Blocks queue by their own year, then in
+    random `order`. A block that does not fit moves to the first later year with room."""
+    n, k = conn.shape
+    mw = np.broadcast_to(mw, (n, k))
+    y0, span = int(YEARS[0]), 60
+    used = np.zeros((n, span))
+    key = np.where(sel, conn, np.inf) + np.argsort(order, axis=1) / (k + 1)
+    out = conn.astype(float).copy()
+    rows = np.arange(n)
+    for j in np.argsort(key, axis=1).T:
+        s, c, m_ = sel[rows, j], conn[rows, j], mw[rows, j]
+        if not s.any():
+            continue
+        yrs = y0 + np.arange(span)[None, :]
+        room = (used + m_[:, None] <= cap + 1e-9) & (yrs >= np.minimum(c, y0 + span - 1)[:, None])
+        first = np.argmax(room, axis=1)
+        ok = s & room[rows, first]
+        used[rows[ok], first[ok]] += m_[ok]
+        out[rows[s], j[s]] = np.where(ok[s], y0 + first[s], 10_000)
+    return out
+
+
 def simulate(p: Params = Params()) -> dict[str, np.ndarray]:
     """Monte Carlo draws. Returns energy (TWh) and load (MW) per draw x year, plus built MW and draws."""
     rng = np.random.default_rng(p.seed)
@@ -259,6 +284,8 @@ def simulate(p: Params = Params()) -> dict[str, np.ndarray]:
         nh = (q.area == "Noord-Holland").to_numpy()[None, :]
         built = (built & ~nh) | _cap_in_order(mw, built & nh, p.nh_cap_mw, order)
 
+    if p.outside_cap_mw_yr is not None:
+        conn = _cap_per_year(conn, built & ~cong & ~hub, mw, p.outside_cap_mw_yr, order)
     contracted = built * mw
     new_mw = np.stack([(contracted * _ramp(y - conn, p.ramp_yr)).sum(axis=1) for y in YEARS], axis=1) * util
     base_mw = existing_load(unused, util[:, 0], p.first_year_growth, p.existing_ramps)
@@ -267,6 +294,7 @@ def simulate(p: Params = Params()) -> dict[str, np.ndarray]:
     return dict(twh=load_mw * H_PER_YR / 1e6, mw=load_mw, existing_mw=base_mw, new_mw=new_mw,
                 built_mw=contracted.sum(axis=1),
                 built_share=(contracted * init).sum(axis=1) / (mw * init).sum(),
+                connected_2030_share=(contracted * init * (conn <= 2030)).sum(axis=1) / (mw * init).sum(),
                 util=util[:, 0], decay=decay[:, 0], mean=m[:, 0])
 
 
@@ -440,6 +468,7 @@ SWEEPS: list[tuple[str, dict]] = [
     ("Seriousness spread a+b = 1", dict(conc=1.0)),
     ("Seriousness spread a+b = 8", dict(conc=8.0)),
     ("Clean-up target 56% (end-2024 base)", dict(exit_target=sp.NL_EXIT_SHARE_ALT)),
+    ("Clean-up target 49% (v2 base, 38 GW read as left)", dict(exit_target=sp.NL_EXIT_SHARE_V2)),
     ("Relief years +2", dict(relief_shift=2)),
     ("No time-bound headroom for DCs", dict(battery_take=1.0)),
     ("All time-bound headroom to DCs", dict(battery_take=0.0)),

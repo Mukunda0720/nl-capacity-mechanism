@@ -20,13 +20,13 @@ def test_2025_reproduces_cbs(sim):
     assert np.allclose(sim["twh"][:, 0], 5.664)
 
 
-def test_calibration_matches_original_screening_model():
-    """Reproduced calibration = original: mean build chance 0.32, 49% of queued MW below a 25% build chance."""
+def test_calibration_matches_clean_up():
+    """Calibration: 37 GW removed / (37 + 35.0 GW left at end-2025) = 51.4% of queued MW below a 25% build chance."""
     m = dc.fit_beta_mean(0.25)
-    assert round(m, 2) == 0.32
+    assert round(m, 2) == 0.31
     share_below = stats.beta.cdf(0.25, 2 * m, 2 * (1 - m))
-    assert round(share_below, 2) == 0.49
-    assert share_below == pytest.approx(37.0 / 75.0, abs=1e-9)   # TenneT 2025 clean-up, 37 of 75 GW
+    assert round(share_below, 3) == 0.514
+    assert share_below == pytest.approx(37.0 / 72.0, abs=1e-9)   # TenneT 2025 clean-up, Netbeheer NL end-2025 queue
 
 
 def test_existing_fleet_calibrated_to_cbs_growth():

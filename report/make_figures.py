@@ -642,8 +642,8 @@ def fig_waterfall() -> None:
     e = dm.policy_eval("coordinated", dm.POLICIES[0], 0.0, 0.0, "Pay-as-clear, sloped demand (default)", "No cap")
     k = dm.shares("R3", dm.dc_twh(0))["households"] * 1e6 / dm.HOUSEHOLDS
     parts = [("Cost of each draw's\nown need", e["cost_own_need"] * k, GREEN),
-             ("Phantom demand:\nvolume part", e["volume_part"] * k, SKY),
-             ("Phantom demand:\nprice part", e["price_part"] * k, ORANGE)]
+             ("Over-forecast:\nvolume part", e["volume_part"] * k, SKY),
+             ("Over-forecast:\nprice part", e["price_part"] * k, ORANGE)]
     fig, ax = plt.subplots(figsize=(6.8, 3.4))
     base = 0.0
     for i, (lab, v, col) in enumerate(parts):

@@ -1,0 +1,24 @@
+test,r_exist,fom,model,belgium,selected_mw
+"rule average bid, mapped mix",0.25,low,24.08621142171973,25.38781,
+"rule average bid, mapped mix",0.25,mid,26.521882036351585,25.38781,
+"rule average bid, mapped mix",0.25,high,30.29945911894258,25.38781,
+"rule average bid, mapped mix",0.5,low,16.05747428114649,25.38781,
+"rule average bid, mapped mix",0.5,mid,17.68125469090106,25.38781,
+"rule average bid, mapped mix",0.5,high,20.199639412628386,25.38781,
+"rule average bid, mapped mix",0.75,low,8.028737140573245,25.38781,
+"rule average bid, mapped mix",0.75,mid,8.84062734545053,25.38781,
+"rule average bid, mapped mix",0.75,high,10.099819706314193,25.38781,
+implied r_exist,0.20947000000000002,low,,25.38781,
+implied r_exist,0.28207000000000004,mid,,25.38781,
+implied r_exist,0.37158,high,,25.38781,
+new build bid (net-CONE) vs highest Belgian bid,,,60.19372016381386,74.3,
+global cap (1.5 x net-CONE) vs highest Belgian bid,,,90.29058024572079,74.3,
+new-build share of selected MW,,,,0.03817407566152121,
+new-build share of submitted MW,,,,0.10414308129257782,
+mapped share of selected MW,,,,0.8835999999999999,
+auction Y-1 2026-2027,,,,14.01333,4555.56
+auction Y-2 2027-2028,,,,25.11554,3237.96
+auction Y-4 2029-2030,,,,27.333509999999997,4689.57
+auction Y-1 2027-2028,,,,,0.0
+auction Y-2 2028-2029,,,,21.64327,1565.66
+auction Y-4 2030-2031,,,,18.14343,769.28
