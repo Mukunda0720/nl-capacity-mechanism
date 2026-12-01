@@ -37,6 +37,6 @@ def test_full_netting_removes_most_of_the_over_forecast():
 
 def test_non_firm_break_even_is_net_cone_over_hours():
     m = pr.Market()
-    out = cf.dc_cost("V2 non-firm connection", np.zeros(10), m)
+    out = cf.dc_cost("V2 adequacy-only interruptible contract (proposal)", np.zeros(10), m)
     assert out["hours_exp"] == pytest.approx(pr.LOLE_STD)
     assert out["break_even_value_exp"] == pytest.approx(pr.net_cone(m) * 1e3 / pr.LOLE_STD)

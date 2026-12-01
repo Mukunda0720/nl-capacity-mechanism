@@ -53,12 +53,16 @@ PLANTS = [
 ]
 
 
-def plant_table(include_uncertain: bool) -> pd.DataFrame:
+def plant_table(include_uncertain) -> pd.DataFrame:
+    """include_uncertain: True (all plants), False (confirmed only) or 'no Engie' (all plants except the uncertain
+    Engie units, so the range for Engie runs from all its listed plants to none)."""
     df = pd.DataFrame(PLANTS, columns=["plant", "owner", "mw", "status", "source"])
+    if include_uncertain == "no Engie":
+        return df[~((df.owner == "Engie") & (df.status == "uncertain"))].reset_index(drop=True)
     return df if include_uncertain else df[df.status == "confirmed"].reset_index(drop=True)
 
 
-def owner_shares(include_uncertain: bool, jv_split: bool = False) -> pd.Series:
+def owner_shares(include_uncertain, jv_split: bool = False) -> pd.Series:
     df = plant_table(include_uncertain).copy()
     if jv_split:   # Enecogen split 50/50 between EP Netherlands and Eneco
         i = df.index[df.plant.str.startswith("Enecogen")][0]
@@ -80,7 +84,7 @@ def _depth_holdings(order_mw: np.ndarray, order_owner: np.ndarray, owners: list[
     return out
 
 
-def run(case: str, design: str, mothball: float, gaps: np.ndarray, include_uncertain: bool, n_perm: int = 2000,
+def run(case: str, design: str, mothball: float, gaps: np.ndarray, include_uncertain, n_perm: int = 2000,
         seed: int = 20261202) -> dict:
     m = pr.Market(pricing=design)
     v = pr.target_volume(gaps, case, m)
@@ -139,11 +143,12 @@ def main() -> None:
     pd.DataFrame(PLANTS, columns=["plant", "owner", "mw", "status", "source"]).to_csv(
         RESULTS / "v3_gas_plants_ownership.csv", index=False)
     sh = pd.DataFrame({"all plants": owner_shares(True), "confirmed only": owner_shares(False),
+                       "uncertain Engie plants removed": owner_shares("no Engie"),
                        "all, Enecogen split": owner_shares(True, jv_split=True)})
     sh.to_csv(RESULTS / "v3_gas_owner_shares_plant.csv")
     print(sh.round(3).to_string())
     rows = [run(c, d, mb, gaps, inc) for c in pr.CASES for d in ("clear", "sloped") for mb in (0.0, pr.MOTHBALL, 0.6)
-            for inc in (True, False)]
+            for inc in (True, "no Engie", False)]
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS / "v3_t1_market_power_plant.csv", index=False)
     print(df.round(3).to_string(index=False))

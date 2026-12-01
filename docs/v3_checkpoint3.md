@@ -8,7 +8,7 @@ All numbers come from `results/`. Unless a line says otherwise:
 - euros are EUR M a year
 - every cost is given at both ends of the bid rule: the default rule (r = 0.5) first, then the Belgian-calibrated rule (r = 0.28)
 
-Tests: 62 pass. New modules: `src/c2_firmness.py`, `src/c3_c4_v3.py`. Charts: `report/make_cp3_figures.py`, written to `report/figures/fig_cp3_*.png`.
+Tests: 62 pass. New modules: `src/c2_firmness.py`, `src/c3_c4_v3.py`, `src/cisaf_v3.py`. Charts: `report/make_cp3_figures.py`, written to `report/figures/fig_cp3_*.png`.
 
 ## 0. What changed after Checkpoint 2
 
@@ -33,87 +33,110 @@ Buying for the evidence at T-4 and topping up at T-1 saves **219 to 85** against
 
 **So the value of the T-1 top-up is mostly not "value of information".** It is the value of not buying for a demand path the evidence does not show.
 
+## CISAF. The band for the main auction (Range)
+
+**Primary text.** European Commission, C/2025/3602, OJ C 4 July 2025, Annex I, criterion 10. It applies to market-wide mechanisms:
+
+> "One main competitive bidding process for 75 %-90 % of the estimated target demand for the delivery window should take place 4-6 years ahead of the delivery window."
+
+- **What it limits.** The band is both a minimum (75%) and a maximum (90%) on the share of the target that the main auction buys.
+- **Adjustment auctions.** They may follow closer to delivery, "taking into account the lead time for developing demand response and storage".
+- **Exception (footnote 6).** If cross-border capacity cannot take part in the main auctions, at least 10% of the estimated volume plus the maximum entry capacity must go to the adjustment auctions.
+- **Criterion 9, footnote 5.** Member States are free to procure less than the maximum target demand.
+- **Point 111.** A mechanism that meets all Annex I criteria is compatible with the internal market. Otherwise it gets a full assessment.
+
+So the band binds for the fast-track route. Buying all of MVZ high at T-4 (100%) is not compliant. Nor is the only-NL two-stage optimum (94% to 96%).
+
+**Compliant policies** (`src/cisaf_v3.py`, `results/v3_cisaf_policies.csv`). These are sloped-design results, EUR M a year, default / Belgian. Every row meets the standard in 100% of draws unless stated.
+
+| Policy | Coordinated | Only NL |
+|---|---|---|
+| Reference: all of MVZ high at T-4 (not compliant) | 540 / 540 | 1,117 / 1,117 |
+| **Baseline: 90% at T-4, top-up to MVZ high** | **359 / 498** | **672 / 672** |
+| 90% at T-4, top-up to the evidence | 324 / 467 | 619 / 619 |
+| Best share in the band, top-up to the evidence | 321 / 435 | 462 / 605 |
+| 90% at T-4, top-up to the evidence, no new resources at T-1 | 324 / 467 | 656 / 656 (14% meet the standard) |
+
+- **The band removes most of the over-forecast cost.** 90% of MVZ high is 13.78 GW. That lies below the median need of the draws, 14.46 GW, which is 94% of MVZ high. In the coordinated case the compliant baseline costs 181 / 42 less than the reference. This rests on competitive T-1 bids.
+- **The open choice is what the T-1 top-up is sized to.** Sizing it to the evidence instead of MVZ high saves **34 / 31** at equal reliability in the coordinated case. Over the band the saving is 30 to 37. In the only-NL case it saves **53** at both ends. Per household (R3) that is 1.1 / 1.0 EUR in the coordinated case and 1.7 EUR in the only-NL case.
+- **Only NL needs new resources at T-1.** Without them, a 90% main auction leaves too little existing capacity for T-1, and the standard is met in at most 14% of draws. We price new short-lead resources at net CONE (Working).
+- **In the report.** The compliant baseline is now the baseline in Section 5.4 (new Table `tab:cisaf`), in the household numbers (11.4 to 15.8 EUR under R3, 21.4 EUR only NL) and in the lever table. The old baseline stays as a reference row.
+  - **Cap under the new baseline.** A cap with the cost-based exception of criterion 9 saves 0. The hybrid saves 0.0 to 3.1 EUR per household.
+  - **Lever ranking.** The battery (4.6 EUR) now saves more than the system lever (1.0 to 2.0 EUR) at both ends.
+
 ## C2. Data centres that cover their own scarcity load (Exploratory)
 
-### Sources checked
+### Sources
 
-- **CRU decision CRU/2025236 (12 December 2025).** New sites of 10 MVA or more need dispatchable onsite or nearby generation or storage matching their import capacity, on a derated basis. The asset must take part in the energy and capacity markets (p.52).
-- **Kamerstuk 29023 nr. 739.** A motion by Van Oosterhout and Kathmann. It asks that new data centres add no peak-hour load. Its status is "aangehouden" (held, not voted).
-- **ACM codebesluit alternatieve transportrechten (Staatscourant 2024, 23594, 16 July 2024).** It defines a time-duration-linked transport right on TenneT's grid. The right guarantees transport in at least 85% of the hours of a year (Netcode art. 7.1c), with curtailment notified a day ahead. It covers offtake as well as feed-in, carries a reduced tariff for offtake, and has applied since 1 April 2025.
-- **TNO-2026-18185.** About 4,000 MW of diesel gensets above 1 MW, not split by data centres. Under the Bal an emergency genset may run only when the public grid is unavailable. We have not yet verified the Bal article numbers on wetten.overheid.nl (still open).
+- **CRU decision CRU/2025236 (12 December 2025).** New sites of 10 MVA or more need dispatchable onsite or nearby capacity matching their import capacity, on a derated basis. The asset must take part in the energy and capacity markets (p.52).
+- **Motion Kamerstuk 29023 nr. 739** (Van Oosterhout and Kathmann). Submitted at the notaoverleg of 26 October 2026. It asks that new data centres add no peak-hour load. It was held (aangehouden) and has not been voted on (Tweede Kamer case 2026Z22981). It is not adopted policy.
+- **Backup diesel.** Since 1 January 2024 the Besluit activiteiten leefomgeving (Bal) applies under the Omgevingswet. Bal article 4.54 (wetten.overheid.nl, BWBR0041330, version of 1 July 2026) exempts gas turbines, gas engines and diesel engines from the emission limits only if two conditions hold. They must be intended for emergencies under their environmental permit, and they must run less than 500 hours a year. The hours must be registered. So a genset that runs for adequacy would need emergency status under its permit, or it would have to meet the emission limits. The statement that an emergency genset may run only when the public grid is unavailable is as reported by TNO-2026-18185. TNO also gives about 4,000 MW of gensets above 1 MW, not split by data centres.
 
-### Method
+### Two products, kept apart
 
-We apply the identity. A MW of load that brings its own firm MW, or that TenneT may curtail at scarcity, leaves the target volume.
-
-- **V1 and V2** take the new-site load out of TenneT's target. At MVZ high that is 1,040 MW in the delivery year. In each draw it is the draw's own new-site load (mean 190 MW).
-- **V3** takes a fixed derated MW out of both the target and each draw's need.
-
-| Variant | Who pays | Cost to data centres (Working) |
+| | (a) Time-duration-linked transport right | (b) Adequacy-only interruptible contract |
 |---|---|---|
-| V1 Bring your own firmness | The data centre | Net CONE (60 kEUR/MW-yr derated) per MW of its actual load |
-| V2 Non-firm connection | The data centre | Lost compute = MW x hours curtailed x value of lost compute |
-| V3 Existing backup counts | Nobody new | 0. The legal default is 0 MW, so 250 and 500 MW are a sweep. |
+| Status | **Exists.** Staatscourant 2024, 23594 (ACM, 16 July 2024), Netcode art. 7.1c, in force 1 April 2025 | **Proposal.** Does not exist in the Netherlands today. Designing it is the policy option. |
+| What it is for | Congestion: curtailed when the next day's forecast shows no spare grid capacity, notified a day ahead | Adequacy: curtailed only in scarcity events |
+| Curtailed hours | Up to 15% of hours, about 1,310 h a year | About 4.1 to 4.4 h a year (LOLE of a system holding that MW less firm capacity) |
+| Does the identity apply? | No. Curtailment follows grid capacity, not scarcity. | Yes. The load leaves the adequacy need. |
+| Break-even value of lost computing against an onsite gas unit (net CONE / hours) | **46 EUR/MWh** at the full 1,310 h | **13,800 to 14,700 EUR/MWh** |
 
-For V2, the hours curtailed are the LOLE of a system holding that much less firm capacity. We read them from the exponential shape through TenneT's two only-NL points (4.1 to 4.2 h), with the linear shape as a check (4.2 to 4.4 h). Both are far below the 1,314 h the 85% right allows.
+V2 below is product (b).
+
+### Results in EUR M a year
+
+These are sloped-design results, default / Belgian. "All new sites" means every new site covers its own load (MVZ high new-site load 1,040 MW, draw mean 190 MW).
+
+| | Coordinated | | Only NL | |
+|---|---|---|---|---|
+| | Consumer cost | System resource cost | Consumer cost | System resource cost |
+| **V1 own firm capacity, all new sites** | | | | |
+| against the compliant baseline | -41 / -48 | -29 / -36 | -49 / -49 | -38 / -38 |
+| against the compliant policy sized to the evidence | -14 / -24 | -2 / -12 | -5 / -5 | +7 / +7 |
+| **V2 interruptible contract (proposal), all new sites** | | | | |
+| against the compliant baseline | -41 / -48 | -29 / -35 | -49 / -49 | -37 / -37 |
+| against the compliant policy sized to the evidence | -14 / -24 | -1 / -12 | -5 / -5 | +8 / +8 |
+| **V3 existing backup, 500 MW derated** | | | | |
+| against the compliant baseline | -19 / -26 | -19 / -26 | -27 / -27 | -27 / -27 |
+| against the compliant policy sized to the evidence | -18 / -26 | -18 / -26 | -22 / -22 | -22 / -22 |
+
+- **Two bases.** A negative number is a fall in cost. *Consumer cost* is the auction cost recovered through tariffs. *System resource cost* is consumer cost plus the cost borne by data centres: 12 for V1 (net CONE on their actual new load) and 12 for V2 (lost computing at 15,000 EUR/MWh).
+- **Why the system gains little in the coordinated case.** The Dutch need there is zero up to the CBS trigger. So the 12 that data centres spend on their own firm capacity buys MW the system does not need. Whatever saving remains comes from TenneT no longer buying for forecast new-site load, which sizing the top-up to the evidence achieves anyway. The Irish rule suits a system that is short on its own capacity. In the only-NL case, against the evidence-sized policy, V1 and V2 raise system cost by 7 to 8.
+- **Transfers, kept apart from system savings.** Against the reference of buying all of MVZ high at T-4, a rule that every new site covers its own load lowers consumer cost by 205 / 61. Data centres pay 12. That 12 is the transfer from consumers to data centres. The system cost falls by 194 / 49, because TenneT stops buying for 1,040 MW of forecast load that the draws do not show. This is the over-forecast cost being removed, not a transfer. The compliant baseline already removes most of it.
+- **Design caveat.** The CRU rule pays the onsite asset through the capacity market. If the Dutch rule did the same, consumers would keep paying for that MW, and the consumer saving would shrink towards the transfer.
 
 ![C2](../report/figures/fig_cp3_c2_firmness.png)
 
-### Results: all new sites covered (V1 and V2), and 500 MW of existing backup (V3)
-
-| | V1 own firmness | V2 non-firm | V3 backup 500 MW |
-|---|---|---|---|
-| Need at MVZ high, coordinated | 400 to 0 MW | 400 to 0 MW | 400 to 0 MW |
-| Mean need, only NL | 2,770 to 2,570 MW | 2,770 to 2,570 MW | 2,770 to 2,270 MW |
-| Draws above the 10.8 TWh CBS trigger | 6% to 0% | 6% to 0% | 6% to 0% |
-| Trigger in total data-centre use | 12.6 TWh | 12.6 TWh | 15.2 TWh |
-| Cost if TenneT still buys MVZ high | 540 to 334 / 479 | as V1 | 540 to 522 / 522 |
-| Consumer saving, buying for the evidence | 10 / 7 | 10 / 7 | 21 / 26 |
-| Per household (R3) | 0.3 / 0.2 EUR | 0.3 / 0.2 EUR | 0.7 / 0.8 EUR |
-| Cost to data centres | 12 | 12 (at 15,000 EUR/MWh) | 0 |
-| System net (consumer saving less data-centre cost) | -1 / -4 | -2 / -5 | +21 / +26 |
-| Only NL: system net | +2 | +1 | +24 |
-| Draws meeting the standard, only NL | 71% to 100% | 71% to 100% | 71% to 100% |
-
-### The headline question
-
-Is it cheaper for the system to buy firm capacity for data-centre load, or to make that load flexible?
-
-- **Against the auction.** In the coordinated case, existing units clear the auction below net CONE. Buying for data-centre load through the auction is then 1 to 5 cheaper for the system than making new sites build their own. Only where new build is needed (only NL) do V1 and V2 come out 1 to 2 ahead. The amounts are small either way, because new sites in the model add only 190 MW by the delivery year.
-- **Firm against flexible.** A non-firm connection beats an onsite gas unit if the data centre values lost compute below **14,000 to 14,700 EUR/MWh**. That is net CONE divided by about 4 h. We have no public evidence on that value. Household VoLL (68,890 EUR/MWh) is not the right measure for a data centre that can move work between sites.
-- **What the rule really buys.** If TenneT keeps buying MVZ high, a rule that covers all new sites removes **205 to 61** of cost. That is the over-forecast cost moving from consumers to the party that holds the forecast. Under buying for the evidence that cost is already gone, so the rule adds little.
-- **Design caveat.** The CRU rule makes the onsite asset take part in the capacity market. If the Dutch rule did the same, the asset would be paid the clearing price and consumers would keep paying for that MW. The saving to consumers then falls towards 0.
-- **Existing backup.** Counting existing backup is the cheapest MW (21 to 26 saved, no new cost). Under the Bal emergency-use rule, however, it is 0 MW today.
-
 ## C3. A forecast-risk charge on queue holders (Exploratory)
+
+**Finding first.** A queue charge cleans the queue but barely moves the over-forecast cost. At an Ohio-level exit (57% of queued MW) the over-forecast cost of buying all of MVZ high at T-4 falls by only 20, at both ends of the bid rule (195 to 175, 53 to 32). The auction is sized on MVZ, not on the queue. A 590 MW drop in the forecast does not cross the closing-gas step that sets most of the cost. The lever is the target that sizes the auction, and under CISAF the size of the T-1 top-up.
 
 ### Evidence (Sourced)
 
-- **Spain, Royal Decree-law 7/2026 (BOE-A-2026-6544, art. 11).** Holders of demand access permits at 1 kV or more pay a monthly charge from the permit until they sign an access contract. The rate is the P1 power toll times a factor k (0.4 to 1.5 at first, rising every six months). It is an advance on tolls and is later offset against them. Old bank guarantees are returned once cumulative payments pass 40 EUR/kW.
+- **Spain, Royal Decree-law 7/2026 (BOE-A-2026-6544, art. 11).** Holders of demand access permits at 1 kV or more pay a monthly charge from the permit until they sign an access contract. The rate is the P1 power toll times a factor k (0.4 to 1.5 at first, rising every six months). It is an advance on tolls, later offset against them. Old bank guarantees are returned once cumulative payments pass 40 EUR/kW.
 - **Red Eléctrica (1 July 2026).** 16 facilities gave up 1,040 MW of transmission access before the charge applied.
-- **AEP Ohio (13 February 2026).** 5,642 MW signed under the take-or-pay tariff, against 13,023 MW of load studies before it, so 57% left.
-- **Ohio Manufacturers' Association (counterpoint).** AEP's forecast to PJM rose by about 3.3 GW, because contracted MW now count at 85% instead of 60%.
+- **AEP Ohio (13 February 2026).** 5,642 MW signed under the take-or-pay tariff, against 13,023 MW of load studies, so 57% left.
+- **Ohio Manufacturers' Association.** AEP's forecast to PJM rose by about 3.3 GW, because contracted MW now count at 85% instead of 60%.
 
 ### Assumptions (Working)
 
-- A Dutch charge makes a share e of the queued new-site MW behind MVZ high leave.
-- Those who leave would not have built, which is what the AEP holdout test of our build-chance model shows. So the demand draws and their spread do not change. Only the forecast falls.
-- The counterpoint lets the forecast rise by 85/60 on the new-site part.
+- A share e of the queued new-site MW behind MVZ high leaves.
+- Those that leave would not have built, so the draws and their spread do not change.
+- The counterpoint: the forecast rises by 85/60.
 
 ![C3](../report/figures/fig_cp3_c3_reservation.png)
 
-### Results
-
-| | Over-forecast cost | Household over-forecast part (R3) | Consumer saving if TenneT buys MVZ high |
+| | Over-forecast cost (reference) | Household over-forecast part (R3) | Consumer saving if TenneT buys MVZ high |
 |---|---|---|---|
 | No exit | 195 / 53 | 6.2 / 1.7 EUR | 0 |
 | A quarter leaves | 186 / 44 | 5.9 / 1.4 EUR | 9 (0.3 EUR) |
 | AEP share leaves (57%) | 175 / 32 | 5.6 / 1.0 EUR | 21 (0.7 EUR) |
 | Counterpoint: forecast rises | 210 / 68 | 6.7 / 2.2 EUR | -15 (-0.5 EUR) |
 
-- **What a full charge would cost.** A charge that recovered the whole over-forecast cost would be **93 / 25 kEUR per MW-yr** on the 2,100 MW contracted but not in service in Noord-Holland (TenneT, 2025b). On the 1,690 MW of new-site contracted capacity behind MVZ high it would be 116 / 31. At the default end, that is more than net CONE (60). At the Belgian end it is about 25 to 31 kEUR per MW-yr, close to the 40 EUR/kW at which Spain returns guarantees.
-- **The cost of not knowing demand does not change** (-3 / -6). The charge cleans the forecast, not the demand spread.
-- **Reading.** Even if the AEP share of the queue left, the over-forecast cost would fall by only 20 at both ends. The forecast drop (590 MW) does not cross the closing-gas step that sets most of the over-forecast cost. A reservation charge is a queue tool. It cannot stand in for setting the volume from the evidence. And if contracted MW then enter the forecast at a higher factor, as in Ohio, it can make the over-forecast worse.
+- **What a full charge would cost.** A charge that recovered the whole over-forecast cost would be 93 / 25 kEUR per MW-yr on the 2,100 MW contracted but not in service in Noord-Holland (TenneT, 2025b). At the default end that is more than net CONE (60).
+- **The cost of not knowing demand is unchanged** (-3 / -6).
+- **Under the compliant baseline** the over-forecast cost is already down to the 31 to 34 that sizing the top-up to the evidence removes. A queue charge would at most clean part of that.
 
 ## C4. What you would have to believe
 
@@ -126,19 +149,20 @@ Each row comes from a scan of one input, with the others at their base. The char
 | MVZ high is out of reach in 2030 | 0% of draws reach 20.0 TWh | 11% of draws at a median of 17.8 TWh (x1.9), 50% at x2.15 | No. The back-test correction is x1.25 (median 11.7 TWh). |
 | No coordinated need | 0% of draws | Need in 15% of draws at a median of 12.2 TWh (x1.3), in 42% at 13.1 TWh (x1.4) | Partly. The back-test case gives 5.6% (0% to 36.8%). |
 | **New:** back-test-corrected demand brings the coordinated need back | 5.6% of draws (0% to 36.8%) | More than half of draws needs x1.45, beyond the largest back-test error (x1.38) | Not on the back-test alone. With the 25% ICT reading, 70% of corrected draws pass the 10.8 TWh trigger. |
-| The two-stage saving | 219 / 85 | Never flips in the scans. Lowest 38 at r = 0.20. 176 at x2.2 demand. 204 if every uncontracted unit closes. | No. |
+| The two-stage saving (against the old reference) | 219 / 85 | Never flips in the scans. Lowest 38 at r = 0.20. 176 at x2.2 demand. 204 if every uncontracted unit closes. | No. |
 | Battery beats smart charging under R3 | 4.6 against 0.3 EUR | Only under the single-node rule R2 NL (0.5 against 2.8 EUR) | No. That rule fails the timing checks. |
-| Bringing your own firmness costs consumers no more than the auction | Consumers save 7 to 10 | Consumers pay for the MW again if the onsite asset is paid by the capacity market, as in Ireland | Yes. This is a design choice. For the system the auction is already 1 to 5 cheaper in the coordinated case. |
+| Bringing your own firmness costs consumers no more than the auction | Consumer cost falls by 14 / 24 against the evidence-sized compliant policy | Consumers pay for the MW again if the onsite asset is paid by the capacity market, as in Ireland | Yes. This is a design choice. System resource cost changes by -2 / -12 in the coordinated case and +7 in the only-NL case. |
 | **New:** the over-forecast cost is mostly price | Price share 91% (r = 0.5) | Price share below half for r below about 0.29 (r = 0.25 gives 9%, r = 0.30 gives 58%) | Yes. The Belgian calibration gives 46%, and Belgian pay-as-bid bids are an upper bound. |
 | **New:** a cap lowers the cost at MVZ high | Cap 25 / 30 saves 150 / 73 | 0 once closing units are exempt | Yes. CISAF criterion 9 requires an exception route. |
+| **New (CISAF):** sizing the T-1 top-up to the evidence saves money | 34 / 31 coordinated, 53 only NL | Only NL: 0 if new short-lead resources cannot bid at T-1 (standard met in at most 14% of draws) | Plausible risk. CISAF expects adjustment auctions to admit demand response and storage, but the Dutch rules are not yet public. |
 
 ## Open items for you
 
 1. **Belgian IPC level.** The Ministerial Decree of 28 March 2025 is behind a Cloudflare challenge on elia.be, which we did not bypass. If you can download it or the IPC calibration report, I will check the 0.28 calibration against it.
-2. **Engie plants.** Maxima and the Eemscentrale units are still marked uncertain in the ownership list.
-3. **Bal articles.** The 500-hour and emergency-use rules come from secondary sources so far. I will verify the article numbers on wetten.overheid.nl before Phase 5.
-4. **Value of lost compute.** There is no public figure, so V2 shows the break-even (14,000 to 14,700 EUR/MWh) and a sweep from 5,000 EUR/MWh up to VoLL.
+2. **Engie plants.** They are kept in the range. With Engie's uncertain units assigned to Engie an owner is pivotal at T-1 in 1.9% of coordinated draws. With them removed, 5.8%. With confirmed plants only, 15.4%. The saving is 219, 218 and 215 in those three cases. The uncertain plants are named under Table `tab:plants` in the appendix.
+3. **Value of lost computing.** There is no public figure, so V2 shows break-even values and a sweep from 5,000 EUR/MWh up to VoLL.
+4. **The T-1 market in the only-NL case.** The compliant result there depends on new short-lead resources at T-1, priced at net CONE (Working).
 
 ## Next
 
-Phase 4 is the dashboard v3. It shows both bid-rule ends on every cost, the CBS trigger gauge, and C2 and C3 as presets. I stop here for your go-ahead.
+Approved with changes on 1 December 2026, and committed to the local branch `v3`, not pushed. The changes are in the CISAF, C2 and C3 sections above and in the report (Section 5.4, households, levers, market power, appendix). Phase 4 follows: the dashboard v3, with the compliant baseline on the policy page, both bid-rule ends on every euro figure, and transfers shown apart from system savings.

@@ -47,25 +47,29 @@ def c1() -> None:
 def c2() -> None:
     d = pd.read_csv(RES / "v3_c2_firmness.csv")
     d = d[(d.design == "sloped") & (d.case == "coordinated")]
-    pick = [("V1 bring your own firmness", 1.0, "V1 own firm capacity\n(all new sites)"),
-            ("V2 non-firm connection", 1.0, "V2 non-firm connection\n(all new sites)"),
-            ("V3 existing backup counts", 0.5, "V3 existing backup\n(0.5 GW derated)")]
-    fig, ax = plt.subplots(figsize=(7.2, 3.4))
-    w = 0.36
+    nl = chr(10)
+    pick = [("V1 bring your own firmness", 1.0, "V1 own firm capacity" + nl + "(all new sites)"),
+            ("V2 adequacy-only interruptible contract (proposal)", 1.0,
+             "V2 interruptible contract" + nl + "(proposal, all new sites)"),
+            ("V3 existing backup counts", 0.5, "V3 existing backup" + nl + "(0.5 GW derated)")]
+    bars = [("consumer_saving_cisaf", "Consumer cost saving", mf.GREEN), ("dc_cost", "Cost borne by data centres", mf.VERMILLION),
+            ("system_saving_cisaf", "System resource cost saving", mf.BLUE)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    w = 0.26
     for i, (v, lvl, lab) in enumerate(pick):
         s = d[(d.variant == v) & (d.level == lvl)].set_index("bid_rule")
-        lo, hi = sorted([float(s.loc["default", "consumer_saving_c2"]), float(s.loc["Belgian-calibrated", "consumer_saving_c2"])])
-        ax.bar(i - w / 2, hi, w, color=mf.GREEN, label="Consumer saving (both bid-rule ends)" if i == 0 else None)
-        ax.bar(i - w / 2, lo, w, color=mf.GREEN, alpha=0.55)
-        ax.annotate(f"{lo:.0f} to {hi:.0f}", (i - w / 2, hi), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5)
-        dcc = float(s.loc["default", "dc_cost"])
-        ax.bar(i + w / 2, dcc, w, color=mf.VERMILLION, label="Cost borne by data centres" if i == 0 else None)
-        ax.annotate(f"{dcc:.0f}", (i + w / 2, dcc), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5)
+        for j, (col, blab, c) in enumerate(bars):
+            lo, hi = sorted([float(s.loc["default", col]), float(s.loc["Belgian-calibrated", col])])
+            x = i + (j - 1) * w
+            ax.bar(x, hi, w, color=c, alpha=0.5 if hi != lo else 1.0, label=blab if i == 0 else None)
+            ax.bar(x, lo, w, color=c)
+            txt = f"{lo:.0f}" if round(lo) == round(hi) else f"{lo:.0f} to {hi:.0f}"
+            ax.annotate(txt, (x, hi), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
     ax.set_xticks(range(len(pick)), [p[2] for p in pick], fontsize=8.5)
     ax.set_ylabel("EUR M per year")
-    ax.set_title("Against buying for the evidence with a T-1 top-up, coordinated case", fontsize=9.5, loc="left")
-    ax.legend(loc="upper left", fontsize=8.5)
-    ax.set_ylim(0, 34)
+    ax.set_title("Against the CISAF-compliant baseline, coordinated case, both bid-rule ends (light = range)", fontsize=9, loc="left")
+    ax.legend(loc="upper right", fontsize=8)
+    ax.set_ylim(0, 62)
     mf.save(fig, "fig_cp3_c2_firmness")
 
 

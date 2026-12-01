@@ -7,9 +7,12 @@ V1  Bring your own firmness. New data centres connect only with dispatchable ons
     that load out of the target volume. The data centre pays for the asset. Working cost: net CONE (an OCGT), per
     derated MW. Note: the CRU rule also asks the asset to take part in the capacity market. If the Dutch rule did the
     same, the asset would be paid the clearing price and the saving to consumers would be smaller. We show netting.
-V2  Non-firm connection. New data centres connect on a right that TenneT may curtail in adequacy events, in the
-    spirit of the time-duration-linked transport right (TDTR, Netcode art. 7.1c, ACM 16 July 2024: transport in at
-    least 85% of the hours of a year). The curtailable MW leave the target volume. The data centre bears the lost
+V2  Adequacy-only interruptible contract (a PROPOSAL, no such product exists in the Netherlands today). New data
+    centres connect on a contract that TenneT may curtail only in adequacy scarcity events, a few hours a year. This
+    is the product the identity needs. It differs from the existing time-duration-linked transport right (TDTR,
+    Netcode art. 7.1c, ACM 16 July 2024, Staatscourant 2024, 23594), a congestion product that guarantees transport
+    in at least 85% of the hours of a year, so up to 1,314 curtailed hours, decided day-ahead on grid capacity, not
+    on adequacy. The TDTR break-even is reported for comparison. The curtailable MW leave the target volume. The data centre bears the lost
     compute: MW x hours curtailed x value of lost compute. Hours curtailed: the LOLE of a system that holds b GW less
     firm capacity, on the exponential shape through TenneT's two only-NL points (Section on insurance), with the
     linear shape as a check.
@@ -29,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from src import checkpoint2_v3 as c2
+from src import cisaf_v3 as cs
 from src import dc_demand as dc
 from src import procurement as pr
 from src import procurement_review as rv
@@ -37,8 +41,9 @@ from src import volume as vol
 RESULTS = pr.RESULTS
 K_EXP = np.log(10.8 / pr.LOLE_STD) / vol.ONLY_NL_GW        # per GW, TenneT only-NL 2030 points (10.8 h, 4.0 h at +3.7 GW)
 K_LIN = (10.8 - pr.LOLE_STD) / vol.ONLY_NL_GW
-VALUES = (5_000.0, 15_000.0, pr.VOLL)                         # EUR/MWh of lost compute. WORKING sweep, top = VoLL
-LEVELS = {"V1 bring your own firmness": (0.5, 1.0), "V2 non-firm connection": (0.5, 1.0),
+VALUES = (5_000.0, 15_000.0, pr.VOLL)
+TDTR_MAX_HOURS = 0.15 * vol.H                                  # SOURCED: Netcode art. 7.1c, at least 85% of hours                         # EUR/MWh of lost compute. WORKING sweep, top = VoLL
+LEVELS = {"V1 bring your own firmness": (0.5, 1.0), "V2 adequacy-only interruptible contract (proposal)": (0.5, 1.0),
           "V3 existing backup counts": (0.0, 0.25, 0.5)}
 
 
@@ -85,6 +90,7 @@ def dc_cost(variant: str, b_i: np.ndarray, m: pr.Market) -> dict:
         for val in VALUES:
             out[f"dc_cost_{shape}_{int(val)}"] = float((b_i * 1e3 * hrs * val).mean() / 1e6)
         out[f"break_even_value_{shape}"] = float(pr.net_cone(m) * 1e3 / hrs.mean())
+    out["break_even_value_tdtr_max"] = float(pr.net_cone(m) * 1e3 / TDTR_MAX_HOURS)
     out["dc_cost"] = out[f"dc_cost_exp_{int(15_000)}"]
     return out
 
@@ -107,6 +113,10 @@ def run(gaps: np.ndarray, ns: dict) -> pd.DataFrame:
                         def go(key):
                             df = pr.cost_split(g, key, m)
                             _, dec = rv.policies(key, g, m, pr.MOTHBALL)
+                            v = pr.target_volume(g, key, m)
+                            v_h = float(pr.target_volume(np.zeros(1), key, m)[0])
+                            dec["c_cisaf"] = cs.run_policy(cs.BASE_SHARE * v_h, v, v_h, m, "MVZ high")["total"]
+                            dec["c_cisaf_ev"] = cs.run_policy(cs.BASE_SHARE * v_h, v, v_h, m, "evidence")["total"]
                             return pr.summarise(df, key), dec
                         sm, dec = _with_case(case, b_h, go)
                         need_h = pr.CASES[case] - b_h
@@ -118,6 +128,7 @@ def run(gaps: np.ndarray, ns: dict) -> pd.DataFrame:
                                    share_above_trigger_high=float((seen_30 > t_hi).mean()),
                                    trigger_low_equiv_twh=t_lo + float(np.median(b_30)) * vol.H / 1e3,
                                    cost_h=sm["cost_h_meur"], over_cost=sm["over_cost_mean"], c_2=dec["c_2"],
+                                   c_cisaf=dec["c_cisaf"], c_cisaf_ev=dec["c_cisaf_ev"],
                                    c_2_share_meeting=dec["c_2_share_meeting"],
                                    hh_cost_h=c2.per_household(sm["cost_h_meur"], s_r3),
                                    hh_c_2=c2.per_household(dec["c_2"], s_r3))
@@ -125,13 +136,20 @@ def run(gaps: np.ndarray, ns: dict) -> pd.DataFrame:
                         rows.append(row)
     df = pd.DataFrame(rows)
     keys = ["bid_rule", "design", "case"]
-    base = df[(df.variant.str.startswith("V3")) & (df.level == 0.0)].set_index(keys)[["cost_h", "c_2", "over_cost"]]
+    base = df[(df.variant.str.startswith("V3")) & (df.level == 0.0)].set_index(keys)[
+        ["cost_h", "c_2", "over_cost", "c_cisaf", "c_cisaf_ev"]]
     j = df.join(base, on=keys, rsuffix="_base")
+    # consumer cost = auction cost. System resource cost = auction cost + cost borne by data centres.
+    for pol in ("cisaf", "cisaf_ev"):
+        df[f"consumer_saving_{pol}"] = j[f"c_{pol}_base"] - j[f"c_{pol}"]
+        df[f"system_saving_{pol}"] = df[f"consumer_saving_{pol}"] - df.dc_cost
+        df[f"transfer_{pol}"] = np.minimum(df.dc_cost, df[f"consumer_saving_{pol}"].clip(lower=0))
     df["consumer_saving_h"] = j.cost_h_base - j.cost_h
     df["consumer_saving_c2"] = j.c_2_base - j.c_2
     df["over_cost_change"] = j.over_cost - j.over_cost_base
     df["hh_saving_c2"] = [c2.per_household(x, s_r3) for x in df.consumer_saving_c2]
     df["system_net_c2"] = df.consumer_saving_c2 - df.dc_cost          # > 0: cheaper for the system than the auction
+    df["system_saving_h"] = df.consumer_saving_h - df.dc_cost
     return df
 
 
