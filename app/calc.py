@@ -112,3 +112,8 @@ def times_word(r: float) -> str:
     n = round(r)
     return {1: "about the same as", 2: "about twice", 3: "about three times", 4: "about four times",
             5: "about five times"}.get(n, f"about {n} times")
+
+
+def pool_sweep() -> pd.DataFrame:
+    """Contracted-pool sensitivity (results/dc_pool_sweep.csv, 10,000 draws per pool size)."""
+    return ui.csv("dc_pool_sweep.csv")

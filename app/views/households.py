@@ -15,7 +15,7 @@ RULES = [("Energy share", "R0 per kWh"), ("Planned tariff windows", "R3"),
 
 def render() -> None:
     ui.headline("Households would pay more than their share of electricity, and the tariff rule decides which "
-                "flexibility pays")
+                "flexibility pays", robust="households")
     c = st.columns([3, 2, 1])
     with c[0]:
         rule = ui.control("seg", "rule", "Household rule", ["R3", "R2 combined"],

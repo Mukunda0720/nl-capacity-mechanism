@@ -47,8 +47,9 @@ def render() -> None:
 
     c1, c2, c3 = st.columns(3)
     with c1, st.container(border=True):
-        st.markdown(f"**MVZ high needs about {ui.mw(nd['high'])} of new data-centre load by 2030. Visible routes "
-                    f"give about {ui.mw(nd['headroom'])}.**")
+        st.markdown(ui.badge_md("demand"))
+        st.markdown(f"**MVZ high needs either about {ui.mw(nd['high'])} of new connections by 2030 or the existing "
+                    "contracted capacity filling faster than the CBS trend.**")
         st.metric("New load needed for MVZ high, 2030", ui.mw(nd["high"]))
         fig = go.Figure(go.Bar(y=["Visible", "Needed"], x=[nd["headroom"], nd["high"]], orientation="h",
                                marker_color=[ui.BLUE, ui.MVZ_HIGH], text=[ui.mw(nd["headroom"]), ui.mw(nd["high"])],
@@ -56,10 +57,14 @@ def render() -> None:
                                hovertemplate="%{y}: %{x:,.0f} MW<extra></extra>"))
         fig.update_xaxes(visible=False, range=[0, nd["high"] * 1.6])
         _mini(fig)
-        st.caption("Beyond growth already covered by existing contracts. P50 of 10,000 draws.")
+        ps = calc.pool_sweep()
+        st.caption(f"Beyond growth existing contracts already cover. Visible routes are the floor. A 2.1 to 3.0 GW "
+                   f"contracted pool adds {ui.rng(ps.existing_growth_2030_mw_p50.iloc[1], ps.existing_growth_2030_mw_p50.iloc[-1], 'MW')} "
+                   "at the CBS pace. P50 of 10,000 draws.")
         if st.button("See why", key="why1"):
             st.switch_page(ui.PAGES["demand"])
     with c2, st.container(border=True):
+        st.markdown(ui.badge_md("threshold"))
         st.markdown("**The Dutch 400 MW in TenneT's coordinated run depends on data-centre demand.**")
         st.metric("Threshold X, P50 (ICT share 25% to 0%)", ui.rng(x25, x0, "MW"), help=ui.tip("Threshold X"))
         nc = calc.need_curves("2030", 0.0)
@@ -73,6 +78,7 @@ def render() -> None:
         if st.button("See why", key="why2"):
             st.switch_page(ui.PAGES["threshold"])
     with c3, st.container(border=True):
+        st.markdown(ui.badge_md("households"))
         st.markdown(f"**Households use {ui.pct(e0['households'])} of electricity but would pay "
                     f"{ui.rng(s3['households'], s2['households'], '%')} of the cost.**")
         st.metric("Households' share of cost", ui.rng(s3["households"], s2["households"], "%"))
@@ -97,13 +103,13 @@ def render() -> None:
     ws = calc.width_saving("coordinated", "none")
     lev3 = calc.lever_savings(base_p.cost, "R3")
     ui.means([
-        f"**Volume setting.** Sizing on MVZ low's data-centre path instead of MVZ high saves about "
+        f"**Volume setting.** {ui.badge_md('price')} Sizing on MVZ low's data-centre path instead of MVZ high saves about "
         f"{ui.rng(ws.saving_meur.min(), ws.saving_meur.max(), 'EUR M')} a year in the coordinated case. "
         "TenneT's actual volume rule is not public.",
-        f"**Auction design.** Under pay-as-clear, a forecast error lifts the price on every MW. The price effect is "
+        f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every MW. The price effect is "
         f"{ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost. A cap on existing units cuts that "
         "cost by up to three quarters.",
-        f"**Tariff design.** The planned windows move {ui.pct(s2['households'] - s3['households'], 1)} of the cost "
+        f"**Tariff design.** {ui.badge_md('households')} The planned windows move {ui.pct(s2['households'] - s3['households'], 1)} of the cost "
         f"from households to other small users. Under them a home battery saves about "
         f"{ui.eur(lev3['Home battery (with PV)'])} a year, smart EV charging only {ui.eur(lev3['Smart EV charging'])}.",
     ])

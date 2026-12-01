@@ -94,7 +94,7 @@ class Params:
 ASSUMPTIONS = pd.DataFrame([
     ("2025 data-centre use", "5.664 TWh", "SOURCED", "CBS news 2026/47 (provisional)", ""),
     ("Contracted but unused MW of the existing fleet", "U(0.5, 1.2) GW per draw", "WORKING",
-     "Mukunda's earlier study 0.5-1.2 GW. Check: 647 MW / Ember 44% = 1.47 GW contracted, 0.82 GW unused", "2.1 GW (TenneT NH study)"),
+     "Mukunda's earlier study 0.5-1.2 GW. Check: 647 MW / Ember 44% = 1.47 GW contracted, 0.82 GW unused", "2.1 GW (TenneT NH study) / 3.0 GW (national, working)"),
     ("Existing-fleet growth 2025 to 2026", "12%", "CALIBRATED", "CBS: +12% in 2025, from sites already connected", "6% (slow) / 20% (fast)"),
     ("National data-centre queue", "15 GW", "SOURCED", "Nieuwsuur via NL Times / gadgetreview, 16 Oct 2026", "11.6 GW (TenneT only)"),
     ("Data-centre share of congested-area queue", f"{sp.DC_SHARE:.3f}", "DERIVED", "15 / (34.2 TenneT + 10.0 DSO) GW", ""),

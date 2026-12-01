@@ -184,6 +184,7 @@ GLOBAL_CSS = """<style>
 [data-testid="stMetricValue"] > div {white-space: normal; overflow: visible; text-overflow: clip;}
 [data-testid="stMetricLabel"] p {white-space: normal;}
 [data-testid="stPopover"] button p {white-space: nowrap;}
+.stMarkdownBadge {white-space: normal !important; overflow: visible !important; text-overflow: clip !important; height: auto !important;}
 </style>"""
 
 
@@ -257,8 +258,24 @@ def results_zip() -> bytes:
 
 
 # ------------------------------------------------------------------ page layout
-def headline(text: str, scope: str | None = None) -> None:
+ROBUST = {
+    "threshold": ("green", ":material/verified:", "Robust: built on TenneT's runs"),
+    "demand": ("orange", ":material/rule:", "Conditional"),
+    "households": ("blue", ":material/tune:", "Range: depends on tariff weights not yet public"),
+    "price": ("gray", ":material/science:", "Exploratory: depends on our own supply curve"),
+}
+
+
+def badge_md(key: str) -> str:
+    """Robustness label as Streamlit badge markdown."""
+    color, icon, text = ROBUST[key]
+    return f":{color}-badge[{icon} {text}]"
+
+
+def headline(text: str, scope: str | None = None, robust: str | None = None) -> None:
     st.title(text)
+    if robust:
+        st.markdown(badge_md(robust))
     if scope:
         st.caption(scope)
 

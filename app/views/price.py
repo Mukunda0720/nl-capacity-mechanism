@@ -18,7 +18,8 @@ DESIGN_ROWS = [("pay-as-clear, stepped supply", "Pay-as-clear, vertical demand")
 
 
 def render() -> None:
-    ui.headline("Over-forecasting costs most through the price, and the auction design decides how much")
+    ui.headline("Over-forecasting costs most through the price, and the auction design decides how much",
+                robust="price")
     c = st.columns([2, 3, 2.6, 2.6, 3])
     with c[0]:
         case = ui.control("seg", "case", "Case", list(ui.CASE_SHORT),

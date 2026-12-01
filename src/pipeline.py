@@ -9,9 +9,9 @@ from __future__ import annotations
 import sys
 import time
 
-from src import adequacy, allocation, dashboard_data, dc_demand, headline, procurement, scarcity, volume
+from src import adequacy, allocation, dashboard_data, dc_demand, headline, pool_sweep, procurement, scarcity, volume
 
-STEPS = [("data-centre demand", dc_demand.main), ("volume", volume.main), ("scarcity hours", scarcity.main),
+STEPS = [("data-centre demand", dc_demand.main), ("contracted-pool sweep", pool_sweep.main), ("volume", volume.main), ("scarcity hours", scarcity.main),
          ("procurement", procurement.main), ("allocation", allocation.main), ("headline", headline.main),
          ("dashboard data", dashboard_data.main)]
 

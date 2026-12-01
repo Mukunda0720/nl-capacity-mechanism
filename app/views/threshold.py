@@ -12,7 +12,7 @@ import ui
 def render() -> None:
     x25, x0 = calc.x_range("2030")
     ui.headline("In TenneT's coordinated run, the Dutch 400 MW disappears unless new data-centre load passes about "
-                f"{ui.rng(x25, x0, 'MW')} by 2030")
+                f"{ui.rng(x25, x0, 'MW')} by 2030", robust="threshold")
     c = st.columns([2, 3, 1])
     with c[0]:
         ict = ui.control("seg", "ict", "Share of MVZ growth that is ICT", [0.0, 0.25], fmt=lambda v: f"{v:.0%}")
@@ -69,6 +69,12 @@ def render() -> None:
                     "footnote 20). Flat load and firm capacity cancel in every hour. So each draw moves TenneT's "
                     "published need one for one.")
 
+    ps = calc.pool_sweep()
+    yk = "2030" if year == "2030" else "dy"
+    pool_txt = " ".join(f"A {lab} pool gives {ui.rng(r[f'x_{yk}_ict25_p50'], r[f'x_{yk}_ict0_p50'], 'MW')}."
+                        for lab, (_, r) in zip(("2.1 GW", "3.0 GW"), list(ps.iterrows())[1:]))
+    st.caption(f"Contracted-pool sensitivity: a bigger unused pool lowers X. {pool_txt} The coordinated need stays "
+               f"zero at 0 MW extra in {ps[f'share_draws_coord_zero_{yk}'].min():.0%} of draws for every pool size.")
     ui.means([
         f"The Dutch share of a coordinated solution (0.4 GW) is smaller than the uncertainty in one demand "
         f"category. X alone spans {ui.rng(xr.x_p10, xr.x_p90, 'MW')} from P10 to P90.",
@@ -84,6 +90,17 @@ def render() -> None:
                        "Coordinated need, P50 (GW)": nc.coordinated})
     ui.numbers([("Threshold X", t1, {"ICT share (%)": "%.0f%%", "X P10 (MW)": "%.0f", "X P50 (MW)": "%.0f",
                                      "X P90 (MW)": "%.0f", "X below 0 (% draws)": "%.1f%%"}),
+                ("Contracted-pool sensitivity (threshold X P50, MW)", pd.DataFrame({
+                    "Contracted but unused pool": ps.pool,
+                    "Calendar 2030, ICT 0%": ps.x_2030_ict0_p50.round(-1),
+                    "Calendar 2030, ICT 25%": ps.x_2030_ict25_p50.round(-1),
+                    "Delivery year 2029-30, ICT 0%": ps.x_dy_ict0_p50.round(-1),
+                    "Delivery year 2029-30, ICT 25%": ps.x_dy_ict25_p50.round(-1),
+                    "Coordinated need at 0 MW extra, P50 (GW)": ps.coord_need_2030_gw_p50,
+                    "Only NL need at 0 MW extra, P50 (GW)": ps.only_nl_need_2030_gw_p50}),
+                 {"Coordinated need at 0 MW extra, P50 (GW)": "%.1f", "Only NL need at 0 MW extra, P50 (GW)": "%.1f",
+                  **{c: "%.0f" for c in ("Calendar 2030, ICT 0%", "Calendar 2030, ICT 25%",
+                                         "Delivery year 2029-30, ICT 0%", "Delivery year 2029-30, ICT 25%")}}),
                 (f"Dutch need against extra load ({ylab}, ICT share {ict:.0%})", t2,
                  {"Extra DC load (MW)": "%.0f", "Only NL need, P50 (GW)": "%.2f",
                   "Coordinated need, P50 (GW)": "%.2f"})])

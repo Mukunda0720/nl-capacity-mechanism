@@ -11,7 +11,9 @@ import ui
 
 
 def render() -> None:
-    ui.headline("Data-centre demand is unlikely to arrive as fast as MVZ high assumes by 2030")
+    nd0 = calc.needs(float(st.session_state["ict"]))
+    ui.headline(f"MVZ high needs either about {ui.mw(nd0['high'])} of new connections by 2030 or the existing "
+                "contracted capacity filling faster than the CBS trend", robust="demand")
     c = st.columns([3, 2, 2, 2, 1.3])
     with c[0]:
         extra = ui.control("slider", "extra", "Extra new data-centre load by 2030 (MW)", min_value=0,
@@ -50,24 +52,27 @@ def render() -> None:
     fig.add_trace(go.Bar(y=rows, x=[nd["headroom"], nd["low"], nd["high"]], orientation="h",
                          marker_color=[ui.BLUE, ui.MVZ_LOW, ui.MVZ_HIGH],
                          text=[ui.mw(nd["headroom"]), ui.mw(nd["low"]), ui.mw(nd["high"])], textposition="inside",
+                         textangle=0, constraintext="none",
                          hovertemplate="%{y}: %{x:,.0f} MW new load<extra></extra>"))
     fig.add_trace(go.Bar(y=rows, x=[extra, 0, 0], orientation="h", marker_color=ui.SKY,
                          text=[ui.mw(extra) if extra else "", "", ""], textposition="inside",
                          hovertemplate="Your extra connections: %{x:,.0f} MW<extra></extra>"))
     fig.update_layout(barmode="stack", bargap=0.35)
     fig.update_xaxes(title_text="Data-centre load growth by 2030 (average MW)")
-    fig.add_annotation(x=nd["existing"] / 2, y="MVZ high needs", text="Existing contracts", showarrow=False,
-                       font=dict(color=ui.GREY, size=13))
     tot_vis = nd["existing"] + vis
     if nd["low"] > vis:
         fig.add_shape(type="line", x0=tot_vis, x1=nd["existing"] + nd["low"], y0=0.45, y1=0.45,
                       line=dict(color=ui.INK, width=1.5, dash="dot"))
         fig.add_annotation(x=(tot_vis + nd["existing"] + nd["low"]) / 2, y=0.45, yshift=12, showarrow=False,
                            text=f"Gap to MVZ low: {ui.mw(nd['low'] - vis)}", font=dict(size=13))
-    ui.hero(fig, title, "New data-centre load running by 2030 (average MW, P50). Grey: growth the existing "
-                        "contracts already cover. Coloured: what each path needs on top, against what visible "
-                        "connection routes give.",
-            "This study, 10,000 draws. MVZ 2026 'Datacenters & ICT' growth, CBS StatLine 2025 base.", height=300)
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        ui.hero(fig, title, "New data-centre load running by 2030 (average MW, P50). Grey: growth the existing "
+                            "contracts already cover. Coloured: what each path needs on top, against what visible "
+                            "connection routes give. This is the floor.",
+                "This study, 10,000 draws. MVZ 2026 'Datacenters & ICT' growth, CBS StatLine 2025 base.", height=320)
+    with right:
+        pool_chart()
 
     # second chart: the fan
     fan_all = ui.csv("dash_dc_fan.csv")
@@ -131,12 +136,16 @@ def render() -> None:
              + ", TWh a year. This is a floor, not a forecast. The slider adds load, ramped in from 2027 to 2030."),
             "This study, 10,000 draws. MVZ 2026 'Datacenters & ICT'. CBS StatLine.", height=440)
 
+    ps = calc.pool_sweep()
+    big = ps.iloc[-1]
     ui.means([
         f"To follow MVZ high, about {ui.mw(nd['high'])} of new data-centre load must run by 2030 on top of existing "
         f"contracts. Visible routes give about {ui.mw(nd['headroom'])}.",
-        f"Even MVZ low needs about {ui.mw(nd['low'])}. It sits above the model's P90 for 2030.",
-        "New connections outside the congested areas could close the gap, but their timing is not public. The "
-        "2031 to 2035 view shows one scenario for that.",
+        f"The other route is the contracted but unused pool. At the CBS pace a 2.1 to 3.0 GW pool adds only "
+        f"{ui.rng(ps.existing_growth_2030_mw_p50.iloc[1], big.existing_growth_2030_mw_p50, 'MW')} by 2030. "
+        + fill_text(ps),
+        f"Even MVZ low needs about {ui.mw(nd['low'])}, above the model's P90 for 2030. New connections outside the "
+        "congested areas could close the gap, but their timing is not public.",
     ])
 
     run = ui.csv("dc_required_running_2030.csv")
@@ -150,7 +159,22 @@ def render() -> None:
                        "P90 (MW)": (run.p90 / 10).round() * 10})
     fan_t = fan_all[fan_all.view == "visible"]
     t2 = pd.DataFrame({"Year": fan_t.year, "P10 (TWh)": fan_t.p10, "P50 (TWh)": fan_t.p50, "P90 (TWh)": fan_t.p90})
+    t3 = pd.DataFrame({
+        "Contracted but unused pool": ps.pool,
+        "Growth 2025 to 2030, P10 (MW)": ps.growth_2030_mw_p10, "P50 (MW)": ps.growth_2030_mw_p50,
+        "P90 (MW)": ps.growth_2030_mw_p90, "Growth, P50 (TWh)": ps.growth_2030_twh_p50,
+        "Of which existing fleet, P50 (MW)": ps.existing_growth_2030_mw_p50,
+        "Draws reaching MVZ low (%)": ps.share_draws_reach_mvz_low_visible * 100,
+        "Draws reaching MVZ high (%)": ps.share_draws_reach_mvz_high_visible * 100,
+        "New load needed, MVZ high, P50 (MW)": ps.new_load_needed_mvz_high_mw_p50,
+        "Year-one fill needed, MVZ low (%)": ps.year_one_growth_needed_mvz_low * 100,
+        "Year-one fill needed, MVZ high (%)": ps.year_one_growth_needed_mvz_high * 100})
+    for col in t3.columns[1:]:
+        if "(MW)" in col:
+            t3[col] = (t3[col] / 10).round() * 10
     ui.numbers([("New load needed by 2030 (ICT share 0%)", t1, {c: "%.0f" for c in t1.columns[1:]}),
+                ("Contracted-pool sensitivity, visible routes only, ICT share 0%", t3,
+                 {**{c: "%.0f" for c in t3.columns[1:]}, "Growth, P50 (TWh)": "%.1f"}),
                 ("Demand fan, visible routes, before the slider", t2,
                  {"Year": "%d", "P10 (TWh)": "%.1f", "P50 (TWh)": "%.1f", "P90 (TWh)": "%.1f"})])
     ui.caveats([
@@ -160,4 +184,54 @@ def render() -> None:
         "The visible routes are a floor. They leave out the queue outside the seven congested areas, whose "
         "connection dates are not public.",
         "With an ICT share of 25%, MVZ growth is cut by a quarter. Existing-contract growth is not.",
+        "Contracted pool: the base is a working range of 0.5 to 1.2 GW. TenneT's 2025 Noord-Holland congestion "
+        "study counts 2,100 MW contracted but not in service in that region alone. The 3.0 GW national figure is a "
+        "working assumption. Every pool keeps the existing-fleet ramp calibrated to CBS (+12% in 2025).",
+        "Year-one fill: how much the existing fleet would have to grow from 2025 to 2026, as a share of 2025 load, "
+        "for the P50 to reach the MVZ path with visible routes only. Blank means not reachable at any speed at the "
+        "drawn utilisation.",
     ])
+
+
+def fill_text(ps: pd.DataFrame) -> str:
+    """Plain sentence on how fast the pool would have to fill, from the pool sweep."""
+    nh, big = ps.iloc[1], ps.iloc[-1]
+    cbs = 12
+    hi = big.year_one_growth_needed_mvz_high
+    parts = []
+    if pd.notna(hi):
+        parts.append(f"To reach MVZ high, a 3.0 GW pool would have to fill about {round(hi * 100 / cbs)} times "
+                     f"faster than the CBS trend ({hi:.0%} growth in the first year, against {cbs}%).")
+    if pd.isna(nh.year_one_growth_needed_mvz_high):
+        parts.append("A 2.1 GW pool cannot reach MVZ high at any speed.")
+    return " ".join(parts)
+
+
+def pool_chart() -> None:
+    """The contracted-pool sweep, beside the visible-routes floor."""
+    ps = calc.pool_sweep()
+    labels = ["Base pool", "2.1 GW pool", "3.0 GW pool"]
+    fig = go.Figure(go.Bar(
+        y=labels, x=ps.growth_2030_mw_p50, orientation="h", marker_color=ui.MODEL,
+        error_x=dict(type="data", symmetric=False, array=ps.growth_2030_mw_p90 - ps.growth_2030_mw_p50,
+                     arrayminus=ps.growth_2030_mw_p50 - ps.growth_2030_mw_p10, color=ui.GREY, thickness=1.5),
+        text=[ui.mw(v) for v in ps.growth_2030_mw_p50], textposition="inside", textangle=0,
+        insidetextanchor="middle", constraintext="none", textfont=dict(size=12),
+        customdata=np.c_[ps.growth_2030_mw_p10, ps.growth_2030_mw_p90],
+        hovertemplate="%{y}: P50 %{x:,.0f} MW (P10 %{customdata[0]:,.0f}, P90 %{customdata[1]:,.0f})<extra></extra>"))
+    for s, col in (("low", ui.MVZ_LOW), ("high", ui.MVZ_HIGH)):
+        v = float(ps[f"mvz_{s}_growth_mw"].iat[0])
+        fig.add_vline(x=v, line=dict(color=col, width=2, dash="dot"))
+        fig.add_annotation(x=v, y=1.02, yref="paper", text=f"MVZ {s}", showarrow=False, yanchor="bottom",
+                           xanchor="right", font=dict(color=col, size=13))
+    reach = float(ps.share_draws_reach_mvz_low_visible.max())
+    fig.update_yaxes(autorange="reversed")
+    fig.update_xaxes(title_text="Growth 2025 to 2030 (average MW)", range=[0, 1400])
+    title = ("No pool size reaches MVZ low by 2030 at the CBS pace" if reach == 0 else
+             "A bigger contracted pool adds little by 2030 at the CBS pace")
+    ui.hero(fig, title,
+            "Data-centre load growth from 2025 to 2030 with visible routes only, by size of the contracted but unused "
+            "pool: base 0.5 to 1.2 GW, 2.1 GW (TenneT Noord-Holland study), 3.0 GW (national). Average MW, P50, "
+            "whiskers P10 to P90, ICT share 0%. Dotted: growth each MVZ path needs.",
+            "This study, 10,000 draws per pool. 2.1 GW: TenneT congestion study Noord-Holland 2025. "
+            "3.0 GW: working assumption.", height=320)
