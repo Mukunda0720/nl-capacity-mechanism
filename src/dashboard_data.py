@@ -16,6 +16,7 @@ import pandas as pd
 from dataclasses import replace
 
 from src import allocation as al
+from src import dashboard_model as dm
 from src import dc_demand as dcm
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -58,7 +59,36 @@ def build_fan() -> tuple[pd.DataFrame, pd.DataFrame]:
     return pd.DataFrame(rows), pd.DataFrame(paths)
 
 
+def build_policy_grid() -> pd.DataFrame:
+    """Every dashboard control combination for the policy costs, so the app only looks rows up."""
+    rows = []
+    for case in dm.CASES.values():
+        for design in dm.DESIGNS:
+            for cap in dm.CAPS:
+                for ict in (0.0, 0.25):
+                    for pol in dm.POLICIES:
+                        for extra in range(0, 1001, 50):
+                            r = dm.policy_eval(case, pol, float(extra), ict, design, cap)
+                            rows.append(dict(case=case, design=design, cap=cap, ict=ict, policy=pol, extra_mw=extra, **r))
+    return pd.DataFrame(rows)
+
+
+def build_width_sweep() -> pd.DataFrame:
+    """Saving from the MVZ low data-centre path against the sloped curve's width, plus vertical demand."""
+    rows = []
+    for case in dm.CASES.values():
+        for cap in dm.CAPS:
+            for w in dm.WIDTHS:
+                rows.append(dict(case=case, cap=cap, curve=f"Sloped, {w:g} GW either side", width_gw=w,
+                                 saving_meur=dm.mvz_low_saving(case, list(dm.DESIGNS)[0], cap, w)))
+            rows.append(dict(case=case, cap=cap, curve="Vertical (stepped supply)", width_gw=0.0,
+                             saving_meur=dm.mvz_low_saving(case, "Pay-as-clear, stepped supply", cap)))
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
+    build_policy_grid().to_csv(RESULTS / "dash_policy_grid.csv.gz", index=False)
+    build_width_sweep().to_csv(RESULTS / "dash_width_sweep.csv", index=False)
     fan, paths = build_fan()
     fan.to_csv(RESULTS / "dash_dc_fan.csv", index=False)
     paths.to_csv(RESULTS / "dash_mvz_paths.csv", index=False)

@@ -158,6 +158,21 @@ Tests: `python -m pytest` runs 40 tests. Tests that need raw data skip when it i
 - **Not modelled.** Cross-border participation in the Dutch mechanism, and the real Dutch pricing rule, which is
   not yet decided.
 
+## The dashboard
+
+Six pages, each built for a ten-second read: a headline that states the finding, two or three big numbers, one
+chart, three plain-English bullets, and the tables and caveats in expanders below.
+
+1. **Overview.** Three findings in one minute, and the chain from forecast to household bill.
+2. **Data-centre demand.** New load needed for MVZ high and low against what visible routes give.
+3. **The 400 MW.** The threshold X below which the coordinated Dutch need is zero.
+4. **Price and auction design.** Why over-forecasting costs mostly through the price.
+5. **Who pays.** Group shares under each allocation rule, and what each household lever saves.
+6. **How it works.** The method in one picture, caveats, assumptions, validation and downloads.
+
+The sidebar has four presets and a reset button. Every choice is stored in the link, so a copied URL reopens the
+same view. Shared colours, number formats and the glossary live in `app/ui.py`.
+
 ## How to run
 
 ```

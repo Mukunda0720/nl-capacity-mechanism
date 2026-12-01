@@ -1,0 +1,25 @@
+case,cap,curve,width_gw,saving_meur
+coordinated,No cap,"Sloped, 0.25 GW either side",0.25,47.71232661369737
+coordinated,No cap,"Sloped, 0.5 GW either side",0.5,17.909500631649394
+coordinated,No cap,"Sloped, 1 GW either side",1.0,17.909500631649394
+coordinated,No cap,Vertical (stepped supply),0.0,189.4070394655181
+coordinated,Existing units capped at 25 kEUR/MW,"Sloped, 0.25 GW either side",0.25,12.878139269406347
+coordinated,Existing units capped at 25 kEUR/MW,"Sloped, 0.5 GW either side",0.5,12.878139269406404
+coordinated,Existing units capped at 25 kEUR/MW,"Sloped, 1 GW either side",1.0,12.878139269406347
+coordinated,Existing units capped at 25 kEUR/MW,Vertical (stepped supply),0.0,39.8379645697666
+coordinated,Existing units capped at 30 kEUR/MW,"Sloped, 0.25 GW either side",0.25,15.453767123287548
+coordinated,Existing units capped at 30 kEUR/MW,"Sloped, 0.5 GW either side",0.5,15.45376712328789
+coordinated,Existing units capped at 30 kEUR/MW,"Sloped, 1 GW either side",1.0,15.453767123287946
+coordinated,Existing units capped at 30 kEUR/MW,Vertical (stepped supply),0.0,116.40457301726735
+only NL,No cap,"Sloped, 0.25 GW either side",0.25,31.007324456531705
+only NL,No cap,"Sloped, 0.5 GW either side",0.5,31.007324456531705
+only NL,No cap,"Sloped, 1 GW either side",1.0,31.007324456531705
+only NL,No cap,Vertical (stepped supply),0.0,31.007324456531705
+only NL,Existing units capped at 25 kEUR/MW,"Sloped, 0.25 GW either side",0.25,31.007324456531705
+only NL,Existing units capped at 25 kEUR/MW,"Sloped, 0.5 GW either side",0.5,31.007324456531705
+only NL,Existing units capped at 25 kEUR/MW,"Sloped, 1 GW either side",1.0,31.007324456531705
+only NL,Existing units capped at 25 kEUR/MW,Vertical (stepped supply),0.0,31.007324456531705
+only NL,Existing units capped at 30 kEUR/MW,"Sloped, 0.25 GW either side",0.25,31.007324456531705
+only NL,Existing units capped at 30 kEUR/MW,"Sloped, 0.5 GW either side",0.5,31.007324456531705
+only NL,Existing units capped at 30 kEUR/MW,"Sloped, 1 GW either side",1.0,31.007324456531705
+only NL,Existing units capped at 30 kEUR/MW,Vertical (stepped supply),0.0,31.007324456531705

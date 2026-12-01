@@ -1,0 +1,179 @@
+"""Page 3. Over-forecasting costs most through the price."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+import calc
+import ui
+from src import dashboard_model as dm
+
+DESIGN_ROWS = [("pay-as-clear, stepped supply", "Pay-as-clear, vertical demand"),
+               ("pay-as-clear, stepped supply, existing capped at 25", "Pay-as-clear, vertical, cap 25"),
+               ("pay-as-clear, sloped demand", "Pay-as-clear, sloped demand"),
+               ("pay-as-clear, sloped demand, existing capped at 25", "Pay-as-clear, sloped, cap 25"),
+               ("pay-as-bid", "Pay-as-bid (truthful bids, lower bound)")]
+
+
+def render() -> None:
+    ui.headline("Over-forecasting costs most through the price, and the auction design decides how much")
+    c = st.columns([2, 3, 2.6, 2.6, 3])
+    with c[0]:
+        case = ui.control("seg", "case", "Case", list(ui.CASE_SHORT),
+                          fmt=lambda v: "Coordinated" if v == "coordinated" else "Only NL")
+    with c[1]:
+        design = ui.control("seg", "design", "Pricing design", list(ui.DESIGN_KEYS),
+                            fmt=lambda v: {"sloped": "Clear, sloped", "stepped": "Clear, vertical",
+                                           "bid": "Pay-as-bid"}[v])
+    with c[2]:
+        cap = ui.control("seg", "cap", "Cap on existing units", list(ui.CAP_KEYS),
+                         fmt=lambda v: "None" if v == "none" else f"{v} kEUR/MW")
+    with c[3]:
+        pol = ui.control("seg", "policy", "Volume policy", list(dm.POLICIES),
+                         fmt=lambda v: "MVZ high" if v == dm.POLICIES[0] else "MVZ low DC path")
+    with c[4]:
+        extra = ui.control("slider", "extra", "Extra DC load, 2030 (MW)", min_value=0, max_value=1000, step=50)
+    s = calc.state()
+    a, b = st.columns([7, 1])
+    with a:
+        ui.showing(ui.CASE_SHORT[case], ui.DESIGN_SHORT[design], ui.CAP_SHORT[cap], ui.POLICY_SHORT[pol],
+                   ui.extra_text(extra), f"ICT share {s['ict']:.0%}")
+    with b:
+        ui.terms("Pay-as-clear", "Pay-as-bid", "Demand curve", "Derating", "Phantom cost")
+
+    p = ui.policy(case, design, cap, s["ict"], pol, extra)
+    ws = calc.width_saving(case, cap)
+    floor_note = ("At 0 MW extra connections (the floor). " if extra == 0 else f"At {extra:,} MW extra. ") + \
+        "It is close to zero above about 500 MW."
+    ui.metrics([
+        ("Total cost", f"{ui.meur(p.cost)} a year", "Mean over 2,000 draws."),
+        ("Over-forecast cost", f"{ui.meur(p.over)} a year", "Cost of the policy minus the cost of each draw's own "
+                                                             "need. " + floor_note),
+        ("Saving a year from MVZ low's DC path", ui.rng(ws.saving_meur.min(), ws.saving_meur.max(), 'EUR M'), "Range across the demand curves below."),
+    ])
+
+    sp = calc.supply_points(design, cap, s["ict"], pol, extra, case)
+    curve = sp["curve"]
+    xs = np.r_[0.0, curve.cum_gw.to_numpy(), curve.cum_gw.iat[-1] + 4]
+    ys = np.r_[curve.bid.iat[0], curve.bid.to_numpy(), sp["net_cone"]]
+    q0, p0, q1, p1 = sp["q_own"], sp["p_own"], sp["q_b"], sp["p_b"]
+    fig = go.Figure()
+    if q1 > q0 + 1e-6 and p1 > p0 + 1e-6:
+        fig.add_shape(type="rect", x0=0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(0,114,178,0.35)", line_width=0)
+        fig.add_annotation(x=q0 * 0.45, y=(p0 + p1) / 2, showarrow=False,
+                           text="<b>Price effect</b>: every MW pays the higher price", font=dict(size=13, color=ui.INK))
+    if q1 > q0 + 1e-6:
+        fig.add_shape(type="rect", x0=q0, x1=q1, y0=0, y1=p0, fillcolor="rgba(213,94,0,0.45)", line_width=0)
+        fig.add_annotation(x=q1, y=p0 * 0.5, ax=70, ay=0, arrowhead=2, text="<b>Volume effect</b>",
+                           font=dict(size=13, color=ui.MVZ_HIGH), arrowcolor=ui.MVZ_HIGH)
+    fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(shape="vh", color=ui.INK, width=2),
+                             hovertemplate="%{x:.1f} GW: bid %{y:.1f} kEUR/MW/yr<extra></extra>"))
+    fig.add_vline(x=q0, line=dict(color=ui.BLUE, width=2))
+    fig.add_vline(x=q1, line=dict(color=ui.MVZ_HIGH, width=2, dash="dash"))
+    fig.add_annotation(x=q0, y=1.02, yref="paper", text=f"Own need, P50 draw: {q0:.1f} GW", showarrow=False,
+                       xanchor="right", font=dict(color=ui.BLUE, size=13))
+    fig.add_annotation(x=q1, y=1.02, yref="paper", text=f"Bought: {q1:.1f} GW", showarrow=False, xanchor="left",
+                       font=dict(color=ui.MVZ_HIGH, size=13))
+    fig.update_xaxes(title_text="Derated firm capacity (GW)", range=[max(0, q0 - 8), xs[-1]])
+    fig.update_yaxes(title_text="Price (kEUR per derated MW a year)", range=[0, max(ys.max(), p1) * 1.12])
+    share = p.price_part / p.over if p.over > 1 else None
+    ttl = (f"The price effect is {ui.pct(share)} of the over-forecast cost" if share is not None
+           else "At this connection level there is almost no over-forecast cost")
+    ui.hero(fig, ttl, "Supply curve (bids, kEUR per derated MW a year) against derated firm capacity (GW). Lines: "
+                      "the P50 draw's own need and the volume bought. Prices are averages paid per MW"
+                      + (" (pay-as-bid pays each bid)." if design == "bid" else "."),
+            "MVZ 2026 fleet and shortage contributions, Elia CRM fixed costs, ERAA 2025 CONE. P50 draw.", height=430)
+
+    d = ui.csv("procurement_designs.csv")
+    d = d[(d.extra_mw == 0) & (d.case == case)].set_index("market")
+    rows = [(lab, float(d.loc[m, "volume_part_mean"]), float(d.loc[m, "price_part_mean"])) for m, lab in DESIGN_ROWS]
+    tot = [v + q for _, v, q in rows]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[2] for r in rows], orientation="h", marker_color=ui.BLUE,
+                         name="Price part", hovertemplate="%{y}: price part EUR %{x:,.0f} M<extra></extra>"))
+    fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[1] for r in rows], orientation="h", marker_color=ui.LIGHT_GREY,
+                         name="Volume part", text=[ui.meur(t) for t in tot], textposition="outside",
+                         hovertemplate="%{y}: volume part EUR %{x:,.0f} M<extra></extra>"))
+    fig.update_layout(barmode="stack")
+    fig.update_yaxes(autorange="reversed")
+    fig.update_xaxes(title_text="Over-forecast cost (EUR M a year)", range=[0, max(tot) * 1.25])
+    fig.add_annotation(x=rows[0][2] / 2, y=rows[0][0], text="Price part", showarrow=False,
+                       font=dict(color="white", size=13))
+    ui.hero(fig, f"The auction design puts the over-forecast cost at {ui.rng(min(tot), max(tot), 'EUR M')} "
+                 "a year",
+            f"Over-forecast cost of buying for MVZ high ({ui.CASE_SHORT[case]}, 0 MW extra), split into a price part "
+            "(blue) and a volume part (grey), EUR M a year.",
+            "This study, 10,000 draws. Belgium pays each unit its own bid (Elia Y-4 2029-30 auction report). The "
+            "Dutch rule is not yet decided.", height=330)
+
+    wt = ws.copy()
+    fig = go.Figure(go.Bar(y=wt.curve, x=wt.saving_meur, orientation="h",
+                           marker_color=[ui.BLUE if "Vertical" in c else ui.SKY for c in wt.curve],
+                           text=[ui.meur(v) for v in wt.saving_meur], textposition="outside",
+                           hovertemplate="%{y}: saving EUR %{x:,.0f} M a year<extra></extra>"))
+    fig.update_yaxes(autorange="reversed")
+    fig.update_xaxes(title_text="Saving from MVZ low's data-centre path (EUR M a year)",
+                     range=[0, wt.saving_meur.max() * 1.3])
+    ui.hero(fig, "The shape of the demand curve decides whether a better forecast saves money",
+            "Saving from sizing on MVZ low's data-centre path instead of MVZ high, by demand curve. The sloped "
+            "curve's width either side of the target is a working assumption (0.5 GW default).",
+            "This study, 2,000 draws, 0 MW extra connections.", height=260)
+
+    ui.means([
+        "Buying for MVZ high when demand comes in lower costs mostly through the price. One higher clearing price "
+        "is paid on every MW.",
+        "A cap on existing units, or paying each unit its bid, cuts that cost sharply. Truthful pay-as-bid is a "
+        "lower bound, because real bidders bid up towards the expected price.",
+        "A sloped demand curve keeps buying closing gas beyond the target, so a lower target barely lowers the "
+        "price. With vertical demand a better forecast saves far more.",
+    ])
+
+    rows_p = []
+    for pp in dm.POLICIES:
+        r = ui.policy(case, design, cap, s["ict"], pp, extra)
+        rows_p.append({"Policy": ui.POLICY_SHORT[pp].capitalize(), "Volume (GW)": r.volume_gw, "Cost (EUR M)": r.cost,
+                       "Own need (EUR M)": r.cost_own_need, "Over-forecast (EUR M)": r.over,
+                       "Price effect (EUR M)": r.price_part, "Top-up draws (%)": r.topup_share * 100,
+                       "Phantom per household (EUR)": calc.hh_eur(r.over, s["rule"])})
+    t1 = pd.DataFrame(rows_p)
+    t2 = pd.DataFrame({"Design": [lab for _, lab in DESIGN_ROWS],
+                       "Cost at MVZ high (EUR M)": [float(d.loc[m, "cost_h_meur"]) for m, _ in DESIGN_ROWS],
+                       "Over-forecast (EUR M)": tot, "Price share (%)": [float(d.loc[m, "price_share"]) * 100
+                                                                         for m, _ in DESIGN_ROWS]})
+    t3 = pd.DataFrame({"Demand curve": wt.curve, "Saving (EUR M)": wt.saving_meur})
+
+    def unconstrained() -> None:
+        st.markdown("**Unconstrained cost-minimising rule**")
+        st.warning("This rule minimises expected cost with shortfalls valued at 4 h x VoLL. It deliberately stays "
+                   "short of the 4-hour standard when the next MW would tip the price on every MW. It is shown for "
+                   "insight, not as a policy.")
+        pp = ui.csv("procurement_policies.csv")
+        pp = pp[(pp.mothball == 0.3) & (pp.policy == "Two-stage optimum (T-4 then T-1)")]
+        ut = pd.DataFrame({"Extra DC load (MW)": pp.extra_mw, "Case": pp.case, "Bought at T-4 (GW)": pp.q4,
+                           "Expected cost (EUR M)": pp.total, "Expected shortfall (GW)": pp.unserved_gw,
+                           "Shortfall chance (%)": pp.p_unserved * 100})
+        st.dataframe(ut, hide_index=True, width="stretch", column_config={
+            "Extra DC load (MW)": st.column_config.NumberColumn(format="%.0f"),
+            "Bought at T-4 (GW)": st.column_config.NumberColumn(format="%.2f"),
+            "Expected cost (EUR M)": st.column_config.NumberColumn(format="%.0f"),
+            "Expected shortfall (GW)": st.column_config.NumberColumn(format="%.2f"),
+            "Shortfall chance (%)": st.column_config.NumberColumn(format="%.0f%%")})
+        st.caption("10,000 draws. The closed-form newsvendor matches the simulated optimum (validation item 5).")
+
+    ui.numbers([("Volume policies that meet the 4-hour standard (2,000 draws)", t1,
+                 {"Volume (GW)": "%.2f", "Cost (EUR M)": "%.0f", "Own need (EUR M)": "%.0f",
+                  "Over-forecast (EUR M)": "%.0f", "Price effect (EUR M)": "%.0f", "Top-up draws (%)": "%.0f%%",
+                  "Phantom per household (EUR)": "%.1f"}),
+                ("Over-forecast cost by design (10,000 draws, 0 MW extra)", t2,
+                 {"Cost at MVZ high (EUR M)": "%.0f", "Over-forecast (EUR M)": "%.0f", "Price share (%)": "%.0f%%"}),
+                ("Demand-curve width sweep", t3, {"Saving (EUR M)": "%.0f"})], extra=unconstrained)
+    st.caption(f"Phantom cost per household: {floor_note}")
+    ui.caveats([
+        "Every policy meets the 4-hour standard. Where a draw needs more, the policy tops up to that need.",
+        "Truthful pay-as-bid is a lower bound.",
+        "The sloped curve's width (0.5 GW either side) and its cap (1.5 times net-CONE) are working assumptions.",
+        "The supply chart uses the P50 draw. The big numbers are means over draws.",
+        "Cross-border participation in the Dutch auction is not modelled.",
+    ])
