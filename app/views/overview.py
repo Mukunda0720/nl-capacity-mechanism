@@ -56,20 +56,24 @@ def render() -> None:
 
     gap = calc.gap_p50(s["extra"], s["ict"])
     price = p.cost / p.volume_gw
-    bill = calc.hh_eur(p.cost, s["rule"])
+    cb = calc.compliant_baseline()
+    bill_c = calc.eur_range([calc.hh_eur(c, s["rule"]) for c in cb])
     st.subheader("From a data-centre forecast to a household bill")
     ui.chain([
         ("1. Data-centre forecast", f"{gap:.2f} GW", "P50 data-centre demand in 2029-30 sits this far below MVZ "
                                                      "high, as flat load."),
-        ("2. Capacity volume", f"{p.volume_gw:.1f} GW", f"Derated firm capacity bought ({ui.POLICY_SHORT[s['policy']]})."),
-        ("3. Auction price", f"{price:.0f} kEUR/MW/yr", "Average paid per derated MW a year."),
-        ("4. Household bill", f"{ui.eur(bill)} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, "
-                                                        "excluding VAT."),
+        ("2. Capacity volume", f"{p.volume_gw:.1f} GW", f"Derated firm capacity in the target "
+                                                         f"({ui.POLICY_SHORT[s['policy']]}). Under CISAF at most 90% "
+                                                         "of it is bought at T-4."),
+        ("3. Auction price", f"{price:.0f} kEUR/MW/yr", "Average paid per derated MW a year, on the reference of "
+                                                        "100% at T-4 (not CISAF-compliant), default bid rule."),
+        ("4. Household bill", f"{bill_c} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, excluding VAT. "
+                                                  "CISAF-compliant baseline, coordinated, default to "
+                                                  "Belgian-calibrated bid rule."),
     ])
-    st.caption("This chain shows the reference of buying the whole volume at T-4, which isolates the forecast's "
-               "effect. The procurement policy page shows the compliant design. "
-               "TenneT buys the volume a year ahead of the forecast. Buying more lifts the clearing price on every "
-               "MW. The allocation rule then decides the household's share.")
+    st.caption("The household bill is the compliant baseline: 90% of MVZ high at T-4 and a T-1 top-up to MVZ high. "
+               "Steps 1 to 3 follow the preset in the sidebar. Buying more lifts the clearing price on every MW. "
+               "The allocation rule then decides the household's share.")
 
     nd = calc.needs(0.0)
     x25, x0 = calc.x_range("2030")
@@ -77,7 +81,7 @@ def render() -> None:
     e0 = dm.energy_shares(dc0)
     s3, s2 = dm.shares("R3", dc0), dm.shares("R2 combined", dc0)
     base_p = ui.policy("coordinated", "sloped", "none", 0.0, dm.POLICIES[0], 0)
-    base_hh = dm.eur_archetype(base_p.cost, "R3", dc0, dm.archetypes()[0])
+    base_hh = calc.eur_range([dm.eur_archetype(c, "R3", dc0, dm.archetypes()[0]) for c in calc.compliant_baseline()])
 
     c1, c2, c3 = st.columns(3)
     with c1, st.container(border=True):
@@ -129,29 +133,33 @@ def render() -> None:
         fig.update_layout(barmode="stack")
         fig.update_xaxes(visible=False, range=[0, 1])
         _mini(fig)
-        st.caption(f"About {ui.eur(base_hh)} a year for a household without heat pump or EV. The average includes "
-                   "heat pumps and EVs.")
+        st.caption(f"About {base_hh} a year for a household without heat pump or EV, on the compliant baseline "
+                   "from the default to the Belgian-calibrated bid rule. The average includes heat pumps and EVs.")
         if st.button("See why", key="why3"):
             st.switch_page(ui.PAGES["households"])
 
-    lev3 = calc.lever_savings(base_p.cost, "R3")
+    levs = [calc.lever_savings(c, "R3") for c in calc.compliant_baseline()]
+    bat = calc.eur_range([x["Home battery (with PV)"] for x in levs])
+    sev = calc.eur_range([x["Smart EV charging"] for x in levs])
     z = ui.csv("v3_cisaf_sizing.csv")
     sz = z[(z.case == "coordinated") & (z.design == "sloped") & z.t1_new & (z.t4_share == 0.9)].saving_sizing
     ui.means([
         f"**Volume setting.** {ui.badge_md('price')} Under the Commission's band a T-1 auction is mandatory. Sizing "
         f"the T-1 top-up to the evidence instead of MVZ high saves {ui.rng(sz.min(), sz.max(), 'EUR M')} a year in the "
         "coordinated case, from the Belgian-calibrated bid rule to our default. See the procurement policy page.",
-        f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every MW. The price effect is "
-        f"{ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost. A cap on existing units cuts that "
-        "cost by up to three quarters.",
+        f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every "
+        "MW. The step rule says when that is expensive. On the reference of 100% at T-4 (not CISAF-compliant) the "
+        f"price effect is {ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost at our default bid "
+        "rule. Under the compliant baseline a cap with the cost-based exception saves nothing.",
         f"**Tariff design.** {ui.badge_md('households')} The planned windows move {ui.pct(s2['households'] - s3['households'], 1)} of the cost "
-        f"from households to other small users. Under them a home battery saves about "
-        f"{ui.eur(lev3['Home battery (with PV)'])} a year, smart EV charging only {ui.eur(lev3['Smart EV charging'])}.",
+        f"from households to other small users. Under them a home battery saves {bat} a year for the household "
+        f"that owns it, smart EV charging only {sev}. Both on the compliant baseline.",
     ])
     ui.caveats([
         "The finding cards use the default view (coordinated, pay-as-clear with sloped demand, no cap, "
         "0 MW extra connections). The chain above follows the preset in the sidebar.",
         "Euros exclude VAT. Costs are means over 2,000 of the 10,000 data-centre draws.",
         "Over-forecast cost is shown at 0 MW extra connections (the floor). It is close to zero above about 500 MW.",
+        "Euro ranges run from our default bid rule to the Belgian-calibrated rule.",
     ])
     ui.about()

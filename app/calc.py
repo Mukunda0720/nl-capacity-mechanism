@@ -117,3 +117,18 @@ def times_word(r: float) -> str:
 def pool_sweep() -> pd.DataFrame:
     """Contracted-pool sensitivity (results/dc_pool_sweep.csv, 10,000 draws per pool size)."""
     return ui.csv("dc_pool_sweep.csv")
+
+
+def compliant_baseline(case: str = "coordinated", design: str = "sloped") -> tuple[float, float]:
+    """CISAF-compliant baseline cost (90% of MVZ high at T-4, top-up to MVZ high at T-1), EUR M a year, at the
+    default and the Belgian-calibrated bid rule."""
+    d = ui.csv("v3_cisaf_policies.csv")
+    d = d[(d.case == case) & (d.design == ("sloped" if design == "sloped" else "clear")) & d.t1_new
+          & (d.policy == "MVZ high target, 90.0% at T-4, top-up to MVZ high")].set_index("bid_rule").total
+    return float(d["default"]), float(d["Belgian-calibrated"])
+
+
+def eur_range(vals) -> str:
+    """EUR per household range, one number when both ends round the same."""
+    lo, hi = min(vals), max(vals)
+    return ui.eur(lo) if ui.eur(lo) == ui.eur(hi) else f"EUR {lo:,.1f} to {hi:,.1f}"

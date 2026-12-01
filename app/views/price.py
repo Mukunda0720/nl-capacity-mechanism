@@ -46,12 +46,22 @@ def render() -> None:
 
     p = ui.policy(case, design, cap, s["ict"], pol, extra)
     ws = calc.width_saving(case, cap)
+    z = ui.csv("v3_cisaf_sizing.csv")
+    z = z[(z.case == case) & (z.design == ("sloped" if design == "sloped" else "clear")) & z.t1_new
+          & (z.t4_share == 0.9)].saving_sizing
+    st.info("This page explains the mechanism on the **reference of buying all of MVZ high at T-4, which is not "
+            "CISAF-compliant**. It isolates the over-forecast cost and shows what the band protects against. "
+            "Under the compliant baseline (90% at T-4, top-up to MVZ high at T-1) the remaining forecast cost is "
+            f"the saving from sizing the top-up to the evidence: {ui.rng(z.min(), z.max(), 'EUR M')} a year in this "
+            "case, from the Belgian-calibrated bid rule to our default. Euros on this page use the default bid rule. "
+            "The procurement policy page gives both ends.")
     floor_note = ("At 0 MW extra connections (the floor). " if extra == 0 else f"At {extra:,} MW extra. ") + \
         "It is close to zero above about 500 MW."
     ui.metrics([
-        ("Total cost", f"{ui.meur(p.cost)} a year", "Mean over 2,000 draws."),
-        ("Over-forecast cost", f"{ui.meur(p.over)} a year", "Cost of the policy minus the cost of each draw's own "
-                                                             "need. " + floor_note),
+        ("Total cost, reference", f"{ui.meur(p.cost)} a year", "100% at T-4, not CISAF-compliant. Mean over 2,000 "
+                                                                "draws, default bid rule."),
+        ("Over-forecast cost, reference", f"{ui.meur(p.over)} a year", "Cost of the policy minus the cost of each "
+                                                                        "draw's own need. " + floor_note),
         ("Saving a year from MVZ low's DC path", ui.rng(ws.saving_meur.min(), ws.saving_meur.max(), 'EUR M'), "Range across the demand curves below."),
     ])
 
@@ -102,8 +112,8 @@ def render() -> None:
     fig.update_xaxes(title_text="Over-forecast cost (EUR M a year)", range=[0, max(tot) * 1.25])
     fig.add_annotation(x=rows[0][2] / 2, y=rows[0][0], text="Price part", showarrow=False,
                        font=dict(color="white", size=13))
-    ui.hero(fig, f"The auction design puts the over-forecast cost at {ui.rng(min(tot), max(tot), 'EUR M')} "
-                 "a year",
+    ui.hero(fig, f"On the reference, the auction design puts the over-forecast cost at "
+                 f"{ui.rng(min(tot), max(tot), 'EUR M')} a year",
             f"Over-forecast cost of buying for MVZ high ({ui.CASE_SHORT[case]}, 0 MW extra), split into a price part "
             "(blue) and a volume part (grey), EUR M a year.",
             "This study, 10,000 draws. Belgium pays each unit its own bid (Elia Y-4 2029-30 auction report). The "
@@ -123,9 +133,10 @@ def render() -> None:
             "This study, 2,000 draws, 0 MW extra connections.", height=260)
 
     ui.means([
-        "Buying for MVZ high when demand comes in lower costs mostly through the price. One higher clearing price "
-        "is paid on every MW.",
-        "A cap on existing units, or paying each unit its bid, cuts that cost sharply. Truthful pay-as-bid is a "
+        "On the reference, buying for MVZ high when demand comes in lower costs mostly through the price. One "
+        "higher clearing price is paid on every MW. The step rule says when that is expensive.",
+        "On the reference, a cap on existing units, or paying each unit its bid, cuts that cost sharply. Under the "
+        "compliant baseline a cap with the cost-based exception saves nothing. Truthful pay-as-bid is a "
         "lower bound, because real bidders bid up towards the expected price.",
         "A sloped demand curve keeps buying closing gas beyond the target, so a lower target barely lowers the "
         "price. With vertical demand a better forecast saves far more.",

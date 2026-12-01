@@ -40,9 +40,9 @@ Dashboard: \url{https://nl-capacity-mechanism.streamlit.app}
 
 # Abstract {-}
 
-The Netherlands plans a capacity mechanism, with a first auction in 2028 for delivery year 2029-30. Its volume rests on TenneT's Monitor Voorzieningszekerheid 2026 (MVZ 2026), in which data-centre electricity use more than doubles by 2030. We ask how the uncertainty in that demand carries through to the volume, the cost and the household bill. We build a bottom-up distribution of Dutch data-centre demand from measured use, the public queue, queue attrition, permit caps and grid-relief dates. An identity between flat load and perfectly firm capacity, which holds in any adequacy model, lets us read the Dutch capacity need of each draw from TenneT's two published runs. A public supply curve turns volumes into prices, and five allocation rules share the cost between user groups.
+The Netherlands plans a capacity mechanism, with a first auction in 2028 for delivery year 2029-30. Its volume rests on TenneT's Monitor Voorzieningszekerheid 2026 (MVZ 2026), in which data-centre electricity use more than doubles by 2030. We ask how the uncertainty in that demand carries through to the volume, the cost and the household bill, using public data only. An identity between flat load and perfectly firm capacity lets us read the Dutch capacity need of any demand level from TenneT's two published runs. A bottom-up distribution of data-centre demand, a public supply curve and five allocation rules carry it to euros per household.
 
-The first finding needs no demand model. In TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured data-centre use passes about 10.8 to 13.7 TWh in 2030, against 5.7 TWh in 2025. On the connection routes visible in public data, our model puts 2030 use at 9.4 TWh (P10 to P90: 7.4 to 10.6 TWh), below both MVZ paths in every draw. A back-test against CBS shows that the model runs low four to five years ahead. Scaled by that error, which overstates the correction, the median rises to 11.7 TWh, inside the trigger band. In the run in which only the Netherlands acts, the need for the delivery year falls from 3.64 GW to 2.79 GW. Buying all of MVZ high four years ahead in the coordinated case would cost about EUR 540 M a year. Of that, EUR 53 to 195 M pays for demand the draws do not show, between a bid rule calibrated to Belgian bids and our default. A step rule explains the range: the cost is large when the forecast error crosses a step in the supply curve, and 46% to 91% of it is then a higher clearing price rather than extra MW. The Commission's target model, however, limits the main auction to 75% to 90% of the target demand, so a T-1 auction is part of any compliant design. Ninety percent of MVZ high lies below the median need the evidence supports, so the band itself removes most of that cost if T-1 bids are competitive. The open choice is the demand the T-1 top-up is sized to. Sizing it to the evidence rather than MVZ high saves EUR 31 to 34 M a year at equal reliability in the coordinated case and EUR 53 M in the only-NL case. Under the compliant baseline the average household pays 11.4 to 15.8 EUR a year excluding VAT, and sizing the top-up to the evidence saves 1.0 to 1.1 EUR of it. Every scarcity rule raises the household share above its 23% share of energy. The home battery is the strongest household lever under every rule we can defend, and the rule changes an all-electric renter's bill far more than other households' flexibility does.
+Five results follow. First, in TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured data-centre use passes about 10.8 to 13.7 TWh in 2030, against 5.7 TWh in 2025. This trigger rests only on TenneT's runs and the identity. Second, the identity holds under flow-based coupling as well as under transfer limits: 1 MW of flat load equals 1 MW of perfectly firm capacity in TenneT's model. Third, the Commission's target model limits the main auction to 75% to 90% of the target demand, so a T-1 auction is part of any compliant design. Under such an auction, forecast error costs consumers about EUR 31 to 53 M a year: the saving from sizing the T-1 top-up to the evidence rather than to MVZ high. The T-1 share already absorbs most of the error, because 90% of MVZ high lies below the median need the evidence supports. A step rule explains when forecast error is expensive, and the reference of buying all of MVZ high four years ahead, with an over-forecast cost of EUR 53 to 195 M a year, shows what the band protects against. Fourth, requiring new data centres to bring their own firm capacity, as Ireland does, does not pay in a coordinated Netherlands, because up to the trigger it buys MW the system does not need. The existing non-firm transport right is no adequacy product, and an adequacy-only interruptible contract is the product that is missing. A charge on queue holders cleans the queue but barely changes the over-forecast cost. Fifth, households use 23% of electricity and would pay 27% to 33% of the cost. The scarcity rule changes an all-electric renter's bill more than anyone's battery does, and a home battery saves its owner EUR 3.0 to 4.2 a year under the planned tariff windows. The design already protects consumers well. The study shows where the remaining choices lie.
 
 # Executive summary {-}
 
@@ -50,15 +50,17 @@ The first finding needs no demand model. In TenneT's coordinated run the Dutch n
 
 **What we did.** We drew 10,000 paths of data-centre demand from public evidence. We moved TenneT's own capacity needs with each draw through an exact identity, priced the volumes on a public supply curve under several auction designs, and shared the cost under five definitions of scarcity.
 
-**What we found.**
+**What we found.** Each finding carries its robustness tier (Table \ref{tab:tiers}). Euros are a year, excluding VAT, coordinated case unless stated, and every euro figure runs from our default bid rule to a rule calibrated to Belgian bids.
 
-- *Volume trigger (Robust).* In TenneT's coordinated run the Dutch addition of 0.4 GW returns only when CBS data-centre use passes about 13.7 TWh in 2030, or about 10.8 TWh if a quarter of MVZ's 'Datacenters & ICT' growth is not data centres. This trigger rests only on TenneT's runs and the identity, not on our demand model. In the only-NL run the need falls from 3.64 GW to 2.79 GW. *(Conditional)* On our demand model the trigger is a further 160 to 490 MW beyond the draws.
-- *Demand (Conditional).* On visible routes, data-centre use is 9.2 TWh in the first delivery year and 9.4 TWh in 2030, below both MVZ paths in every draw. MVZ high needs about 1,090 MW of new-site load running by 2030, five times the 210 MW that visible routes deliver. MVZ low becomes plausible if regional grids connect large users within about 4.5 years, and if they can connect at least about 1,000 MW a year. Back-tested against CBS, the model's growth mechanism runs 11% to 28% low four to five years ahead. Scaled by that error, the 2030 median rises to 10.5 to 12.9 TWh, inside the trigger band. Part of the gap to MVZ high may therefore be our model running low. That is why the trigger is the Robust headline.
-- *Cost (Exploratory, with a Range rule).* The share of the over-forecast cost that is price follows one rule, $s/(s+f)$: the relative price step that the forecast error crosses, against the relative volume error. Buying for MVZ high costs about EUR 540 M a year in the coordinated case and EUR 1,117 M in the only-NL case, at both ends of our bid-rule range. In the coordinated case EUR 53 to 195 M of it pays for demand the draws do not show. The low end uses a bid rule calibrated to Belgium's Y-4 bids, the high end our default. The price share is 46% to 91%. *(Range)* The Commission's target model sets the main auction, four to six years ahead, at 75% to 90% of the target demand (European Commission, 2025, Annex I, criterion 10). Buying all of MVZ high at T-4 is therefore a reference, not an option. The compliant baseline buys 90% of MVZ high at T-4 and tops up to MVZ high at T-1. It costs EUR 359 to 498 M in the coordinated case, from our default to the Belgian-calibrated bid rule, because 90% of MVZ high lies below the evidence's median need and T-1 buys from existing units left over at T-4. Sizing the T-1 top-up to the evidence instead saves EUR 31 to 34 M a year at equal reliability, and choosing the T-4 share within the band as well saves EUR 38 to 63 M. In the only-NL case sizing the top-up to the evidence saves EUR 53 M at both ends, but only if the T-1 auction admits new short-lead resources such as batteries. Without them a 90% main auction meets the standard in at most 14% of draws. These amounts assume competitive T-1 bids. With today's plant owners, an owner is pivotal at T-1 in 2% to 15% of coordinated draws.
-- *Who pays (Range).* Households use 23% of electricity but pay 27% under the planned tariff windows and 33% under a cost-reflective rule. Under the compliant baseline the average household pays 11.4 to 15.8 EUR a year excluding VAT under the planned windows, and 21.4 EUR in the only-NL case. Sizing the top-up to MVZ high rather than the evidence costs it 1.0 to 1.1 EUR. Against the reference of buying all of MVZ high at T-4 (17.2 EUR), the over-forecast part would be 1.7 to 6.2 EUR.
-- *Levers.* Under the planned windows and against the compliant baseline, sizing the T-1 top-up to the evidence removes 1.0 to 1.1 EUR per household, or 1.2 to 2.0 EUR if the T-4 share is also chosen within the band. A cap on existing units removes nothing under pay-as-clear once units use the cost-based exception that the Commission's target model requires. Paying excepted units their own bid, outside the clearing price, removes 0.0 to 3.1 EUR, but that design falls outside the target model. The home battery leads the household levers under every rule we can defend (3.0 to 4.2 EUR under the planned windows, 5.3 to 7.4 EUR under a regional rule). The rule decides how much smart charging is worth: 0.2 to 0.3 EUR against 4.0 to 5.6 EUR. An all-electric renter with no devices pays 25.4 to 37.0 EUR depending on the rule, while other households' flexibility moves that bill by at most 1.6 EUR.
+1. *The CBS trigger (Robust).* In TenneT's coordinated run the Dutch addition of 0.4 GW returns only when CBS-measured data-centre use passes about 13.7 TWh in 2030, or about 10.8 TWh if a quarter of MVZ's 'Datacenters & ICT' growth is not data centres. CBS measured 5.7 TWh in 2025. The trigger needs no demand model of ours. *(Conditional)* Our model puts 2030 use at 9.4 TWh on the routes visible in public data. Back-tested against CBS it runs low, and corrected for that error its median is 11.7 TWh, inside the trigger band.
+2. *The identity (Robust).* One MW of flat load needs exactly one MW of perfectly firm capacity. This holds in any adequacy model with transfer limits, and under flow-based coupling as in TenneT's model. It turns TenneT's two published runs into a capacity need for any demand level. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our median draw.
+3. *Forecast error under a compliant auction (Range).* The Commission's target model sets the main auction at 75% to 90% of the target demand (European Commission, 2025, Annex I, criterion 10), so a T-1 auction is part of any compliant design. The compliant baseline buys 90% of MVZ high at T-4 and tops up to MVZ high at T-1. It costs EUR 359 to 498 M. Sizing the T-1 top-up to the evidence instead saves EUR 31 to 34 M at equal reliability, and EUR 53 M in the only-NL case if new short-lead resources can bid at T-1. The T-1 share absorbs most of the forecast error, because 90% of MVZ high lies below the median need of the draws. *(Exploratory, with a Range rule)* The step rule $s/(s+f)$ says when forecast error is expensive: when it crosses a step in the supply curve, most of its cost is a higher price on every MW. The reference of buying all of MVZ high at T-4, which is not compliant, shows what the band protects against: an over-forecast cost of EUR 53 to 195 M, 46% to 91% of it price. *(Conditional)* T-1 market power matters more on the compliant baseline than on the reference. When the top-up is sized to MVZ high, an owner is pivotal at T-1 in 22% to 81% of draws, depending on which uncertain plants are in service. Sized to the evidence, in 0.4% to 9%. If pivotal draws clear at net CONE, the saving from sizing to the evidence rises to EUR 39 to 58 M.
+4. *Policy options for data-centre load (Exploratory).* Requiring new data centres to bring their own firm capacity, as Ireland's CRU now does, lowers consumer cost by EUR 41 to 48 M against the compliant baseline. Data centres bear EUR 12 M, and against a top-up sized to the evidence system cost falls by only EUR 2 to 12 M. In a coordinated Netherlands the Dutch need is zero up to the trigger, so own firm capacity buys MW the system does not need. The existing time-duration-linked transport right is a congestion product with up to about 1,310 curtailed hours a year. Its break-even value of lost computing is EUR 46 per MWh, so it is no adequacy product. An adequacy-only interruptible contract would be curtailed about 4 hours a year, with a break-even of EUR 13,800 to 14,700 per MWh. It does not exist in the Netherlands today and is our proposal. A charge on queue holders, as in Spain, cleans the queue but barely changes the over-forecast cost, by EUR 20 to 21 M at an Ohio-level exit, because the auction is sized on MVZ, not on the queue.
+5. *Who pays (Range).* Households use 23% of electricity but would pay 27% under the planned tariff windows and 33% under a cost-reflective rule. On the compliant baseline the average household pays EUR 11.4 to 15.8 under the planned windows, and EUR 21.4 in the only-NL case. The scarcity rule moves an all-electric renter's bill by EUR 7.7 to 10.7, more than any household device saves. A home battery saves its owner EUR 3.0 to 4.2 under the planned windows, smart EV charging EUR 0.2 to 0.3.
 
-**What we recommend.** Compare CBS data-centre use with the trigger of about 10.8 to 13.7 TWh every year. Publish which TenneT run sizes the first auction, because it doubles the bill. Under the Commission's band a T-1 auction is mandatory, so size the T-1 top-up to the evidence rather than to MVZ high, and let new short-lead resources bid at T-1. Do not count on a cap on existing units under pay-as-clear. Publish connection lead times outside the congested areas. Choose the scarcity definition before the tariff weights, and publish the weights early.
+**What it means.** The design already protects consumers well. The Commission's band removes most of the cost of an over-forecast before any further choice is made. The remaining choices are the demand the T-1 top-up is sized to, which plant owners can be pivotal at T-1, whether an adequacy-only product for flexible load is offered, and which scarcity rule the tariff follows.
+
+**What we recommend.** Compare CBS data-centre use with the trigger of about 10.8 to 13.7 TWh every year. Publish which TenneT run sizes the first auction, because the only-NL run raises the household bill by a third to nearly double. Size the T-1 top-up to the evidence rather than to MVZ high, let new short-lead resources bid at T-1, and put an offer obligation on existing units at T-1. Design an adequacy-only interruptible contract before asking data centres for their own firm capacity. Publish connection lead times outside the congested areas. Choose the scarcity definition before the tariff weights, and publish the weights early.
 
 \tableofcontents
 \listoffigures
@@ -340,68 +342,12 @@ Every input of this study is public. We downloaded or saved each file on or befo
 
 Table: Data sources by role. "Script only" means the repository holds the download or extraction script, not the data. \label{tab:sources}
 
-The dashboard and every figure in this report read only the committed `results/` folder. A reader can therefore check every number in the report from a fresh copy of the repository without the raw data.
-
-## TenneT MVZ 2026 and its correction
-
-MVZ 2026 is TenneT's yearly adequacy monitor. The report describes the method and the scenarios. The dataset zip that accompanies it holds the numbers we use: electricity demand by sector, scenario and target year, installed capacity by technology, battery power and energy, demand response, LOLE and EENS per weather year, the missing capacity in each scenario, and net imports during shortage hours (TenneT, 2026a, 2026b). We extract these tables into `data/processed/mvz2026_*.csv` with a committed script. TenneT states no reuse licence for the data, so we do not commit the extracts.
-
-On 9 October 2026 TenneT published a corrigendum. It corrected an error in the curtailment-sharing step of the European model and replaced the LOLE and EENS for 2028, 2033 and 2035. The 2030 results are unchanged. In the high scenario LOLE is now 2.8, 10.8, 21.8 and 32.4 hours in 2028, 2030, 2033 and 2035 (TenneT, 2026c). The corrigendum re-ran only the European variant. The run in which only the Netherlands adds capacity for 2035 still uses the uncorrected start point. We use the 2030 runs only. Appendix F describes the correction and how we handled it.
-
-Two numbers from MVZ 2026 carry the volume analysis. In the high scenario for 2030, the Netherlands must add 3.7 GW of firm capacity to reach 4 hours of LOLE if it acts alone. If the rest of Europe also acts and adds 12.8 GW, the Netherlands needs to add only 0.4 GW (TenneT, 2026a). We call these the only-NL and the coordinated runs. TenneT defines the added firm capacity as always available, with no outages and no maintenance. That definition makes it perfectly firm, which is what the identity in Section 4.4 needs.
-
-## ERAA 2025
-
-ENTSO-E publishes the inputs of the European Resource Adequacy Assessment. We use five parts of the ERAA 2025 data release (ENTSO-E, 2025). The demand data give the hourly Dutch demand for 2030 for 36 climate years, and the heat-pump and electric-vehicle parts of that demand. The Pan-European Climate Database (PECD) gives hourly capacity factors for onshore wind, offshore wind and solar for the same years. The economic parameters give the investment and fixed cost of reference technologies, from which we derive CONE. The other data give forced outage rates. The dashboard raw data give the installed wind and solar capacity of Belgium, Germany, Great Britain and Denmark, which we need for the combined scarcity definition. The PECD file is over 1 GB. It was downloaded once after approval and only the Dutch and neighbour files were kept.
-
-## CBS
-
-CBS provides three inputs. Its news release of 18 November 2026 reports that data centres used 5,664 GWh in 2025, 5.0% of Dutch electricity use, and 12% more than in 2024 (CBS, 2026a). This is a provisional figure and the anchor of the demand model. StatLine table 86290NED gives 8,474,674 households on 1 January 2026, the denominator of the headline (CBS, 2026b). StatLine table 83989NED gives final electricity use by sector in 2025: 22.4 TWh for dwellings, 36.0 TWh for services, 30.9 TWh for industry, 8.6 TWh for agriculture and 5.5 TWh for transport (CBS, 2026c). CBS publishes under a Creative Commons Attribution 4.0 licence, so the extracts are committed.
-
-## Elia CRM reports
-
-Elia publishes a report for each CRM auction. We saved the six reports that bear on the 2029-30 delivery year by hand, because Elia's website refuses automated downloads. A committed script extracts the volumes and prices. Elia's terms do not allow the reports to be republished, so only the script is committed. From Elia's calibration files for delivery year 2029 we take the fixed costs of existing units used in setting the intermediate price cap (for example 20 kEUR/MW a year for an existing OCGT at the low end and 39 kEUR/MW for a CCGT at the high end), the fixed cost of demand response (13 kEUR/MW), and the forced outage rate of an OCGT (8.2%) (Elia, 2024). The calibration files contain no derating factors, so we take derating from MVZ 2026 instead (Section 4.6).
-
-## Guidehouse and Frontier Economics
-
-The study that Guidehouse and Frontier Economics wrote for the ministry gives two numbers we use. The first is the Dutch VoLL of 68,887 EUR/MWh, which it attributes to an ACM study from 2022. The second is the range of the global price cap, 1.25 to 1.5 times net CONE (Guidehouse and Frontier Economics, 2026). We use the upper end for the sloped demand curve. The study's own rough cost estimate of about EUR 1,250 M a year assumes 25 GW at 50 EUR/kW with no derating. It is not comparable with our derated volumes, and we do not use it.
-
-## ACM tariff windows and household studies
-
-ACM's change order of 21 July 2026 sets out the time windows of the future small-user network tariff as a matrix of month by hour, with five windows W1 to W5 (ACM, 2026a). We digitised the matrix (Figure \ref{fig:windows}) and commit it. The weight of each window is not public. We use linear weights of 1 to 5 and sweep two alternatives (Section 4.8). The grid operators' annex to their tariff proposal gives the share of kWh in each window for the standard household profiles (Netbeheer Nederland, 2026c). We use it as a check on our household profile.
-
-## Household and EV profiles
-
-MFFBAS publishes standard load profiles for small connections each year. We use the 2026 E1A profile for a household without heat pump or electric vehicle, at 15-minute resolution, and scale it to the CBS average of about 2,650 kWh a year (MFFBAS, 2026). Electric-vehicle charging comes from the ElaadNL charging profiles generator, which we used to export 100 home charging profiles for a battery electric car at 11 kW in 2030, once unmanaged and once with smart charging that limits charging to 4 kW between 17:00 and 23:00 (ElaadNL, 2025). The generator's terms do not cover redistribution, so the exports are not committed. Heat-pump demand takes the ERAA 2025 heat-pump shape, which already varies with the weather year. KNMI hourly temperatures for De Bilt were used to check that shape (KNMI, 2026).
-
-## The capacity map and the queue
-
-Netbeheer Nederland's capacity map shows, for each congested area, the demand queue at TenneT in MW, the number of requests and the year in which TenneT expects to relieve the congestion (Netbeheer Nederland, 2026d). We read the TenneT demand layer on 20 November 2026. Seven areas have a TenneT demand queue and a relief year. Together they hold 7.9 GW of queued demand, with relief between 2034 and 2036 (Figure \ref{fig:queue}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig_3_1_queue.png}
-\caption[TenneT demand queue in the seven congested areas]{Seven congested TenneT areas hold 7.9 GW of queued demand, with relief between 2034 and 2036. Noord-Holland alone holds 3.0 GW. MW of queued demand. The data-centre part applies the national data-centre share of 34\% to each area. Source: capacity map of Netbeheer Nederland, TenneT demand layer, read 20 November 2026 (Netbeheer Nederland, 2026d), and own calculation.}
-\label{fig:queue}
-\end{figure}
-
-The map does not split the queue by type of user. The national data-centre queue is about 15 GW, close to a third of the requested demand capacity (NOS, 2026, reporting figures from the grid operators). Against the total demand queue of 34.2 GW at TenneT and 10.0 GW at the regional operators, that gives a data-centre share of 15 divided by 44.2, or 34%. We apply this share to each congested area as a base and sweep higher shares (Section 4.2). That leaves about 12.3 GW of data-centre requests outside the seven areas, mostly in regional queues that are also congested.
-
-Three further queue inputs come from TenneT and Netbeheer Nederland. TenneT's 2025 time-bound transport rights round in the seven areas offered about 2.4 GW of non-firm headroom, of which about two thirds went to batteries. The 2025 queue clean-up removed 37 GW of demand requests and left 35.0 GW at the end of 2025 (Solar Magazine, 2025, Netbeheer Nederland, 2026e). And TenneT's own congestion study for Noord-Holland reports 2,100 MW of capacity that is contracted at TenneT but not yet in service, mostly for data centres (TenneT, 2025b). We use this last figure in the sensitivity on the existing fleet's unused contracted capacity.
-
-## Data-centre utilisation
-
-Ember reports that European data centres used 44% of their nominal grid capacity in 2024, citing IEA and McKinsey estimates (Ember, 2025). We use 44% as the lower bound of the utilisation that new sites reach at full ramp, and as a check on the existing fleet. At 44%, the 2025 average load of 647 MW implies about 1.47 GW of contracted capacity, of which about 0.82 GW is unused. That check falls inside the base range of 0.5 to 1.2 GW for the unused pool, which comes from the author's earlier screening study.
-
-## Definitions: what MVZ counts as a data centre
-
-MVZ 2026 uses the category "Datacenters & ICT". The Netbeheer Nederland scenario report that MVZ draws on gives that category 8.5 TWh in 2025 (Netbeheer Nederland, 2026a). CBS counts 5.664 TWh for data centres in the same year. The two numbers measure different things. The MVZ category includes ICT use outside data centres, and its 2025 value is a scenario value rather than a measurement. No public source splits the MVZ category into data centres and other ICT.
-
-This difference forces a choice of comparison basis. On the **level basis**, the model's total data-centre use in a year is compared with MVZ's level in the same year. On the **growth basis**, the model's growth since 2025 is compared with MVZ's growth since its own 2025 value. The level basis mixes the definitional gap of 2.8 TWh in 2025 into every later year. The growth basis removes it, on the assumption that the definitional gap stays constant. We use the growth basis as the primary comparison and show the level basis as a check. On the growth basis we also attribute all growth in the MVZ category to data centres. That is the conservative reading for our question, because it makes MVZ's data-centre growth as large as it can be. A sweep assigns 25% of the category's growth to ICT outside data centres (Section 4.3).
+The dashboard and every figure in this report read only the committed `results/` folder. A reader can therefore check every number in the report from a fresh copy of the repository without the raw data. Appendix \ref{data-sources-in-detail} describes each source, including TenneT's October 2026 correction of MVZ 2026 and the definition of what MVZ counts as a data centre.
 
 ## Assumption register
 
-Table \ref{tab:assumptions} summarises every input of the data-centre model, with its status. "Sourced" means read from a document. "Derived" means computed from sourced numbers. "Fitted" means fitted to a sourced target. "Working" means that no public value exists, so we chose a value and swept it. The register of the cost and allocation models follows the same format and is in Appendix A.
+Table \ref{tab:assumptions} summarises every input of the data-centre model, with its status. "Sourced" means read from a document. "Derived" means computed from sourced numbers. "Fitted" means fitted to a sourced target. "Working" means that no public value exists, so we chose a value and swept it. The register of the cost and allocation models follows the same format and is in Appendix 
+ef{full-assumption-register}.
 
 | Input | Value | Status | Source or reason | Sweep |
 |----------------------------|----------------------|--------|---------------------------|---------------|
@@ -424,7 +370,8 @@ Table \ref{tab:assumptions} summarises every input of the data-centre model, wit
 | Site block size | 50 MW | Working | Between colocation and hyperscale | 100 MW |
 | New requests after 2026 | None (closed queue) | Working | | 590 or 3,380 MW a year |
 
-Table: Assumption register of the data-centre demand model (summary). U(a, b) is a uniform draw between a and b. Full register in Appendix A and in `results/dc_demand_assumptions.csv`. \label{tab:assumptions}
+Table: Assumption register of the data-centre demand model (summary). U(a, b) is a uniform draw between a and b. Full register in Appendix 
+ef{full-assumption-register} and in `results/dc_demand_assumptions.csv`. \label{tab:assumptions}
 
 # Methodology
 
@@ -445,84 +392,12 @@ The key design choice sits in step 3. We do not compute the Dutch capacity need 
 
 The model builds Dutch data-centre electricity use for each year from 2025 to 2035 out of two parts: the existing fleet and new connections from the queue. Every draw of the Monte Carlo samples the uncertain inputs once. We run 10,000 draws with a fixed seed (20261130), so every result can be reproduced exactly. Data-centre load is close to flat across the hours of a year, so we treat average load in MW and energy in TWh as interchangeable, with 1 TWh a year equal to 114 MW of average load.
 
-### The existing fleet and its unused contracted capacity
-
-In 2025 the existing fleet used 5.664 TWh, an average load $L_{25}$ of 647 MW. It also holds grid capacity that it has contracted but does not use yet. We call this the unused pool $U$. Because the pool needs no new grid, the fleet can grow into it before any queued site connects. That is how CBS's 12% growth in 2025 happened with almost no new connections.
-
-For each draw $i$ we sample the pool $U_i$ from a uniform distribution between 0.5 and 1.2 GW and the utilisation $u_i$ that a site reaches at full use from a uniform distribution between 0.44 and 0.80. The fleet's contracted capacity is $L_{25} + U_i$. The load still to come is the gap between its utilised contracted capacity and its 2025 load:
-\begin{equation}
-G_i = \max\big(u_i (L_{25} + U_i) - L_{25},\, 0\big).
-\label{eq:gap_existing}
-\end{equation}
-The fleet closes this gap exponentially. The rate $k_i$ is set so that growth in the first year equals the CBS growth rate $g_1 = 12\%$ of the 2025 load:
-\begin{equation}
-E_i(t) = L_{25} + G_i \left(1 - e^{-k_i t}\right), \qquad k_i = -\ln\!\left(1 - \frac{g_1 L_{25}}{G_i}\right),
-\label{eq:existing}
-\end{equation}
-where $t$ is the number of years since 2025. If $G_i$ is smaller than one year's growth, the gap closes in the first year. Figure \ref{fig:poolramp} shows the path for several pool sizes at the middle utilisation. A larger pool does not speed up the first years, because the CBS calibration fixes the first-year step. It raises the level the fleet can reach later.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_4_3_pool_ramp.png}
-\caption[Existing-fleet growth into its unused contracted capacity]{The existing fleet grows into its unused contracted capacity at the pace CBS measured in 2025, so a larger pool raises the later level but not the early growth. Average load in MW, at the middle utilisation of 0.62. The base draws the pool between 0.5 and 1.2 GW. Source: own model, calibrated to CBS (2026a).}
-\label{fig:poolramp}
-\end{figure}
-
-### Queue blocks and their build chance
-
-The queue of 15 GW is split into blocks of 50 MW. Each block belongs either to one of the seven congested areas or to the rest of the country. The number of blocks in each congested area follows its TenneT demand queue times the data-centre share of 34%. The remaining MW sit outside the seven areas.
-
-Each block has a build chance $p$, the probability that the project behind it is built if it gets a connection. We draw $p$ from a Beta distribution with shape parameters $a$ and $b$. Their sum $a + b$ sets how spread out the chances are. We fix it at 2, as in the earlier screening study, and sweep 1 and 8. The mean $m = a / (a + b)$ is fitted to TenneT's 2025 queue clean-up. In that clean-up TenneT removed 51.4% of queued demand MW as having no realistic economic chance (37 GW removed, 35.0 GW left at the end of 2025). We call the chance below which a request counts as unrealistic the realistic-chance cut $p^*$. The mean is then the value at which the Beta distribution puts 51.4% of its mass below $p^*$:
-\begin{equation}
-F_{\mathrm{Beta}}\big(p^* \mid m (a{+}b),\, (1{-}m)(a{+}b)\big) = 0.514.
-\label{eq:beta}
-\end{equation}
-The cut itself has no public value. We draw it per draw from a uniform distribution between 0.15 and 0.35. At the middle value of 0.25 the fitted mean is 0.31 and the distribution is Beta(0.62, 1.38) (Figure \ref{fig:beta}). Each draw first samples $p^*$, solves Equation \ref{eq:beta} for the mean, and then samples a build chance for every block.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_4_2_beta.png}
-\caption[Build chance of a queued data-centre block]{Calibrating to TenneT's 2025 clean-up gives a build-chance distribution in which most queued MW have a low chance and a long tail has a high one. Probability density of the build chance of a 50 MW block, for three values of the realistic-chance cut. Shaded: the 51\% of MW below a 25\% chance at the middle cut. Source: own model, calibrated to the TenneT 2025 queue clean-up as reported by Solar Magazine (2025), and to the 35.0 GW left at the end of 2025 (Netbeheer Nederland, 2026e).}
-\label{fig:beta}
-\end{figure}
-
-The build chance decays while a project waits. Customers move elsewhere and financing lapses. For each draw we sample a yearly decay $\delta_i$ from a uniform distribution between 4% and 12%. A block that connects in year $c$ after joining the queue in year $r$ is built if a uniform random number falls below its decayed chance:
-\begin{equation}
-\text{built} \iff \mathcal{U}(0,1) < p\, e^{-\delta_i (c - r)}.
-\label{eq:built}
-\end{equation}
-The earlier screening model tested this structure on the AEP Ohio case, where 57% of requested data-centre MW left once a take-or-pay tariff applied. The test was out of sample. The AEP case was not used to fit the parameters.
-
-### Connection timing
-
-When a block can connect is the most important driver of demand before 2030. We use only sourced connection routes in the base case.
-
-- **Congested areas.** A block in one of the seven areas connects firm in that area's relief year, between 2034 and 2036.
-- **Time-bound headroom.** From 2028 a block in a congested area can connect earlier on non-firm, time-bound headroom. Each area's headroom equals its share of TenneT's 2025 round, less the two thirds taken by batteries. Across the seven areas this is about 820 MW. Blocks that would be built anyway take this headroom in random order until it is full.
-- **Outside the seven areas.** The rest of the queue sits mostly in regional grids that are also congested, and no public source gives connection dates for it. We assume no connection date in the base case. A sweep lets these blocks connect after a lead time of 2 to 6 years (Chapter 5).
-- **Noord-Holland.** New data-centre permits in Noord-Holland are capped at 550 MW. Blocks in that area are taken in random order until the cap is reached.
-
-The base case therefore counts what we call visible routes: the existing fleet growing into its pool, time-bound headroom from 2028, and firm connections in the congested areas from 2034. It is a floor, not a forecast. Section 5.1 shows how much new load beyond the floor MVZ high would need.
-
-### Utilisation, ramp and the closed queue
-
-A new site ramps up linearly to full use over three years, and at full use draws the utilisation $u_i$ of its contracted MW. The load of draw $i$ in year $y$ is
-\begin{equation}
-D_i(y) = E_i(y - 2025) + u_i \sum_{j \in \text{built}} M_j \min\!\left(\frac{y - c_j + 1}{3},\, 1\right) \mathbb{1}[y \geq c_j],
-\label{eq:demand}
-\end{equation}
-where $M_j$ is the contracted MW of block $j$ and $c_j$ its connection year. In the base case no new requests join the queue after 2026. A sweep adds new requests at the net rate observed from 2022 to 2026 (about 590 MW a year of data-centre requests) and at the gross rate that counts the cleaned-up MW as well (about 3,380 MW a year).
-
-The first delivery year, 2029-30, spans two calendar years. We weight 2029 by one quarter and 2030 by three quarters, as for a delivery year that starts in the last quarter of 2029:
-\begin{equation}
-D_i(\mathrm{DY}) = 0.25\, D_i(2029) + 0.75\, D_i(2030).
-\label{eq:dy}
-\end{equation}
-The same weights apply to the MVZ paths, with MVZ's 2029 value interpolated between 2028 and 2030.
+The existing fleet grows into its unused contracted capacity at a fitted rate. New sites come from the public queue: each block of the queue has a build chance fitted to the 2025 queue clean-up, which decays while it waits, and a connection date set by grid relief in the seven congested areas or by the time-bound headroom that TenneT has offered. Sites ramp to their utilisation over three years. No new requests join after 2026. Appendix \ref{the-data-centre-demand-model-in-detail} gives each part, and Table \ref{tab:assumptions} lists the inputs.
 
 ## Comparison with MVZ
 
-On the growth basis (Section 3.11), the gap of draw $i$ to MVZ high in year $y$ is the difference between MVZ's growth since 2025 and the draw's growth since 2025, in GW of flat load:
+On the growth basis (Appendix 
+ef{definitions-what-mvz-counts-as-a-data-centre}), the gap of draw $i$ to MVZ high in year $y$ is the difference between MVZ's growth since 2025 and the draw's growth since 2025, in GW of flat load:
 \begin{equation}
 g_i(y) = \frac{\big(M_H(y) - 8.5\big)(1 - s) - \big(D_i(y) - 5.664\big)}{8.76},
 \label{eq:gapmvz}
@@ -546,27 +421,12 @@ The volume analysis rests on one identity. In any adequacy model, at any node, r
 
 **Statement.** Take any hour of any adequacy model in which zones are linked by NTC limits or by flow-based constraints. Compare two changes to zone $z$: case A lowers its load by $\delta$, and case B raises its perfectly firm capacity by $\delta$. Suppose (i) the load change is $\delta$ in every hour, (ii) the firm capacity is available in every hour at full output, and (iii) each zone may dispose of surplus energy. Then the set of feasible zonal net positions and unserved-energy levels is the same in A and B. So any rule that picks the hour's outcome from that set, whether it minimises unserved energy, total cost or both, gives the same unserved energy in every zone and the same flow on every line or critical branch. LOLE and EENS, which are sums over hours, are equal.
 
-**Proof.** In both coupling schemes the network constraints act on the zones only through their net positions,
-\begin{equation}
-p_z = g_z - (L_z - u_z) - s_z,
-\label{eq:netpos}
-\end{equation}
-with $g_z$ the generation, $L_z$ the load, $u_z$ the unserved load and $s_z \ge 0$ the energy disposed of. Under NTC the net positions are sums of bounded exchanges. Under flow-based coupling the flows are $\mathrm{PTDF}\cdot p$ and must stay within each branch's remaining margin. Neither constraint sees $g_z$, $L_z$ or $u_z$ apart from $p_z$. Take any feasible point of case A. In case B, run the new firm unit at $\delta$ and keep everything else the same. By Equation \ref{eq:netpos}, $p_z$ is unchanged, so every network constraint still holds, and $u_z$ is the same. Now take any feasible point of case B, with the firm unit at output $f \le \delta$. In case A, remove that output and dispose of $\delta - f$ less energy, or, when $s_z < \delta - f$, run another unit lower or curtail less. Then $p_z$ and $u_z$ are again unchanged. The two feasible sets map onto each other one for one, which proves the claim. The single-node form, $Z'_h = (A_h - \Delta) - (L_h - \Delta) = Z_h$, is the special case with no network.
+**Proof and check.** In both NTC and flow-based coupling the network constraints see a zone only through its net position, generation less served load less disposed energy. Lowering flat load by $\delta$ and adding $\delta$ of firm capacity leave every net position and every unserved-energy level unchanged, so the two feasible sets map onto each other one for one. In a three-zone toy model solved for 2,000 hours, under both schemes, the two cases differ by less than $10^{-13}$ in any hour. The single-node form is
 \begin{equation}
 Z'_h = A'_h - L'_h = (A_h - \Delta) - (L_h - \Delta) = Z_h \quad \text{for every } h.
 \label{eq:identity}
 \end{equation}
-
-**Where it can fail.** Each condition can fail in practice, and each failure is small for our use. First, data-centre load is close to flat, but not exactly flat. Second, real capacity is not perfectly firm, and Section 4.6 turns derated MW into firm MW as a separate step. Third, when the model shares a shortage between zones in proportion to their load, as the ERAA curtailment-sharing rule does, total unserved energy is unchanged but the Dutch share of it moves with Dutch load. MVZ high has 160.2 TWh of Dutch demand in 2030, an average load of 18.3 GW. Against that, 0.5 GW moves the Dutch share of a shared shortfall by about 3%, and by less in winter hours, when load is above average. It applies only to hours in which shortage is shared. We cannot test this against MVZ, because TenneT does not publish the zonal split of shared shortfalls.
-
-**A numerical check.** We built a toy model with three zones (NL, BE and DE), random outages, and both NTC limits and a four-branch flow-based domain, and solved it as a linear programme for 2,000 hours (\path{src/identity_flowbased.py}). About 1,200 of the hours have a shortage. Cases A and B give the same unserved energy in every hour: 4,029.3 MWh in total under flow-based coupling and 4,006.8 MWh under NTC. The largest difference in any net position, flow or unserved energy is below $10^{-13}$, which is rounding. When the added capacity is not firm but has the same outage rate as the other units, EENS rises to 4,080.3 MWh, so the check would catch a failure of condition (ii). Figure \ref{fig:identity} illustrates the identity.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig_4_4_identity.png}
-\caption[Illustration of the identity between flat load and firm capacity]{Lowering flat data-centre load and perfectly firm capacity by the same amount leaves the shortfall in every hour unchanged. GW, one illustrative week with stylised data. Source: own illustration.}
-\label{fig:identity}
-\end{figure}
+Appendix \ref{proof-of-the-identity} gives the proof, the toy model and where the identity can fail. The largest failure, load-proportional sharing of a shortage between zones, moves the Dutch share of a shared shortfall by about 3% for 0.5 GW.
 
 Two conditions must hold. The load must be flat, and the capacity must be perfectly firm. Data-centre load is close to flat. TenneT's added capacity is perfectly firm by definition, since MVZ 2026 defines it as always available, with no outages or maintenance (TenneT, 2026a, footnote 20). So for each draw the Dutch need moves one for one with the draw's gap. In the only-NL case,
 \begin{equation}
@@ -752,12 +612,13 @@ We decompose it in three ways. The **over-forecast part** is the share that come
 
 The study runs as one Python pipeline, `python -m src.pipeline`, which runs the steps in order and writes every result to `results/`. The data-centre model, the pool sweep, the volume step, the scarcity weights, the procurement step, the allocation step and the headline each have their own module. Random draws use fixed seeds (20261130 for the demand draws and 20261201 for the weather bootstrap). The Python environment is pinned in `requirements.txt`. A test suite of 47 tests checks, among other things, that the 2025 demand reproduces CBS in every draw, that the cost split of Equation \ref{eq:split} is exact, and that every allocation rule sums to 100%.
 
-Some inputs must be prepared by hand. Elia's website refuses scripts, so the six auction reports must be saved manually, and the ElaadNL profiles are exports from an online tool. `DATA_SOURCES.md` lists these steps. The dashboard reads only `results/`. Appendix E describes the code structure and how to rerun every step.
+Some inputs must be prepared by hand. Elia's website refuses scripts, so the six auction reports must be saved manually, and the ElaadNL profiles are exports from an online tool. `DATA_SOURCES.md` lists these steps. The dashboard reads only `results/`. Appendix 
+ef{code-structure-and-tests} describes the code structure and how to rerun every step.
 
 
 # Results
 
-This chapter gives the results in the order of the research questions. Each section names its robustness tier from Table \ref{tab:tiers}. Unless stated otherwise, the numbers are the dashboard defaults: the coordinated case, pay-as-clear with the sloped demand curve, R3 with linear window weights, no extra connections beyond the model's draws, and no cap. Demand and volume results use all 10,000 draws. Cost results use the 2,000-draw grid that the dashboard reads, which matches the full run to within a few EUR M.
+This chapter gives the results in the order of the research questions. Each section names its robustness tier from Table \ref{tab:tiers}. Unless stated otherwise, the numbers are the dashboard defaults: the coordinated case, pay-as-clear with the sloped demand curve, R3 with linear window weights, no extra connections beyond the model's draws, and no cap. Costs are the CISAF-compliant baseline of Section \ref{the-commissions-band-for-the-main-auction} unless a row or sentence is labelled as the reference of buying all of MVZ high at T-4, which is not CISAF-compliant. Demand and volume results use all 10,000 draws. Cost results use the 2,000-draw grid that the dashboard reads, which matches the full run to within a few EUR M.
 
 ## Data-centre demand (RQ1)
 
@@ -815,47 +676,9 @@ The base case gives the queue outside the seven congested areas no connection da
 
 The median draw reaches MVZ low in 2030 at a lead time of 4.5 years on the growth basis and 3.9 years on the level basis. Those break-even values barely move with the share of data centres in the congested areas. At a share of 34%, 50% and 70% the break-even is 4.5, 4.4 and 4.4 years. They do depend on how much the regional grids can connect each year. With at most 1,000 MW a year the break-even stays at 4.5 years. With 500 MW a year it falls to 4.2 years, and with 250 MW a year to 3.1 years, while MVZ high is then out of reach at any lead time (results/v3_lead_cap.csv). So the question of whether MVZ low is plausible becomes a question with an observable answer: do regional grids outside the seven areas connect large users within about four and a half years? No public source answers it today. Grid operators could.
 
-### Unused contracted capacity of the existing fleet
+### Other inputs
 
-The base draws the existing fleet's unused pool between 0.5 and 1.2 GW. A TenneT study of Noord-Holland suggests that this region alone holds about 2.1 GW of contracted capacity that is not used (TenneT, 2025b). We swept the pool at 2.1 GW and at a national working value of 3.0 GW (Figure \ref{fig:pool}, Table \ref{tab:pool}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_5_3_pool.png}
-\caption[Data-centre growth to 2030 for three sizes of the unused pool]{A larger unused pool raises 2030 growth, but no pool size brings any draw to MVZ low at the pace CBS measured. Average MW of growth from 2025 to 2030, median draw with P10 to P90. MVZ growth on the growth basis. Source: own model, TenneT (2025b, 2026b), CBS (2026a).}
-\label{fig:pool}
-\end{figure}
-
-| Pool | Growth 2030 (MW) | Existing-fleet growth (MW) | X 2030, ICT 0% / 25% (MW) | X delivery year, ICT 0% / 25% (MW) | Only-NL need 2030 (GW) |
-|-------------|-----------|------------------|------------------|------------------------|---------------|
-| Base, 0.5 to 1.2 GW | 430 (200 to 560) | 220 | 490 / 160 | 450 / 140 | 2.81 |
-| 2.1 GW | 540 (460 to 640) | 330 | 370 / 40 | 340 / 30 | 2.93 |
-| 3.0 GW | 560 (490 to 650) | 350 | 350 / 20 | 330 / 10 | 2.95 |
-
-Table: Pool sweep. Growth as median with P10 to P90. X and need at the median draw. Source: own model. \label{tab:pool}
-
-A larger pool lifts median growth from 430 MW to 540 MW and 560 MW. It also narrows the spread, because the pool, not the utilisation, then limits growth. No draw at any pool size reaches MVZ low (840 MW of growth) or MVZ high (1,310 MW). The reason is the calibration. The fleet fills its pool at the pace CBS measured in 2025, 12% of the 2025 load in the first year. To reach MVZ low by 2030 from a 2.1 GW pool, the first-year growth would have to be 27.5%. From a 3.0 GW pool it would have to be 24.0%. MVZ high is reachable only from the 3.0 GW pool, at 51.2% in the first year. With the base pool, no pace of fill reaches MVZ low. A large pool therefore makes MVZ more plausible only if the fleet also fills it two to four times faster than it did in 2025.
-
-The pool matters for threshold X. A larger pool leaves less room before the Dutch coordinated need returns: X at the median falls from 160 to 490 MW in the base to 20 to 350 MW at 3.0 GW. Even so, the coordinated need stays at zero in every draw at every pool size. Section 5.2 gives the reason.
-
-### Other sweeps
-
-Table \ref{tab:sweeps} lists the sweeps that move the 2030 median by more than 0.2 TWh. All others stay between 9.2 and 9.9 TWh. They include the realistic-chance cut, the decay rate, the Beta spread, the size of the queue, the open queue at both the net and gross rates, the Noord-Holland cap and later relief years.
-
-| Sweep | 2030 P50 (TWh) |
-|-----------------------------------------------------------------|-----------------------------------|
-| Base | 9.4 |
-| Utilisation fixed at 0.44 / 0.80 | 7.3 / 10.6 |
-| No time-bound headroom for data centres / all of it | 7.6 / 11.0 |
-| Existing fleet flat at its 2025 load | 7.5 |
-| Existing fleet ramps at 6% in year one | 8.7 |
-| New sites ramp over 5 years | 8.7 |
-| Unused pool 2.1 GW | 10.4 |
-| Queue outside the congested areas connects after 6 / 5 / 4 / 3 / 2 years | 10.0 / 12.0 / 15.6 / 20.2 / 24.4 |
-
-Table: Demand sweeps with a material effect on 2030 use. One input changed at a time. Source: own model. \label{tab:sweeps}
-
-Two inputs stand out besides lead time. Utilisation moves 2030 use by more than 3 TWh between its limits, because it scales both the existing fleet's target and every new site. Time-bound headroom moves it by 3.4 TWh between none and all. How TenneT allocates the remaining time-bound capacity between batteries and data centres therefore matters for the first delivery year.
+A larger unused contracted pool of the existing fleet, 2.1 or 3.0 GW instead of 0.5 to 1.2 GW, lifts 2030 growth from about 430 MW to 540 or 560 MW, but no draw reaches MVZ low unless the fleet fills that pool two to four times faster than CBS measured in 2025. Appendix \ref{demand-sweeps} gives this and the other sweeps.
 
 ## Dutch capacity need and threshold X (RQ1)
 
@@ -1019,54 +842,95 @@ We compare two compliant families (\path{src/cisaf_v3.py}). Both take MVZ high a
 
 Table: CISAF-compliant procurement policies, sloped design, mothball rate 30\%. Expected cost in EUR M a year, with the share of draws that meet the standard in brackets. T-1 buys from existing units left at T-4 and, except in the last row, from new short-lead resources at net CONE. In the coordinated case the two-stage optimum already lies inside the band (86\% to 87\%). Source: own model, results/v3\_cisaf\_policies.csv. \label{tab:cisaf}
 
-**The band removes most of the over-forecast cost.** Ninety percent of the MVZ high volume, 13.78 GW, lies below the median need of the draws, 14.46 GW, which is 94% of MVZ high. In the coordinated case the compliant baseline therefore buys at T-4 little that the evidence does not support, and it costs EUR 181 M less than buying all of MVZ high at T-4 on our default bid rule (EUR 42 M less on the Belgian-calibrated rule). That gain rests on competitive T-1 bids from existing units, which Section \ref{market-power-at-t-1} tests.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_5_9_cisaf.png}
+\caption[Expected cost of the CISAF-compliant policies]{Under the Commission's band most of the cost of buying all of MVZ high at T-4 is gone, and the open choice is what the T-1 top-up is sized to. Bars: T-4 and T-1 cost on our default bid rule. Diamonds: total on the Belgian-calibrated rule. EUR M a year, sloped design, mothball rate 30\%, new short-lead resources can bid at T-1. Every policy meets the standard in all draws. Source: own model, results/v3\_cisaf\_policies.csv.}
+\label{fig:cisaf}
+\end{figure}
 
-**Sizing the top-up to the evidence.** At equal reliability, sizing the T-1 top-up to the evidence instead of MVZ high saves EUR 34 M a year on our default bid rule and EUR 31 M on the Belgian-calibrated rule, at 90% at T-4. Over the band the saving is EUR 30 to 37 M at both ends. Choosing the T-4 share within the band as well saves EUR 38 M (default, best share 87%) to EUR 63 M (Belgian, best share 75.5%). Per household under the planned windows this is 1.0 to 1.1 EUR, or 1.2 to 2.0 EUR with the best share. The bid rule moves these amounts much less than it moves the over-forecast cost of buying all of MVZ high at T-4, because the top-up is bought from the same leftover units at both ends. In the only-NL case sizing the top-up to the evidence saves EUR 53 M at both ends. There the T-1 auction must admit new short-lead resources. Without them a 90% main auction leaves too little existing capacity for T-1, and the standard is met in at most 14% of draws.
+Figure \ref{fig:cisaf} shows the main policies. **The band removes most of the over-forecast cost.** Ninety percent of the MVZ high volume, 13.78 GW, lies below the median need of the draws, 14.46 GW, which is 94% of MVZ high. In the coordinated case the compliant baseline therefore buys at T-4 little that the evidence does not support, and it costs EUR 181 M less than buying all of MVZ high at T-4 on our default bid rule (EUR 42 M less on the Belgian-calibrated rule). That gain rests on competitive T-1 bids from existing units, which Section \ref{market-power-at-t-1} tests.
+
+**Sizing the top-up to the evidence.** At equal reliability, sizing the T-1 top-up to the evidence instead of MVZ high saves EUR 34 M a year on our default bid rule and EUR 31 M on the Belgian-calibrated rule, at 90% at T-4. Over the band the saving is EUR 30 to 37 M at both ends. Choosing the T-4 share within the band as well saves EUR 38 M (default, best share 87%) to EUR 63 M (Belgian, best share 75.5%).
+
+**Why the baseline uses 90%.** Table \ref{tab:cisafshare} gives the sizing saving at each share. The baseline uses 90% because it is the compliant share closest to a single T-4 purchase of MVZ high, the practice the band replaces. It is not the share at which sizing the top-up matters most. On our default bid rule the saving peaks at 87.5% (EUR 37 M), and it is EUR 30 to 37 M across the band at both ends. In the only-NL case it is EUR 53 M at every share.
+
+| Sizing saving, EUR M a year | 75% at T-4 | 87.5% at T-4 | 90% at T-4 |
+|------------------------------------------------|------|------|------|
+| Coordinated, default bid rule | 30 | 37 | 34 |
+| Coordinated, Belgian-calibrated bid rule | 30 | 31 | 31 |
+| Only NL, both bid rules | 53 | 53 | 53 |
+
+Table: Saving from sizing the T-1 top-up to the evidence instead of MVZ high, at equal reliability, by T-4 share. Sloped design, new short-lead resources can bid at T-1. Source: own model, results/v3\_cisaf\_sizing.csv. \label{tab:cisafshare}
+
+Per household under the planned windows the sizing saving is 1.0 to 1.1 EUR, or 1.2 to 2.0 EUR with the best share. The bid rule moves these amounts much less than it moves the over-forecast cost of buying all of MVZ high at T-4, because the top-up is bought from the same leftover units at both ends. In the only-NL case sizing the top-up to the evidence saves EUR 53 M at both ends. There the T-1 auction must admit new short-lead resources. Without them a 90% main auction leaves too little existing capacity for T-1, and the standard is met in at most 14% of draws.
 
 ### The policies against the reference
 
-Figure \ref{fig:policies} and Table \ref{tab:policies} give the expected cost of each policy against the reference of buying all of MVZ high at T-4. The reference is not compliant with the Commission's band, but it shows where the over-forecast cost comes from.
+Against the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, buying for the evidence at T-4 and topping up at T-1 saves EUR 219 M a year in the coordinated case on our default bid rule and EUR 85 M on the Belgian-calibrated rule, at equal reliability. Almost all of it is the over-forecast cost, EUR 195 M and EUR 53 M. Running two auctions instead of one adds EUR 21 to 27 M, and not knowing the draw costs close to nothing while T-1 can top up. In the only-NL case the saving at equal reliability is EUR 32 M. The v2 figure of EUR 495 M came from a policy that meets the standard in only 71% of draws. Appendix \ref{procurement-policies-against-the-reference} gives the policies, the three-part split of the saving and the only-NL knife-edge.
+
+## Policy options for data-centre load (RQ2)
+
+*Tier: Exploratory.* Two kinds of rule are discussed for new data centres: rules on firmness, which ask them to cover their own scarcity load, and charges on queue holders. We test both against the compliant baseline, at both ends of the bid rule. Every result is in EUR M a year, sloped design, and states its basis. *Consumer cost* is the auction cost recovered through tariffs. *System resource cost* adds the cost that data centres bear themselves.
+
+### Two products for flexible load
+
+Two products are easily confused, and they must be kept apart.
+
+| | (a) Time-duration-linked transport right | (b) Adequacy-only interruptible contract |
+|---|---|---|
+| Status | Exists. Netcode art. 7.1c, in force 1 April 2025 (ACM, 2024) | Proposal. It does not exist in the Netherlands today |
+| What it is for | Congestion. Transport is curtailed when the day-ahead forecast shows no spare grid capacity | Adequacy. Load is curtailed only in scarcity events |
+| Curtailed hours | Up to 15% of hours, about 1,310 a year | About 4.1 to 4.4 a year |
+| Does the identity apply? | No. Curtailment follows grid capacity, not scarcity | Yes. The load leaves the adequacy need |
+| Break-even value of lost computing against an onsite gas unit | 46 EUR/MWh at 1,310 h | 13,800 to 14,700 EUR/MWh |
+
+Table: The existing non-firm transport right and the proposed adequacy-only contract. The break-even divides net CONE (60.2 kEUR/MW a year) by the hours curtailed. The adequacy-only hours are the LOLE of a system that holds that MW less firm capacity. Source: ACM (2024), own model, results/v3\_c2\_firmness.csv. \label{tab:twoproducts}
+
+The time-duration-linked transport right guarantees transport in at least 85% of hours, on TenneT's national grid, notified a day ahead on the basis of residual grid capacity (ACM, 2024). A data centre that took it as its adequacy product would accept up to about 1,310 curtailed hours a year to avoid paying net CONE, which pays only if an hour of its computing is worth less than 46 EUR/MWh. An adequacy-only contract curtails only in the few hours when the system is short. No such contract exists in the Netherlands today. Designing one is the policy option we propose.
+
+### Bringing your own firmness
+
+Ireland's regulator requires new sites of 10 MVA or more to provide dispatchable onsite or nearby capacity that matches their import capacity, on a derated basis. The asset must take part in the energy and capacity markets (Commission for Regulation of Utilities, 2025, p. 52). A Dutch motion asking that new data centres add no load at peak hours was submitted at the notaoverleg of 26 October 2026 and held (aangehouden). It has not been voted on (Tweede Kamer, 2026, case 2026Z22981). It is not adopted policy.
+
+We test three variants (\path{src/c2_firmness.py}). In V1 every new site covers its own load with firm capacity at net CONE. In V2 every new site takes the adequacy-only contract of Table \ref{tab:twoproducts}, and lost computing is valued at 15,000 EUR/MWh. In V3, 0.5 GW of existing backup generators count, after derating. Under the Besluit activiteiten leefomgeving, article 4.54, gas turbines and gas and diesel engines are exempt from the emission limits only if they are intended for emergencies under their environmental permit and run less than 500 hours a year (Bal, 2026). A genset that runs for adequacy would therefore need emergency status under its permit, or would have to meet the limits. That it may then run only when the public grid is unavailable is as reported by TNO (2026).
+
+| EUR M a year | Coordinated, consumer cost | Coordinated, system resource cost | Only NL, consumer cost | Only NL, system resource cost |
+|------------------------------------------------|--------|--------|--------|--------|
+| V1 own firm capacity, against the compliant baseline | $-41$ to $-48$ | $-29$ to $-36$ | $-49$ | $-38$ |
+| V1, against the top-up sized to the evidence | $-14$ to $-24$ | $-2$ to $-12$ | $-5$ | $+7$ |
+| V2 adequacy-only contract, against the compliant baseline | $-41$ to $-48$ | $-29$ to $-35$ | $-49$ | $-37$ |
+| V2, against the top-up sized to the evidence | $-14$ to $-24$ | $-1$ to $-12$ | $-5$ | $+8$ |
+| V3 existing backup, 0.5 GW, against the compliant baseline | $-19$ to $-26$ | $-19$ to $-26$ | $-27$ | $-27$ |
+| V3, against the top-up sized to the evidence | $-18$ to $-26$ | $-18$ to $-26$ | $-22$ | $-22$ |
+
+Table: Change in cost when every new data centre covers its own load (V1, V2) or existing backup counts (V3). A negative number is a fall in cost. Ranges run from our default to the Belgian-calibrated bid rule. Only-NL values are equal at both ends. Data centres bear EUR 12 M in V1 and V2. Source: own model, results/v3\_c2\_firmness.csv. \label{tab:c2}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_5_9_policies.png}
-\caption[Expected cost of the procurement policies]{Against the reference of buying all of MVZ high at T-4, which the Commission's band does not allow, buying for the evidence and topping up at T-1 saves about EUR 220 M a year in the coordinated case on our default bid rule (EUR 85 M on Belgian-calibrated bids), and it meets the standard in every draw. EUR M per year, 30\% of uncontracted units mothball before T-1. The shortfall value is the valuation of Equation \ref{eq:cshort}, not a payment. Source: own model.}
-\label{fig:policies}
+\includegraphics[width=0.9\textwidth]{figures/fig_cp3_c2_firmness.png}
+\caption[Who saves and who pays when data centres cover their own load]{Against the compliant baseline, consumers save more than the system does, because part of the saving is paid by data centres. Coordinated case, sloped design, EUR M a year, both bid-rule ends. Source: own model.}
+\label{fig:c2}
 \end{figure}
 
-| Policy | Coord., stepped | Coord., sloped | Only NL, stepped | Only NL, sloped |
-|------------------------------------------------|----------------|----------------|----------------|----------------|
-| Buy MVZ high at T-4 | 532 (100%) | 540 (100%) | 1,117 (100%) | 1,117 (100%) |
-| MVZ high system, MVZ low's data-centre path, at T-4 | 343 (100%) | 522 (100%) | 1,086 (100%) | 1,086 (100%) |
-| Single T-4 auction meeting the standard | 342 (100%) | 521 (100%) | 1,084 (100%) | 1,084 (100%) |
-| P50 need at T-4, rest at T-1 | 333 (100%) | 342 (100%) | 621 (66%) | 919 (74%) |
-| Newsvendor volume at T-4, no T-1 | 335 (91%) | 335 (92%) | 622 (73%) | 622 (73%) |
-| Two-stage optimum | 321 (100%) | 321 (100%) | 621 (71%) | 621 (71%) |
-| Two-stage optimum meeting the standard | 321 (100%) | 321 (100%) | 1,085 (100%) | 1,085 (100%) |
-| Perfect foresight, one auction | 330 (100%) | 344 (100%) | 732 (100%) | 875 (100%) |
+**Own firm capacity buys MW the coordinated system does not need.** In the coordinated case the Dutch need is zero up to the CBS trigger. The EUR 12 M that data centres spend on their own firm capacity therefore buys MW the system does not need. What saving remains comes from TenneT no longer buying for forecast new-site load, and sizing the top-up to the evidence achieves that anyway. Against that policy the system gains only EUR 2 to 12 M, and in the only-NL case V1 and V2 raise system cost by EUR 7 to 8 M. The Irish rule suits a system that is short of capacity on its own.
 
-Table: Expected cost of procurement policies, with the share of draws that meet the reliability standard in brackets. EUR M per year. Source: own model, results/procurement\_policies\_review.csv. \label{tab:policies}
+**Transfers are not savings.** Against the reference of buying all of MVZ high at T-4, a rule that every new site covers its own load lowers consumer cost by EUR 205 M on our default bid rule and EUR 61 M on the Belgian-calibrated rule. Of that, EUR 12 M is a transfer from consumers to data centres, who now pay for the MW. The system cost falls by EUR 194 to 49 M, because TenneT stops buying for 1,040 MW of forecast new-site load that the draws do not show. That fall is the over-forecast cost being removed, and the compliant baseline already removes most of it. If the onsite asset were paid through the capacity market, as in Ireland, consumers would keep paying for that MW and their saving would shrink towards the transfer.
 
-**Three parts of the saving.** We split the saving of the two-stage policy against buying MVZ high at T-4 into three parts. The *bias* part is the cost of buying for MVZ high instead of each draw's own need, both with perfect foresight in one auction. The *segmentation* part is what splitting that same perfect-foresight purchase between T-4 and T-1 adds, because units bought at T-1 do not set the T-4 price. The *uncertainty* part is the two-stage cost under uncertainty less the two-stage cost with perfect foresight. The saving equals bias plus segmentation less uncertainty. Table \ref{tab:decomp} gives the parts.
+**Existing backup is the cheapest MW, within its permit.** Counting 0.5 GW of derated backup generators lowers consumer and system cost by EUR 18 to 26 M, at no new cost, but only within the 500 hours and the emergency status of article 4.54.
 
-| EUR M a year | Coord., stepped | Coord., sloped | Only NL, stepped | Only NL, sloped |
-|------------------------------------------------|----------------|----------------|----------------|----------------|
-| Bias: MVZ high instead of the draws | 203 | 195 | 385 | 242 |
-| Segmentation: split of the same purchase | 9 | 21 | 12 | 8 |
-| Uncertainty: two-stage cost of not knowing the draw | 0 | 0 | 364 | 219 |
-| Saving at equal reliability | 212 | 219 | 32 | 32 |
+### A charge on queue holders
 
-Table: The saving of the two-stage policy against buying MVZ high at T-4, in three parts, at equal reliability. Uncertainty is shown against the two-stage policy that meets the standard in every draw. A small negative value (0.3 to 2.7) is shown as 0, because the perfect-foresight benchmark keeps a fixed T-4 share. Mothball rate 30\%. Source: own model, results/v3\_value\_of\_information.csv. \label{tab:decomp}
+Spain charges holders of demand access permits of 1 kV or more a monthly amount from the permit until they sign an access contract. The rate is the P1 power toll times a factor that starts at 0.4 to 1.5 and rises every six months. It is an advance on tolls, offset later (Royal Decree-law 7/2026, art. 11). Before it applied, 16 facilities gave up 1,040 MW of transmission access (Red Eléctrica, 2026). In Ohio, 5,642 MW signed under AEP's take-or-pay data-centre tariff, against 13,023 MW of load studies, so 57% left (AEP Ohio, 2026). We let a share of the queued new-site MW behind MVZ high leave, and assume those projects would not have built, so the draws do not change (\path{src/c3_c4_v3.py}).
 
-**Coordinated case.** Bias drives the saving. Buying for MVZ high instead of the draws costs EUR 195 M a year under the sloped design and EUR 203 M under stepped supply. The two-stage policy recovers almost all of it, because existing units left uncontracted at T-4 can top up at T-1. Not knowing the draw then costs close to nothing. The split itself adds EUR 9 M under stepped supply and EUR 21 M under the sloped design. That part assumes competitive bids at T-1, which Chapter 7 tests against pivotal suppliers. With every MW paid one price, so that the split adds nothing, the saving is still EUR 201 M (stepped) and EUR 209 M (sloped). The over-forecast cost and the two-stage saving are therefore the same money. The lever is to buy for the evidence and to top up at T-1. The T-1 stage is insurance against our own demand model being too low, not a separate saving. Under the sloped design the T-1 stage is what makes the lever work: a single T-4 auction that meets the standard in every draw saves only EUR 19 M, because the slope of the demand curve pushes it into closing gas.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_cp3_c3_reservation.png}
+\caption[Over-forecast cost when queue holders leave]{A queue charge cleans the queue but barely moves the over-forecast cost, at either end of the bid rule. Reference of buying all of MVZ high at T-4, coordinated case, sloped design, EUR M a year. Source: own model.}
+\label{fig:c3}
+\end{figure}
 
-**Both ends of the bid rule.** With Belgian-calibrated bids the bias part is EUR 53 M, the segmentation part EUR 27 M, and the saving at equal reliability EUR 85 M under the sloped design (EUR 82 M under stepped supply). In the only-NL case the saving at equal reliability is EUR 32 M at both ends. The optimal T-4 target is 86% to 87% of the MVZ high volume in the coordinated case, inside the Commission's band. In the only-NL case it is 94% to 96%, above the band, and Table \ref{tab:cisaf} gives the compliant version.
-
-**Only-NL case.** In v2 we reported a saving of EUR 495 M. That figure is not a saving at equal reliability. The two-stage optimum that produces it meets the standard in only 71% of draws, with an expected shortfall of 16 MW, or 53 MW in the draws that fall short. The model accepts that shortfall because covering it means crossing the step to new build, which raises the price on about 17.8 GW from 34.8 to 60.2 kEUR/MW. The two-stage policy that meets the standard in every draw costs EUR 1,085 M, and a single T-4 auction that does so costs EUR 1,084 M. The saving at equal reliability is EUR 32 M under both designs.
-
-**The knife-edge.** The only-NL target sits against the end of the existing and closing fleet at 17.77 GW. Moving that step by 0.2 GW moves the share of draws in which the two-stage optimum meets the standard from 22% to 92%. With half or none of the closing gas available, the share falls to between 0% and 78%. In every variant the policies that meet the standard cost EUR 1,084 to 1,085 M. So the EUR 32 M at equal reliability does not depend on where the step lies, but any saving above it does.
-
-**A warning.** The two-stage optimum is optimal for the model's own distribution. If that distribution is too low, the optimum is too low. With 500 MW of extra data-centre load beyond the draws, the only-NL two-stage optimum falls 0.41 GW short in every draw. An optimum fitted to one forecast must not replace the T-1 top-up rule that protects the standard. Every policy in Table \ref{tab:policies} except the newsvendor policy tops up at T-1 to each draw's need where it can.
+**A queue charge cleans the queue but barely moves the over-forecast cost.** At an Ohio-level exit the over-forecast cost of the reference falls by only EUR 20 to 21 M, from 195 to 175 on our default bid rule and from 53 to 32 on the Belgian-calibrated rule. The auction is sized on MVZ, not on the queue. A 590 MW drop in the forecast does not cross the closing-gas step that sets most of the cost. A charge that recovered the whole over-forecast cost would have to be 93 to 25 kEUR per MW a year on the 2,100 MW contracted but not in service in Noord-Holland, at the default end more than net CONE. In the other direction, if contracted MW counted at 85% instead of 60% of requests, as happened in AEP's forecast to PJM (Ohio Manufacturers' Association, 2026), the over-forecast cost would rise to 210 and 68. Under the compliant baseline the over-forecast cost is already down to the EUR 31 to 34 M of the sizing choice, so the lever is the target the T-1 top-up is sized to, not the queue.
 
 ## Who pays (RQ3)
 
@@ -1091,7 +955,7 @@ R3 gives households a lower share than R2 combined. Under the ACM windows, house
 
 ### Archetypes
 
-Figure \ref{fig:archetypes} gives what seven household archetypes pay in the coordinated default. We add an eighth, an all-electric rental household with high use (7,150 kWh: base use plus a 4,500 kWh heat pump), no solar panels, no battery, no smart control and no capital to buy any of them. The choice of scarcity rule changes its bill by 11.6 EUR a year: it pays 25.4 EUR under R0, 28.6 EUR under R3 and 37.0 EUR under R2 combined. Other households' flexibility adds at most 1.6 EUR. That maximum is under R2 combined, with two million smart chargers, one million batteries and one million flexible heat pumps, an adoption range that is a working assumption. Under R3 the same flexibility lowers its bill slightly, by up to 0.3 EUR, because it lowers the small users' combined share. The rule matters about seven times more to this household than its neighbours' devices. The base household of 2,650 kWh pays 10.9 EUR a year under R3 and 13.2 EUR under R2 combined. An unmanaged electric vehicle adds about 9.5 EUR under R3 and 12.7 EUR under R2 combined. A heat pump adds 11.8 EUR and 15.9 EUR. Rooftop solar cuts the bill by 3.3 EUR under R3, because R3 gives daytime hours a weight above zero, but by only 0.5 EUR under R2 combined, because the scarce hours are winter evenings without sun.
+Figure \ref{fig:archetypes} gives what seven household archetypes pay on the reference cost of EUR 540 M. The text below gives them on the compliant baseline, from our default to the Belgian-calibrated bid rule. We add an eighth, an all-electric rental household with high use (7,150 kWh: base use plus a 4,500 kWh heat pump), no solar panels, no battery, no smart control and no capital to buy any of them. The choice of scarcity rule changes its bill by 7.7 to 10.7 EUR a year: it pays 16.9 to 23.4 EUR under R0, 19.0 to 26.4 EUR under R3 and 24.6 to 34.1 EUR under R2 combined. Other households' flexibility adds at most 1.1 to 1.5 EUR. That maximum is under R2 combined, with two million smart chargers, one million batteries and one million flexible heat pumps, an adoption range that is a working assumption. Under R3 the same flexibility lowers its bill slightly, by up to 0.3 EUR, because it lowers the small users' combined share. The rule matters about seven times more to this household than its neighbours' devices, and more than a home battery saves its owner. The base household of 2,650 kWh pays 7.3 to 10.1 EUR a year under R3 and 8.8 to 12.2 EUR under R2 combined. An unmanaged electric vehicle adds 6.3 to 8.8 EUR under R3 and 8.5 to 11.7 EUR under R2 combined. A heat pump adds 7.8 to 10.9 EUR and 10.6 to 14.7 EUR. Rooftop solar cuts the bill by 2.2 to 3.0 EUR under R3, because R3 gives daytime hours a weight above zero, but by only 0.4 to 0.5 EUR under R2 combined, because the scarce hours are winter evenings without sun.
 
 \begin{figure}[htbp]
 \centering
@@ -1225,43 +1089,38 @@ The step rule of Equation \ref{eq:steprule} explains every one of these results.
 
 ## Market power at T-1
 
-*Tier: Conditional.* The case for buying for the evidence and topping up at T-1 assumes competitive T-1 bids. A T-1 auction buys a small volume from units that are already built, which is where market power is easiest to use. An owner is pivotal at T-1 if the volume to be bought cannot be met without it. The residual supply index (RSI) is the T-1 supply left without the largest owner, divided by the T-1 volume.
+*Tier: Conditional.* Under the Commission's band the T-1 auction carries part of every compliant result, so the case for any compliant policy assumes competitive T-1 bids. A T-1 auction buys from units that are already built, which is where market power is easiest to use. An owner is pivotal at T-1 if the volume to be bought from existing units cannot be met without it. The residual supply index (RSI) is the uncontracted existing capacity left without the largest owner, divided by that volume.
 
-**Plant-level ownership.** We list each Dutch gas plant with its current owner and a public source for it (Appendix \ref{dutch-gas-plants-and-their-owners}, results/v3\_gas\_plants\_ownership.csv). The 2020 list of Open Power System Data (Open Power System Data, 2020), built from TenneT's own list, is out of date. RWE bought the Magnum plant from Vattenfall in 2022 (RWE, 2022), and EP Netherlands owns Sloe, Rijnmond and MaasStroom and half of Enecogen (EP Power Europe, n.d.). On our list RWE holds 27% of the Dutch gas capacity, EP Netherlands 22%, Engie 20%, Vattenfall 13% and Uniper 4%. For 14 plants, 60% of the capacity, the owner and capacity come from the owner's own website or press release. For the other 10, including Engie's Eemscentrale and Maxima plants, we found only a third-party listing, or the operating state is unclear. We run the test with and without them.
+**Plant-level ownership.** We list each Dutch gas plant with its current owner and a public source for it (Appendix \ref{dutch-gas-plants-and-their-owners}, results/v3\_gas\_plants\_ownership.csv). RWE bought the Magnum plant from Vattenfall in 2022 (RWE, 2022), and EP Netherlands owns Sloe, Rijnmond and MaasStroom and half of Enecogen (EP Power Europe, n.d.). On our list RWE holds 27% of the Dutch gas capacity, EP Netherlands 22%, Engie 20%, Vattenfall 13% and Uniper 4%. For 14 plants, 60% of the capacity, the owner and capacity come from the owner's own website or press release. For the other 10, including Engie's Eemscentrale and Maxima plants, we found only a third-party listing, or the operating state is unclear. We run the test three ways: all plants, with the uncertain Engie plants assigned to Engie, the uncertain Engie plants removed, and the confirmed plants only.
 
-**Which plants are left for T-1.** Pay-as-clear accepts the cheapest bids first, so the T-1 supply is the dearest part of the gas stack. The bids that set that order are not public. We therefore draw 2,000 random merit orders of the plants, each plant one block, and read off for every draw of the demand model how much of the uncontracted capacity each owner holds (\path{src/t1_ownership.py}). We bound the result by the pro-rata case and by the case in which the largest owner holds every unit left for T-1.
+**Which plants are left for T-1.** Pay-as-clear accepts the cheapest bids first, so the T-1 supply is the dearest part of the gas stack. The bids that set that order are not public. We therefore draw 2,000 random merit orders of the plants, each plant one block, and read off for every demand draw how much of the uncontracted capacity each owner holds (\path{src/t1_power_cisaf.py}). We bound the cost two ways. At the low bound T-1 units bid their own costs. At the high bound every existing unit at T-1 is paid at least the T-4 clearing price, and, separately, every draw with a pivotal owner clears its existing T-1 volume at net CONE.
 
-In the coordinated case under the sloped design, at a 30% mothball rate, an owner is pivotal in 1.9% of draws on average across merit orders with all plants, Engie's uncertain Eemscentrale and Maxima units included and assigned to Engie. With those Engie units removed it is pivotal in 5.8% of draws, and RWE's share rises from 27% to 33%. With the confirmed plants only it is pivotal in 15% of draws, because each owner's holdings are then lumpier. The pivotal share therefore lies between 1.9% and 15%, depending on which of the uncertain plants are in service. The median across merit orders of the P10 residual supply index is 1.7 with all plants and 1.3 with the confirmed plants. If every pivotal draw clears at net CONE, the saving stays at EUR 219 M with all plants and falls to EUR 215 M with the confirmed plants, or EUR 197 M in the worst tenth of merit orders. If the largest owner holds every unit left for T-1, the saving falls to EUR 192 M. So at our default bid rule market power at T-1 moves the saving between EUR 192 M and EUR 219 M a year. In the only-NL case the T-1 volume is close to zero at a 30% mothball rate, so the saving barely moves. A T-1 auction therefore needs an offer obligation or a price cap for existing units, as the Belgian Y-1 auction has. The saving does not depend on it.
+| Coordinated, sloped, mothball 30% | All plants | Uncertain Engie plants removed | Confirmed plants only |
+|------------------------------------------------|------|------|------|
+| Baseline (top-up to MVZ high): draws with a pivotal owner | 22% to 24% | 32% to 34% | 79% to 81% |
+| Baseline: median RSI | 1.13 to 1.18 | 1.07 to 1.10 | 0.78 to 0.79 |
+| Top-up to the evidence: draws with a pivotal owner | 0.4% to 0.6% | 2.1% to 2.7% | 7.5% to 8.9% |
+| Top-up to the evidence: median RSI | 3.3 to 4.0 | 3.2 to 3.8 | 2.3 to 2.7 |
+| Sizing saving, cost bids or T-4 price (EUR M) | 31 to 34 | 31 to 34 | 31 to 34 |
+| Sizing saving, pivotal draws at net CONE (EUR M) | 39 to 41 | 42 to 44 | 57 to 58 |
+
+Table: T-1 market power on the CISAF-compliant baseline, 90\% of MVZ high at T-4. Ranges run across the two ends of the bid rule. Shares are means over 2,000 merit orders. Source: own model, results/v3\_t1\_power\_cisaf.csv. \label{tab:t1power}
+
+**The baseline leans on T-1.** When the top-up is sized to MVZ high, T-1 buys on average 1.2 to 1.3 GW of the 2.6 GW of existing capacity left uncontracted at T-4. With all plants an owner is then pivotal in 22% to 24% of draws, and with the confirmed plants only in 79% to 81%. Sized to the evidence, T-1 buys 0.3 to 0.4 GW and an owner is pivotal in at most 9% of draws. If every pivotal draw clears at net CONE, the baseline costs EUR 7 to 27 M more, and the saving from sizing the top-up to the evidence rises from EUR 31 to 34 M to EUR 39 to 58 M. So market power at T-1 strengthens the case for sizing the top-up to the evidence. Paying T-1 units at least the T-4 clearing price changes nothing, because the units left for T-1 already bid above it. With no mothballing the pivotal share on the baseline falls to 5% to 38%, and with 60% mothballing an owner is pivotal in every draw.
+
+**Only NL.** At 90% at T-4 the T-1 auction needs every existing unit that is left, about 0.6 GW, so an owner is pivotal in every draw, whatever the plant list. The rest comes from new short-lead resources at net CONE. If the existing T-1 volume clears at net CONE as well, both policies cost EUR 15 M more and the sizing saving stays at EUR 53 M.
+
+**Withholding from T-4.** The test takes the T-4 bids as given. An existing unit could instead hold back from T-4 in order to sell at T-1, where fewer units compete. We do not model that. The Belgian results are partial evidence that it has not happened there. Belgian Y-1 auctions cleared below the Y-4 auctions: the Y-1 auction for 2026-27 selected 4.6 GW at an average of 14.0 kEUR/MW a year, and the Y-1 auction for 2027-28 selected none, against Y-4 averages of 27.3 kEUR/MW for 2029-30 and 18.1 for 2030-31 (Elia, 2025, 2026). The comparison is partial, because the delivery years differ and Belgium pays as bid. A Dutch T-1 auction therefore needs an offer obligation or a price cap for existing units at T-1, as the Belgian Y-1 auction has, and a rule that units which do not offer at T-4 cannot sell at T-1 above the T-4 clearing price.
 
 ## The cap and the closing units
 
-*Tier: Conditional.* A cap of 25 kEUR/MW a year on existing units lies below the bid that keeps closing gas in the market, 34.8 kEUR/MW a year in the default. If closing units leave rather than accept the cap, MVZ high must be met by new build at net CONE, and buying for it costs EUR 922 M a year in the coordinated case instead of EUR 383 M under stepped supply. The Commission's target model for a market-wide mechanism allows bid caps only with a process through which a unit can justify an exception from the cap to the regulator on the basis of its own costs (European Commission, 2025, Annex I, criterion 9). Closing units would use that process. We therefore recompute the cap with closing units exempt, under pay-as-clear with vertical demand (Table \ref{tab:capexempt}, \path{src/checkpoint2_v3.py}).
-
-| Design | Cap | Cost at MVZ high, default bids | Saving, default bids | Cost at MVZ high, Belgian-calibrated bids | Saving, Belgian-calibrated bids |
-|-----------------------------------------------|-----|--------|--------|--------|--------|
-| No cap | none | 532 | 0 | 532 | 0 |
-| Cap, closing units accept it | 25 | 383 | 150 | 383 | 150 |
-| Cap, closing units accept it | 30 | 459 | 73 | 459 | 73 |
-| Cap, closing units leave | 25 or 30 | 922 | $-389$ | 922 | $-389$ |
-| Cap, closing units exempt (target model) | 25 or 30 | 532 | 0 | 532 | 0 |
-| Hybrid: exempt units paid their own bid | 25 | 360 | 173 | 387 | 146 |
-| Hybrid: exempt units paid their own bid | 30 | 360 | 173 | 461 | 71 |
-| Hybrid: exempt units bid net CONE | 25 | 370 | 163 | 397 | 136 |
-| Hybrid: exempt units bid net CONE | 30 | 370 | 163 | 472 | 61 |
-
-Table: A cap on existing units with closing units exempt. Coordinated case, stepped supply with vertical demand, pay-as-clear. EUR M a year. Saving: against no cap, at MVZ high. A negative saving is a cost increase. Source: own model, results/v3\_cap\_exemption.csv. \label{tab:capexempt}
-
-**With an exemption the cap saves nothing.** Under pay-as-clear the exempt closing-gas bid still sets the price at MVZ high in the coordinated case. So the cap saves nothing at MVZ high, at a cap of 25 or 30 and at both ends of the bid rule. Under the default rule the cap binds on no other unit, since the dearest existing gas bid is 21 kEUR/MW a year. At the Belgian end it trims the dearest existing bids, which lowers the cost of each draw's own need but not the cost at MVZ high. The coordinated over-forecast cost then rises, from EUR 57 M to EUR 172 M with a cap of 25.
-
-**A design that works takes closing units out of price setting.** In a hybrid, exempt closing units are paid their own bid, outside the clearing price, and the other existing units are paid the highest accepted capped bid. This resembles the Belgian treatment of derogations, although in Belgium every unit is paid its own bid. In the coordinated case the hybrid lowers the cost of buying for MVZ high by EUR 173 M a year on our default rule, with a cap of 25 or 30. Under that rule the whole saving comes from taking closing units out of price setting, since the cap binds on no other unit. At the Belgian end it saves EUR 146 M with a cap of 25 and EUR 71 M with a cap of 30. Paid as bid and needed as a group, closing units have a reason to bid up towards the price of their alternative, new build at net CONE. If they bid net CONE, the saving falls to EUR 163 M on the default rule and to EUR 136 M or EUR 61 M at the Belgian end. Per household under R3 the hybrid saves 4.3 to 5.5 EUR a year with a cap of 25. In the only-NL case it saves EUR 73 M.
-
-**The hybrid does not fit the target model.** Criterion 14 of the Commission's target model says that in a market-wide mechanism support is paid according to the clearing price. The annex allows a separate clearing price only for resources that meet a flexibility requirement (footnote 7), not for closing units. A design outside the target model is not ruled out, but it would be assessed under section 4.8 of the CEEAG rather than through the faster route of the annex (European Commission, 2025, Annex I). The cabinet has said it will align the design with CISAF and has not published a pricing rule (Ministerie van Klimaat en Groene Groei, 2026b). Within the target model, therefore, a cap on existing units cuts the over-forecast cost only through units that do not set the price at MVZ high, and in our coordinated case those units do not move it. We drop the cap as a recommendation and list the hybrid as an option that needs a full state-aid assessment.
+*Tier: Conditional.* A cap on existing units below the bid that keeps closing gas in the market drives those units out, unless they are exempt. The Commission's target model allows bid caps only with a route through which a unit can justify an exception on its own costs (European Commission, 2025, Annex I, criterion 9). With closing units exempt, the cap saves nothing under pay-as-clear, because their bid still sets the price. On the compliant baseline it saves 0. A hybrid that pays exempt units their own bid, outside the clearing price, saves 0.0 to 3.1 EUR per household on the compliant baseline, but criterion 14 requires one clearing price, so it would need a full state-aid assessment. Appendix \ref{the-cap-and-the-closing-units} gives the detail.
 
 # Discussion
 
 ## What drives the household bill
 
-Figure \ref{fig:tornado} ranks the assumptions by their effect on the default household bill of 17.2 EUR. The largest is whether the gas that MVZ expects to close by 2030 can be kept by a capacity contract. If none of it can, the coordinated volume clears on new OCGT and the bill rises to 29.3 EUR. If the closing gas earns nothing in the energy market, its bid rises and the bill is 22.7 EUR. The R3 window weights move it to 18.3 EUR with steep weights and to 22.0 EUR with peak-only weights. Elia-style derating raises it to 20.3 EUR. The width of the sloped curve and the energy rent of new OCGT move it by less than 0.4 EUR. The energy-market share of existing units and a lower global cap have no effect, because neither changes the closing-gas bid that sets the price.
+Figure \ref{fig:tornado} ranks the assumptions by their effect on the household bill on the reference of buying all of MVZ high at T-4, 17.2 EUR on our default bid rule. The ranking carries over to the compliant baseline, scaled by its lower cost. The largest is whether the gas that MVZ expects to close by 2030 can be kept by a capacity contract. If none of it can, the coordinated volume clears on new OCGT and the bill rises to 29.3 EUR. If the closing gas earns nothing in the energy market, its bid rises and the bill is 22.7 EUR. The R3 window weights move it to 18.3 EUR with steep weights and to 22.0 EUR with peak-only weights. Elia-style derating raises it to 20.3 EUR. The width of the sloped curve and the energy rent of new OCGT move it by less than 0.4 EUR. The energy-market share of existing units and a lower global cap have no effect, because neither changes the closing-gas bid that sets the price.
 
 \begin{figure}[htbp]
 \centering
@@ -1270,7 +1129,7 @@ Figure \ref{fig:tornado} ranks the assumptions by their effect on the default ho
 \label{fig:tornado}
 \end{figure}
 
-The data-centre forecast is not on this chart, because it is the subject of the whole study. Its effect through the over-forecast part is 1.7 to 6.2 EUR, from the Belgian-calibrated bid rule to the default, up to about the size of the window-weight effect. Its effect through the coordinated-versus-only-NL choice is larger. The bill doubles from 17.2 EUR to 35.5 EUR if TenneT buys for the only-NL run. That choice is a policy decision, not a forecast, and it sits outside every sensitivity in this study.
+The data-centre forecast is not on this chart, because it is the subject of the whole study. On the compliant baseline its effect through the sizing of the T-1 top-up is 1.0 to 1.1 EUR. Its effect through the coordinated-versus-only-NL choice is larger. On the compliant baseline the bill rises from 11.4 to 15.8 EUR to 21.4 EUR if TenneT buys for the only-NL run. That choice is a policy decision, not a forecast, and it sits outside every sensitivity in this study.
 
 ## Over-forecast demand is a price effect
 
@@ -1294,43 +1153,39 @@ Chapter 2 noted that, with the inputs of this study, the ratio of net CONE to Vo
 
 ## Is the over-forecast cost insurance?
 
-A system operator can fairly say that buying for MVZ high is insurance against a long cold spell with little wind. The cabinet itself calls the mechanism a "verzekeringsmaatregel", an insurance measure (Ministerie van Klimaat en Groene Groei, 2026a). We answer with our own split of the over-forecast cost (Section \ref{the-over-forecast-cost-at-both-ends-of-the-bid-rule}). The reliability standard already covers such spells, because TenneT's LOLE is the average over 36 weather years. What buying for MVZ high adds is margin above the standard, and only the volume part buys it.
+A system operator can fairly say that buying for MVZ high is insurance. On the reference of buying all of MVZ high at T-4, only the volume part of the over-forecast cost buys margin, EUR 18 M a year for 0.78 GW above each draw's need. On TenneT's own LOLE response that margin is fair insurance. The price part, EUR 24 to 177 M, buys no MW and no reliability. Appendix \ref{is-the-over-forecast-cost-insurance} gives the calculation. A reviewer's objections and our answers are in Appendix \ref{anticipated-objections}.
 
-*Tier: Conditional.* In the coordinated default the volume part is EUR 18 M a year. It buys on average 0.78 GW of firm capacity above each draw's need. To value that margin we fit LOLE as an exponential in added Dutch firm capacity to TenneT's own only-NL run for 2030: 10.8 hours with nothing added and 4.0 hours with 3.7 GW added, with the neighbours unchanged. This is a coupled-model response, not our single-node model. We take the two points that TenneT publishes for that run, LOLE with no added Dutch capacity and with the 3.7 GW that meets the standard, and interpolate between them on a log scale, so that each extra GW cuts LOLE by the same factor. On it the extra margin lowers Dutch LOLE from 4.0 to about 3.2 hours. A straight line through the same two points, so that each extra GW cuts the same number of hours, gives a fall to about 2.6 hours instead (results/v3\_insurance\_shape.csv). We keep the exponential shape because it values the extra margin less, which is the cautious choice for the argument below. The linear shape would make the volume part worth more and would not change the conclusion. The single-node model would give a fall to about 0.8 hours, because near the standard it is about eight times too steep (Section \ref{the-single-node-model-and-what-its-failure-means}), so we do not use it here.
+## What would have to be true
 
-Is that margin worth EUR 18 M? A firm MW is worth about LOLE times VoLL a year, because each MW short adds about LOLE hours of unserved energy. Section \ref{the-reliability-standard} gives net CONE divided by VoLL as 0.87 hours. Above that LOLE, extra firm capacity passes a VoLL test. At 3.2 to 4.0 hours one MW is worth 220 to 276 kEUR a year, and the volume part costs 23 kEUR per MW. On TenneT's response the avoided unserved energy is 0.3 to 0.9 GWh a year, worth EUR 23 to 64 M at VoLL. So the volume part is fair insurance. It is the same finding as Section \ref{the-reliability-standard} from another side: a 4-hour standard is loose on these inputs.
+*Tier: Exploratory.* Each headline can be turned around. Table \ref{tab:flip} gives the input value at which it would flip, from scans of one input at a time with the others at their base (\path{src/c3_c4_v3.py}).
 
-The price part is different. It is EUR 177 M a year in the coordinated default and EUR 24 M with Belgian-calibrated bids, and it is paid to units that would clear anyway, at the higher price that the extra volume sets. It buys no MW and no reliability. If more reliability is wanted, it is cheaper to raise the standard openly than to buy it through an over-forecast, because the over-forecast pays between EUR 0.8 and EUR 10 in price for every EUR 1 of extra margin.
+| Headline | Flips when | Plausible on public evidence? |
+|------------------------------------------------|----------------------------|----------------------------|
+| MVZ high is out of reach in 2030 | All draws scaled by 1.9 (11% reach it) to 2.15 (half) | No. The back-test correction is 1.25 |
+| No coordinated need | Draws scaled by 1.3 (15% need it) to 1.45 (half) | Partly. The back-test-corrected case gives 5.6% (0% to 37%) |
+| Sizing the top-up to the evidence saves money | Only NL with no new short-lead resources at T-1 | A plausible risk. The Dutch T-1 rules are not public |
+| The over-forecast cost is mostly price (reference) | Bid rule $r$ below about 0.29 | Yes. The Belgian calibration is 0.28 |
+| Battery beats smart charging under R3 | Only under the single-node rule | No. That rule fails the timing checks |
 
-## Anticipated objections
-
-We gave the draft report, and nothing else, to a reviewer who had not worked on it and asked for the strongest objections. We list them here with our answers. Where we have no full answer, the objection also appears under the limitations.
-
-1. **"Below MVZ in every draw holds by construction, because the queue outside the congested areas gets no connection date."** Partly fair. The demand result is labelled Conditional on the visible routes for that reason. We show what it would take to change it: MVZ low is reached in the median draw if the outside queue connects within about 4.5 years, and at least about 1,000 MW a year can connect (Section \ref{lead-time-outside-the-congested-areas}). The Robust result, the CBS trigger, does not use the demand model at all.
-2. **"The over-forecast cost hinges on one step in an assumed supply curve."** Fair for the euro amount, which is why it is Exploratory. The main cost result is now the step rule of Equation \ref{eq:steprule}, which says exactly when the cost is large and does not depend on our bids. We report every cost headline at both ends of the bid rule, from EUR 53 M with Belgian-calibrated bids to EUR 195 M on our default. Across 300 supply curves the coordinated over-forecast cost runs from EUR 44 to 511 M, and the price part is more than half in 87% of them. The reviewer also asked for a Shapley attribution of the cost between data centres and other forecast errors. We have not done this, because only the data-centre forecast is varied (Limitation 3).
-3. **"Nobody has said that TenneT will buy for MVZ high."** True. The cabinet's letter names no volume rule (Ministerie van Klimaat en Groene Groei, 2026a). We use MVZ high because it is the scenario in which TenneT reports the Dutch need. Every cost in this study is therefore a statement of the form "if the volume follows MVZ high". The volume and trigger results do not depend on it.
-4. **"The identity ignores curtailment sharing, derating and negative needs."** Section \ref{the-identity} now proves the identity for NTC and flow-based coupling and checks it in a toy model. Load-proportional curtailment sharing changes the Dutch share of a shared shortfall by about 3% for 0.5 GW. Derating is a separate step. Needs below zero are floored at zero in Equations \ref{eq:onlynl} and \ref{eq:coord}.
-5. **"The coordinated default leans on 12.8 GW of new capacity abroad."** It does, and we report both runs. The choice between them doubles the household bill, which is why our first recommendation asks for it to be published.
-6. **"A T-1 auction invites market power."** Section \ref{market-power-at-t-1} tests it with plant-level ownership. Across random merit orders an owner is pivotal at T-1 in 2% to 15% of draws in the coordinated case, and the saving stays between EUR 192 M and EUR 219 M.
-7. **"Pay-as-bid is not compatible with the state-aid guidelines, and the cap would drive out closing units."** We no longer treat pay-as-bid as a lever. It stays in the tables as a lower bound only. The cap objection is correct. Without an exemption for closing units, a 25 kEUR cap raises the cost of MVZ high to EUR 922 M. With the exemption that the Commission's target model requires, the cap saves nothing in the coordinated case (Section \ref{the-cap-and-the-closing-units}). We have dropped it as a recommendation. Cross-border participation is not modelled (Limitation 9).
-8. **"Data centres are modelled as flat and inflexible, and allocation uses MVZ's 8.5 TWh base rather than CBS's 5.7 TWh."** Flat load is the conservative case for the identity, since it needs the most firm capacity per MW. Data-centre flexibility would lower the need further. The allocation base is a known inconsistency, which we list under the limitations (Limitation 10).
-9. **"The calibration pushes growth down."** The clean-up target now uses Netbeheer Nederland's own end-2025 figure, which raises the target from 49% to 51% and moves the 2030 median by less than 0.05 TWh. The demand back-test shows the model falls short of CBS, by 11% to 28% four to five years ahead. Corrected for that error, the 2030 median sits inside the trigger band. This is why the trigger, not the demand model, is the Robust headline.
-10. **"The study reports gross cost, not net cost, and offers no causer-pays option."** True. A causer-pays charge on large new connections is the subject of the policy options in Chapter 8. The net cost, after lower energy prices, needs a market model that this study does not have.
+Table: What would have to be true for each headline to flip. Source: own model, results/v3\_c4\_scans.csv. \label{tab:flip}
 
 ## Limitations
 
 The main limits are listed below, in rough order of their effect on the headline.
 
 1. **Supply curve.** Bids, energy-market rents and the availability of closing gas are working assumptions. They drive the Exploratory tier. We report every cost headline at both ends of the bid rule, and the tornado shows the other assumptions.
-2. **Tariff weights.** The weights that will turn the ACM windows into cost shares are not public. R3 uses linear weights and sweeps two alternatives.
-3. **Only data centres are uncertain.** Other demand, weather, imports and the fleet stay at their MVZ values. The demand-side uncertainty in the volume is therefore understated. Our result is the part of it that comes from data centres.
-4. **The identity is exact only for flat load and perfectly firm capacity.** Data-centre load varies a little with cooling and workload. At winter scarcity, cooling demand is low, so the identity if anything overstates the need per MW.
-5. **2033 and 2035 have no capacity need.** TenneT published no valid run for those years after the correction (Section 4.4 and Appendix F).
-6. **Single delivery year.** We study one delivery year. Contracts for new build that span several delivery years could change the case for new build in the only-NL case.
-7. **Storage in long cold spells.** R2 combined does not model storage that runs empty in long cold and still spells across Europe. This may flatter the home battery.
-8. **Public data only.** No confidential queue data or grid-operator plans were used. Connection dates outside the seven congested areas are the most valuable missing input.
-9. **No cross-border participation.** Foreign capacity can take part in the Belgian mechanism, and the Dutch design is likely to allow it too. We do not model it. It would add supply at T-4 and T-1 and lower prices.
-10. **Two data-centre bases.** The demand model starts from CBS's 5.7 TWh in 2025, while the cost allocation uses MVZ's 8.5 TWh for 'Datacenters & ICT'. The allocation therefore gives data centres a larger share of energy than CBS measures.
+2. **Withholding from T-4.** Existing units could hold back from T-4 to sell at T-1. We do not model that. Belgian Y-1 prices have stayed below Y-4 prices, which is partial evidence that it has not happened there (Section \ref{market-power-at-t-1}).
+3. **Tariff weights.** The weights that will turn the ACM windows into cost shares are not public. R3 uses linear weights and sweeps two alternatives.
+4. **Only data centres are uncertain.** Other demand, weather, imports and the fleet stay at their MVZ values. The demand-side uncertainty in the volume is therefore understated. Our result is the part of it that comes from data centres.
+5. **The identity is exact only for flat load and perfectly firm capacity.** Data-centre load varies a little with cooling and workload. At winter scarcity, cooling demand is low, so the identity if anything overstates the need per MW.
+6. **2033 and 2035 have no capacity need.** TenneT published no valid run for those years after the correction (Section 
+ef{the-identity} and Appendix 
+ef{the-october-2026-mvz-correction}).
+7. **Single delivery year.** We study one delivery year. Contracts for new build that span several delivery years could change the case for new build in the only-NL case.
+8. **Storage in long cold spells.** R2 combined does not model storage that runs empty in long cold and still spells across Europe. This may flatter the home battery.
+9. **Public data only.** No confidential queue data or grid-operator plans were used. Connection dates outside the seven congested areas are the most valuable missing input.
+10. **No cross-border participation.** Foreign capacity can take part in the Belgian mechanism, and the Dutch design is likely to allow it too. We do not model it. It would add supply at T-4 and T-1 and lower prices.
+11. **Two data-centre bases.** The demand model starts from CBS's 5.7 TWh in 2025, while the cost allocation uses MVZ's 8.5 TWh for 'Datacenters & ICT'. The allocation therefore gives data centres a larger share of energy than CBS measures.
 
 ## Relation to the literature
 
@@ -1338,30 +1193,34 @@ The study extends three strands of work. On capacity mechanisms, it applies the 
 
 # Conclusions and recommendations
 
-## Answers to the research questions
+## Main findings
 
-**RQ1 (volume).** On the visible routes, Dutch data-centre use reaches 9.2 TWh in delivery year 2029-30 (P10 to P90: 7.3 to 10.3 TWh), 9.4 TWh in 2030, 9.7 TWh in 2033 and 10.1 TWh in 2035. Every draw sits below both MVZ paths. MVZ high needs about 1,090 MW of new-site load running by 2030, five times the 210 MW that visible routes deliver. Of that, about 890 MW lies beyond the median draw. For MVZ low the figures are 630 MW and 420 MW. By the identity, each MW of flat load needs one MW of perfectly firm capacity. The only-NL need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at the median draw. *Robust:* the coordinated need of 0.4 GW returns only when data-centre use measured by CBS passes about 13.7 TWh in 2030, or about 10.8 TWh if a quarter of MVZ's 'Datacenters & ICT' growth is not data centres. CBS measured 5.7 TWh in 2025. *Conditional:* on our demand model that is a further 160 to 490 MW of data-centre load beyond the draws. Our model runs 11% to 28% low four to five years ahead in a back-test against CBS. Corrected for that error, the 2030 median is 10.5 to 12.9 TWh, inside the trigger band, so part of the gap to MVZ high may be our model running low.
+The five findings below answer the three research questions and the combined question. Each carries its robustness tier.
 
-**RQ2 (procurement).** The main result is a rule, not an amount. The share of the over-forecast cost that is price equals $s/(s+f)$, the relative price step that the forecast error crosses against the relative volume error. Buying for MVZ high in the coordinated case costs about EUR 540 M a year at both ends of our bid-rule range. Of that, EUR 53 to 195 M pays for demand that the draws do not show, from a rule calibrated to Belgian bids to our default, and 46% to 91% of it is a higher price on all MW. Buying all of MVZ high at T-4 is, however, outside the Commission's target model, which sets the main auction at 75% to 90% of the target demand. Under the compliant baseline (90% of MVZ high at T-4, top-up to MVZ high at T-1) most of the over-forecast cost is gone, because 90% of MVZ high lies below the evidence's median need. The remaining choice is the demand the T-1 top-up is sized to. Sizing it to the evidence saves EUR 31 to 34 M a year at equal reliability in the coordinated case, and EUR 53 M in the only-NL case if new short-lead resources can bid at T-1. Not knowing the draw costs close to nothing while T-1 can top up. These amounts assume competitive T-1 bids, depend on our supply curve and are exploratory.
+1. **The CBS trigger (Robust, RQ1).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured data-centre use passes about 13.7 TWh in 2030, or about 10.8 TWh if a quarter of MVZ's 'Datacenters & ICT' growth is not data centres. CBS measured 5.7 TWh in 2025. *Conditional:* on the visible routes our model puts 2030 use at 9.4 TWh (P10 to P90: 7.4 to 10.6 TWh), below both MVZ paths in every draw, and MVZ high would need about 1,090 MW of new-site load running by 2030 against 210 MW that visible routes deliver. Corrected for the error of a back-test against CBS, the model's 2030 median is 11.7 TWh, inside the trigger band, so part of the gap to MVZ high may be our model running low.
+2. **The identity (Robust, RQ1).** One MW of flat load needs one MW of perfectly firm capacity, under transfer limits and under flow-based coupling. It moves TenneT's published needs with each demand draw. The only-NL need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at the median draw.
+3. **Forecast error under a compliant auction (Range on an Exploratory cost, RQ2).** With at most 90% of the target bought at T-4, forecast error costs consumers about EUR 31 to 34 M a year in the coordinated case and EUR 53 M in the only-NL case: the saving from sizing the T-1 top-up to the evidence rather than to MVZ high, at equal reliability. The T-1 share already absorbs most of the error. The step rule $s/(s+f)$ explains when forecast error is expensive: when it crosses a step in the supply curve, most of its cost is a higher price on every MW. On the reference of buying all of MVZ high at T-4, which is not compliant, the over-forecast cost is EUR 53 to 195 M, 46% to 91% of it price. That is what the band protects against. *Conditional:* T-1 market power matters more on the compliant baseline, and it strengthens the case for sizing the top-up to the evidence.
+4. **Policy options (Exploratory, RQ2).** Own firm capacity for new data centres does not pay in a coordinated Netherlands, because it buys MW the system does not need up to the trigger. Against a top-up sized to the evidence it lowers system cost by only EUR 2 to 12 M, and raises it by EUR 7 M in the only-NL case. The existing non-firm transport right is no adequacy product (break-even EUR 46 per MWh). An adequacy-only interruptible contract is the missing product (break-even EUR 13,800 to 14,700 per MWh). A queue charge cleans the queue but changes the over-forecast cost by only EUR 20 to 21 M.
+5. **Who pays (Range, RQ3 and the combined question).** Households use 23% of electricity and would pay 27% under the planned tariff windows and 33% under a cost-reflective rule. On the compliant baseline the average household pays 11.4 to 15.8 EUR a year excluding VAT, and 21.4 EUR in the only-NL case. The scarcity rule moves an all-electric renter's bill by 7.7 to 10.7 EUR, more than anyone's battery does. A home battery saves its owner 3.0 to 4.2 EUR under the planned windows and 5.3 to 7.4 EUR under the cost-reflective rule. Smart EV charging saves 0.2 to 0.3 EUR under the planned windows and 4.0 to 5.6 EUR under the cost-reflective rule. The battery leads under every rule we can defend, and it saves its owner more than sizing the top-up saves each household.
 
-**RQ3 (who pays).** Every scarcity rule shifts cost towards households. Their share rises from 23% per kWh to 27% under the planned windows with linear weights and to 33% under the cost-reflective rule. The base household pays 10.9 EUR a year under the planned windows. A home battery saves 4.6 EUR. Smart EV charging saves 0.3 EUR under the planned windows but 6.1 EUR under the cost-reflective rule. The battery leads under every rule we can defend, and it is robust to the weather. An all-electric renter with no devices pays 25.4 to 37.0 EUR depending on the rule, while other households' flexibility moves its bill by at most 1.6 EUR.
-
-**Combined.** Under the compliant baseline the average household pays 11.4 to 15.8 EUR a year excluding VAT in the coordinated case, from our default to the Belgian-calibrated bid rule, and 21.4 EUR in the only-NL case. Against the reference of buying all of MVZ high at T-4 it would pay 17.2 EUR, of which 1.7 to 6.2 EUR pays for over-forecast data-centre demand. Under the planned windows, sizing the T-1 top-up to the evidence removes 1.0 to 1.1 EUR, against 4.6 EUR for the home battery. Under the cost-reflective rule the battery saves 8.0 EUR against 1.2 to 1.3 EUR for the system lever. A cap on existing units removes nothing once units use the cost-based exception. Paying excepted units their own bid removes 0.0 to 3.1 EUR, outside the Commission's target model.
+The design already protects consumers well. The study shows where the remaining choices lie.
 
 ## Recommendations
 
 For the ministry and TenneT:
 
 1. **Track the CBS trigger.** Compare each year's CBS data-centre use with the trigger of about 10.8 to 13.7 TWh for 2030. If CBS use approaches it, the Dutch coordinated need returns. The trigger does not depend on our demand model.
-2. **Publish which run sizes the first auction.** The difference between the coordinated and only-NL runs doubles the household bill. It should be an explicit, public choice.
-3. **Size the T-1 top-up to the evidence.** The Commission's target model sets the main auction at 75% to 90% of the target demand, so a T-1 auction is mandatory. The open choice is the demand it is sized to. Sizing it to the evidence rather than MVZ high saves EUR 31 to 34 M a year at equal reliability in the coordinated case and EUR 53 M in the only-NL case. In the only-NL case the T-1 auction must admit new short-lead resources, or a 90% main auction meets the standard in at most 14% of draws. The T-1 top-up also insures against the evidence being too low. A T-1 auction needs an offer obligation or a price cap for existing units.
-4. **Do not count on a cap on existing units under pay-as-clear.** The Commission's target model requires an exception route for units with higher costs. Closing units would use it, and their bid would still set the price at MVZ high, so the cap saves nothing in the coordinated case. A hybrid that pays exempt closing units their own bid, outside the clearing price, would save EUR 61 to 173 M a year, but it falls outside the target model and would need a full state-aid assessment.
-5. **Publish connection lead times outside the congested areas.** The break-even of about 4.5 years, with at least about 1,000 MW connected a year, makes MVZ low testable. Grid operators hold the data.
+2. **Publish which run sizes the first auction.** On the compliant baseline the only-NL run raises the household bill from 11.4 to 15.8 EUR to 21.4 EUR. It should be an explicit, public choice.
+3. **Size the T-1 top-up to the evidence.** The Commission's target model sets the main auction at 75% to 90% of the target demand, so a T-1 auction is mandatory. The open choice is the demand it is sized to. Sizing it to the evidence rather than MVZ high saves EUR 31 to 34 M a year at equal reliability in the coordinated case and EUR 53 M in the only-NL case. It also cuts the share of draws with a pivotal owner at T-1 from 22% to 81% to at most 9%. In the only-NL case the T-1 auction must admit new short-lead resources, or a 90% main auction meets the standard in at most 14% of draws.
+4. **Put an offer obligation on existing units at T-1.** Market power at T-1 is real on the compliant baseline. An offer obligation, or a cap at T-1 with a cost-based exception, as in the Belgian Y-1 auction, protects the saving. Units that do not offer at T-4 should not sell at T-1 above the T-4 clearing price.
+5. **Do not count on a cap on existing units at T-4 under pay-as-clear.** The Commission's target model requires an exception route for units with higher costs. Closing units would use it, and their bid would still set the price, so the cap saves nothing on the compliant baseline. A hybrid that pays exempt units their own bid saves 0.0 to 3.1 EUR per household, but falls outside the target model.
+6. **Design an adequacy-only interruptible contract before asking data centres for their own firm capacity.** In a coordinated Netherlands own firm capacity buys MW the system does not need. The existing time-duration-linked transport right is a congestion product and does not do the job.
+7. **Publish connection lead times outside the congested areas.** The break-even of about 4.5 years, with at least about 1,000 MW connected a year, makes MVZ low testable. Grid operators hold the data.
 
 For ACM and the network operators:
 
-6. **Choose the scarcity definition before the tariff weights.** The home battery leads under every rule. The rule decides how much smart charging is worth: 0.2 to 0.3 EUR a year under the planned windows against 4.0 to 5.6 EUR under the cost-reflective rule, on the compliant baseline. Households should know which behaviour the tariff rewards before they invest.
-7. **Publish the window weights early.** They move the household share by more than seven points.
+8. **Choose the scarcity definition before the tariff weights.** The home battery leads under every rule. The rule decides how much smart charging is worth: 0.2 to 0.3 EUR a year under the planned windows against 4.0 to 5.6 EUR under the cost-reflective rule, on the compliant baseline. Households should know which behaviour the tariff rewards before they invest.
+9. **Publish the window weights early.** They move the household share by more than seven points.
 
 ## Future work
 
@@ -1377,11 +1236,15 @@ All web sources were accessed on 30 November 2026 unless stated otherwise.
 
 ACER. (2020). *Decision No 23/2020 of 2 October 2020 on the methodology for calculating the value of lost load, the cost of new entry, and the reliability standard*. European Union Agency for the Cooperation of Energy Regulators. https://www.acer.europa.eu/sites/default/files/documents/Individual%20Decisions/ACER%20Decision%2023-2020%20on%20VOLL%20CONE%20RS_1.pdf (accessed 1 December 2026)
 
+ACM. (2024). *Codebesluit alternatieve transportrechten* [ACM/UIT/619367, Staatscourant 2024, 23594, 16 July 2024]. https://zoek.officielebekendmakingen.nl/stcrt-2024-23594.html
+
 ACM. (2026a). *Wijzigingsopdracht voorstel volume- en tijdsafhankelijke tarieven voor kleine aansluitingen* (ACM/UIT/683602, 21 July 2026). Autoriteit Consument & Markt. https://www.acm.nl/system/files/documents/wijzigingsopdracht-voorstel-volume-en-tijdsafhankelijke-tarieven-voor-kleine-aansluitingen_0.pdf
+
+AEP Ohio. (2025). *Data center tariff load study letter* (7 November 2025, PUCO Case No. 24-508-EL-ATA). https://www.aepohio.com/lib/docs/ratesandtariffs/ohio/AEP-Ohio_DCT_Load_Study_Letter_25.11.7.pdf (accessed 1 December 2026)
 
 AEP Ohio. (2026, February 13). *AEP Ohio updates PUCO on data center load under contract: Figures show data center tariff is working* [Press release]. Accessed copy: https://www.pubt.io/view/0CB19DA98AA47B1D47AFCC7B52BCE43009793749 (accessed 1 December 2026). Also reported by AOL and New Project Media.
 
-AEP Ohio. (2025). *Data center tariff load study letter* (7 November 2025, PUCO Case No. 24-508-EL-ATA). https://www.aepohio.com/lib/docs/ratesandtariffs/ohio/AEP-Ohio_DCT_Load_Study_Letter_25.11.7.pdf (accessed 1 December 2026)
+Bal. (2026). *Besluit activiteiten leefomgeving*, article 4.54 [BWBR0041330, version of 1 July 2026]. https://wetten.overheid.nl/BWBR0041330/2026-07-01
 
 Berenschot (Meijering, A., & van Leeuwen, M.). (2026). *Financiële effecten tijdsafhankelijke nettarieven voor huishoudens: Eindrapport* (21 August 2026). Tweede Kamer, 2026D43639. https://www.tweedekamer.nl/downloads/document?id=2026D43639
 
@@ -1390,6 +1253,8 @@ CBS. (2026a, November 18). *Data centres consume 5 percent of the Netherlands' e
 CBS. (2026b). *Huishoudens, table 86290NED* [Data set, CC BY 4.0]. Statistics Netherlands. https://opendata.cbs.nl/ODataApi/odata/86290NED
 
 CBS. (2026c). *Energiebalans, table 83989NED* [Data set, CC BY 4.0]. Statistics Netherlands. https://opendata.cbs.nl/ODataApi/odata/83989NED
+
+Commission for Regulation of Utilities. (2025). *Large energy users connection policy: Decision paper* [CRU/2025236, 12 December 2025]. https://cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com/documents/CRU2025236_Large_Energy_User_connection_policy_decision_paper.pdf
 
 ElaadNL. (2025). *Charging profiles generator* [Online tool, update November 2025, exported 30 November 2026]. https://elaad.nl/en/data/tools-dashboards
 
@@ -1403,13 +1268,11 @@ Ember. (2025). *Grids for data centres in Europe* (June 2025). https://ember-ene
 
 ENTSO-E. (2025). *European Resource Adequacy Assessment 2025: Data release* (demand, PECD, economic and technical parameters, other data, dashboard raw data). https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/sdc-documents/ERAA
 
-European Commission. (2025). *Framework for State Aid measures to support the Clean Industrial Deal (Clean Industrial Deal State Aid Framework)* (C/2025/3602). Official Journal of the European Union, C series, 4 July 2025. https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202503602 (accessed 1 December 2026)
-
 EP Power Europe. (n.d.). *EP Netherlands*. https://www.eppowereurope.cz/en/companies/ep-netherlands/ (accessed 1 December 2026)
 
-Flexcity. (2026). *CRM: presentation for COGEN Vlaanderen* (21 May 2026). https://cdn.nimbu.io/s/uo3nd3c/assets/1779350442478/20260521-crm-flexcity-cogen-vlaanderen.pdf
+European Commission. (2025). *Framework for State Aid measures to support the Clean Industrial Deal (Clean Industrial Deal State Aid Framework)* (C/2025/3602). Official Journal of the European Union, C series, 4 July 2025. https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202503602 (accessed 1 December 2026)
 
-NOS. (2026, October 15). *Een derde aangevraagde stroom komt van datacenters, genoeg voor 15 miljoen huishoudens* [Nieuwsuur]. https://nos.nl/nieuwsuur/artikel/2635097-een-derde-aangevraagde-stroom-komt-van-datacenters-genoeg-voor-15-miljoen-huishoudens
+Flexcity. (2026). *CRM: presentation for COGEN Vlaanderen* (21 May 2026). https://cdn.nimbu.io/s/uo3nd3c/assets/1779350442478/20260521-crm-flexcity-cogen-vlaanderen.pdf
 
 Guidehouse & Frontier Economics. (2026). *Onderzoek naar capaciteitsmechanismen voor Nederland* (January 2026). https://zoek.officielebekendmakingen.nl/blg-1234978.pdf
 
@@ -1419,12 +1282,6 @@ Joint Consumer Advocates. (2024). *Complaint of the Joint Consumer Advocates aga
 
 KNMI. (2026). *Uurgegevens van het weer in Nederland, station De Bilt (260)* [Data set, CC BY 4.0]. https://cdn.knmi.nl/knmi/map/page/klimatologie/gegevens/uurgegevens
 
-Public Utilities Commission of Ohio. (2026, May 27). *Comments of Chair Jenifer French before the Ohio House Select Committee on Data Centers*. https://ohiohouse.gov/committees/select-committee-on-data-centers/meetings/cmte_h_data_centers_1_2026-05-27-1000_1337
-
-Open Power System Data. (2020). *Conventional power plants, version 2020-10-01* [Data package, CC BY 4.0]. https://data.open-power-system-data.org/conventional_power_plants/2020-10-01/
-
-Ohio Manufacturers' Association. (2026, February). *Inflated Ohio utility load forecasts drive electric prices higher* [Retooling Ohio]. https://www.ohiomfg.com/wp-content/uploads/2026/02/RetoolingOhio_AEP_Feb.pdf
-
 MFFBAS. (2026). *Profielen elektriciteit 2026, version 1.01*. https://energiedatawijzer.nl/app/uploads/Documenten/Profielen/Profielen/Profielen-elektriciteit-2026-v1.01.zip
 
 Ministerie van Klimaat en Groene Groei. (2026a). *Voorzieningszekerheid van elektriciteit* [Letter to parliament, Kamerstuk 29023 nr. 705, 19 June 2026]. https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?id=2026Z13925&did=2026D31210
@@ -1432,6 +1289,8 @@ Ministerie van Klimaat en Groene Groei. (2026a). *Voorzieningszekerheid van elek
 Ministerie van Klimaat en Groene Groei. (2026b). *Voortgang capaciteitsmechanisme* [Letter to parliament, Kamerstuk 29023 nr. 753, 3 November 2026]. https://www.tweedekamer.nl/downloads/document?id=2026D54980
 
 Ministerie van Klimaat en Groene Groei. (2026c). *Kabinetsreactie ontwikkeling tijdsafhankelijke nettarieven* (15 September 2026). https://www.eerstekamer.nl/brief_in/20260915/kabinetsreactie_ontwikkeling/f=/vn0za1ufw3uv.pdf
+
+Netbeheer Nederland. (2025). *Stand van de uitvoering, halfjaarpublicatie 2025* (September 2025, peildatum 1 September 2025). https://www.netbeheernederland.nl/sites/default/files/2025-10/stand_van_de_uitvoering_halfjaarpublicatie_2025.pdf
 
 Netbeheer Nederland. (2026a). *Scenario's editie 2025: Verkenning vertraagde transitie* (April 2026). https://www.netbeheernederland.nl/sites/default/files/2026-04/netbeheer_nederland_scenarios_editie_2025_-_verkenning_vertraagde_transitie.pdf
 
@@ -1445,9 +1304,21 @@ Netbeheer Nederland. (2026e). *Stand van de uitvoering, halfjaarpublicatie 2026*
 
 NL Times. (2026, April 29). *Judge rules electricity grid Haarlemmermeer full, data centre connection delayed*. https://nltimes.nl/2026/04/29/judge-rules-electricity-grid-haarlemmermeer-full-data-centre-connection-delayed (accessed 1 December 2026)
 
+NOS. (2026, October 15). *Een derde aangevraagde stroom komt van datacenters, genoeg voor 15 miljoen huishoudens* [Nieuwsuur]. https://nos.nl/nieuwsuur/artikel/2635097-een-derde-aangevraagde-stroom-komt-van-datacenters-genoeg-voor-15-miljoen-huishoudens
+
+Ohio Manufacturers' Association. (2026, February). *Inflated Ohio utility load forecasts drive electric prices higher* [Retooling Ohio]. https://www.ohiomfg.com/wp-content/uploads/2026/02/RetoolingOhio_AEP_Feb.pdf
+
+Open Power System Data. (2020). *Conventional power plants, version 2020-10-01* [Data package, CC BY 4.0]. https://data.open-power-system-data.org/conventional_power_plants/2020-10-01/
+
 Panel of Technical Experts. (2026). *Report on the NESO Electricity Capacity Report 2026* (July 2026). https://assets.publishing.service.gov.uk/media/6a5e1a5013cf36b2315a5e6e/panel-of-technical-experts-report-on-the-NESO-electricity-capacity-report-2026.pdf
 
+Public Utilities Commission of Ohio. (2026, May 27). *Comments of Chair Jenifer French before the Ohio House Select Committee on Data Centers*. https://ohiohouse.gov/committees/select-committee-on-data-centers/meetings/cmte_h_data_centers_1_2026-05-27-1000_1337
+
 Rechtbank Gelderland. (2026, April 29). *TenneT niet gehouden tot hervatten aansluittraject projectontwikkelaar*. https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-gelderland/nieuws/2026/04/tennet-niet-gehouden-tot-hervatten-aansluittraject-projectontwikkelaar (accessed 1 December 2026)
+
+Red Eléctrica. (2026, July 1). *16 consumption facilities relinquish their access and connection permits, releasing more than 1 GW of granted capacity on the transmission grid* [Press release]. https://www.ree.es/en/press-office/news/press-release/2026/07/16-consumption-facilities-relinquish-their-access-connection-permits-releasing-more-than-1-gw-granted-capacity-transmission-grid
+
+Royal Decree-law 7/2026. (2026, March 20). *Real Decreto-ley 7/2026*, article 11 [BOE-A-2026-6544]. https://www.boe.es/eli/es/rdl/2026/03/20/7
 
 RWE. (2022, June 2). *RWE acquires 1.4 gigawatt power plant from Vattenfall* [Press release]. https://www.rwe.com/en/press/rwe-ag/2022-06-02-rwe-acquires-1-4-gigawatt-power-plant-from-vattenfall/ (accessed 1 December 2026)
 
@@ -1461,8 +1332,6 @@ TenneT. (2025a). *Monitor Leveringszekerheid 2025* (15 May 2025). https://tennet
 
 TenneT. (2025b). *Congestieonderzoek Noord-Holland, afname* [Copy hosted by Regio Gooi en Vechtstreek]. https://www.regiogv.nl/wp-content/uploads/2025/04/Congestieonderzoek-Noord-Holland-afname-gecomprimeerd.pdf (accessed 1 December 2026)
 
-Netbeheer Nederland. (2025). *Stand van de uitvoering, halfjaarpublicatie 2025* (September 2025, peildatum 1 September 2025). https://www.netbeheernederland.nl/sites/default/files/2025-10/stand_van_de_uitvoering_halfjaarpublicatie_2025.pdf
-
 TenneT. (2026a). *Monitor Voorzieningszekerheid 2026* (report version 3.0, 10 June 2026). https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/Rapport%20Monitor%20Voorzieningszekerheid%202026.pdf
 
 TenneT. (2026b). *MVZ 2026 datasets* [Data set, 10 June 2026]. https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/MVZ2026-Datasets.zip
@@ -1470,6 +1339,10 @@ TenneT. (2026b). *MVZ 2026 datasets* [Data set, 10 June 2026]. https://tennet-dr
 TenneT. (2026c). *MVZ 2026 corrigendum, version 1.1* (9 October 2026). https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-10/MVZ%202026%20corrigendum%20-%20final%20-%201.1_0.pdf
 
 TenneT. (2026d). *Persbericht Monitor Voorzieningszekerheid 2026* (10 June 2026). https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/Persbericht%20Monitor%20Voorzieningszekerheid%202026.pdf
+
+TNO. (2026). *Flexibiliteitsrelevante assetbase van het Nederlandse bedrijfsleven* [TNO-2026-18185, 1 October 2026]. https://publications.tno.nl/publication/34646828/8KUunOcm/TNO-2026-18185.pdf
+
+Tweede Kamer. (2026). *Motie van de leden Van Oosterhout en Kathmann* [Kamerstuk 29023 nr. 739, case 2026Z22981, held]. https://zoek.officielebekendmakingen.nl/kst-29023-739.html
 
 Wilson, J. F. (2020). *Over-procurement of capacity in PJM* [Report prepared for the Sierra Club and the Natural Resources Defense Council, February 2020]. https://sierraclub.org/sites/www.sierraclub.org/files/blog/Wilson%20Overprocurement%20of%20Capacity%20in%20PJM.PDF (accessed 1 December 2026)
 
@@ -1479,7 +1352,8 @@ Wilson, J. F. (2020). *Over-procurement of capacity in PJM* [Report prepared for
 
 # Full assumption register
 
-This appendix lists every input of the study with its status, using the four labels of Section 3.12: Sourced, Derived, Fitted and Working. Working assumptions have no public value. Each one is swept, and the sweep is given. The data-centre model's register is Table \ref{tab:assumptions} in Chapter 3. Its full version, with the detailed source of each value, is `results/dc_demand_assumptions.csv`. The tables below cover the other steps.
+This appendix lists every input of the study with its status, using the four labels of Section 
+ef{assumption-register}: Sourced, Derived, Fitted and Working. Working assumptions have no public value. Each one is swept, and the sweep is given. The data-centre model's register is Table \ref{tab:assumptions} in Chapter 3. Its full version, with the detailed source of each value, is `results/dc_demand_assumptions.csv`. The tables below cover the other steps.
 
 ## Volume and adequacy
 
@@ -1492,7 +1366,8 @@ This appendix lists every input of the study with its status, using the four lab
 | LOLE, 2030 high and low | 10.8 and 7.2 h | Sourced | TenneT (2026a, 2026c) | |
 | ICT share of "Datacenters \& ICT" growth | 0% | Working | No public split | 25% |
 | Delivery-year weights | 0.25 for 2029, 0.75 for 2030 | Working | Delivery from the last quarter of 2029 | |
-| Only-NL need, delivery year | 3.64 GW | Derived | Appendix B.3 | |
+| Only-NL need, delivery year | 3.64 GW | Derived | Appendix 
+ef{delivery-year-values} | |
 
 Table: Register of the volume and adequacy inputs. \label{tab:regvol}
 
@@ -1666,7 +1541,7 @@ Table: Cost of buying for MVZ high by case, design and cap on existing units. EU
 | Global price cap 1.25 times net CONE | 17.2 | |
 | Energy-market share of existing units, 0.25 / 0.75 | 17.2 | 17.2 |
 
-Table: Household bill under the main assumptions. EUR per household per year excluding VAT, coordinated case, sloped design, R3. Source: own model, `report/figures/tornado_values.csv`. \label{tab:tornado}
+Table: Household bill under the main assumptions, on the reference of buying all of MVZ high at T-4 (not CISAF-compliant), default bid rule. EUR per household per year excluding VAT, coordinated case, sloped design, R3. Source: own model, `report/figures/tornado_values.csv`. \label{tab:tornado}
 
 ## Scarcity hours
 
@@ -1822,3 +1697,313 @@ Table: Dutch LOLE and EENS in MVZ 2026 before and after the October correction. 
 The corrigendum re-ran only the European variant. TenneT's run in which only the Netherlands adds capacity was not repeated. For 2035 that run needs 15.1 GW, starting from the uncorrected LOLE of 46.0 hours. Using it with the corrected 32.4 hours would mix two versions of the scenario. For 2033 TenneT published no added-capacity run at all.
 
 We handled the correction in three ways. First, all volume results use 2030 or the delivery year, whose MVZ values are unchanged. Second, the demand distribution for 2033 and 2035 is still reported, because it does not depend on the adequacy runs. Third, our single-node calibration uses the corrected values for every year. If TenneT publishes corrected only-NL runs, the identity of Section 4.4 can carry them through to 2033 and 2035 with no change to the method.
+
+# Data sources in detail
+
+This appendix describes each source of Table \ref{tab:sources}: what it is, which version we used and what we take from it.
+
+## TenneT MVZ 2026 and its correction
+
+MVZ 2026 is TenneT's yearly adequacy monitor. The report describes the method and the scenarios. The dataset zip that accompanies it holds the numbers we use: electricity demand by sector, scenario and target year, installed capacity by technology, battery power and energy, demand response, LOLE and EENS per weather year, the missing capacity in each scenario, and net imports during shortage hours (TenneT, 2026a, 2026b). We extract these tables into `data/processed/mvz2026_*.csv` with a committed script. TenneT states no reuse licence for the data, so we do not commit the extracts.
+
+On 9 October 2026 TenneT published a corrigendum. It corrected an error in the curtailment-sharing step of the European model and replaced the LOLE and EENS for 2028, 2033 and 2035. The 2030 results are unchanged. In the high scenario LOLE is now 2.8, 10.8, 21.8 and 32.4 hours in 2028, 2030, 2033 and 2035 (TenneT, 2026c). The corrigendum re-ran only the European variant. The run in which only the Netherlands adds capacity for 2035 still uses the uncorrected start point. We use the 2030 runs only. Appendix 
+ef{the-october-2026-mvz-correction} describes the correction and how we handled it.
+
+Two numbers from MVZ 2026 carry the volume analysis. In the high scenario for 2030, the Netherlands must add 3.7 GW of firm capacity to reach 4 hours of LOLE if it acts alone. If the rest of Europe also acts and adds 12.8 GW, the Netherlands needs to add only 0.4 GW (TenneT, 2026a). We call these the only-NL and the coordinated runs. TenneT defines the added firm capacity as always available, with no outages and no maintenance. That definition makes it perfectly firm, which is what the identity in Section 4.4 needs.
+
+## ERAA 2025
+
+ENTSO-E publishes the inputs of the European Resource Adequacy Assessment. We use five parts of the ERAA 2025 data release (ENTSO-E, 2025). The demand data give the hourly Dutch demand for 2030 for 36 climate years, and the heat-pump and electric-vehicle parts of that demand. The Pan-European Climate Database (PECD) gives hourly capacity factors for onshore wind, offshore wind and solar for the same years. The economic parameters give the investment and fixed cost of reference technologies, from which we derive CONE. The other data give forced outage rates. The dashboard raw data give the installed wind and solar capacity of Belgium, Germany, Great Britain and Denmark, which we need for the combined scarcity definition. The PECD file is over 1 GB. It was downloaded once after approval and only the Dutch and neighbour files were kept.
+
+## CBS
+
+CBS provides three inputs. Its news release of 18 November 2026 reports that data centres used 5,664 GWh in 2025, 5.0% of Dutch electricity use, and 12% more than in 2024 (CBS, 2026a). This is a provisional figure and the anchor of the demand model. StatLine table 86290NED gives 8,474,674 households on 1 January 2026, the denominator of the headline (CBS, 2026b). StatLine table 83989NED gives final electricity use by sector in 2025: 22.4 TWh for dwellings, 36.0 TWh for services, 30.9 TWh for industry, 8.6 TWh for agriculture and 5.5 TWh for transport (CBS, 2026c). CBS publishes under a Creative Commons Attribution 4.0 licence, so the extracts are committed.
+
+## Elia CRM reports
+
+Elia publishes a report for each CRM auction. We saved the six reports that bear on the 2029-30 delivery year by hand, because Elia's website refuses automated downloads. A committed script extracts the volumes and prices. Elia's terms do not allow the reports to be republished, so only the script is committed. From Elia's calibration files for delivery year 2029 we take the fixed costs of existing units used in setting the intermediate price cap (for example 20 kEUR/MW a year for an existing OCGT at the low end and 39 kEUR/MW for a CCGT at the high end), the fixed cost of demand response (13 kEUR/MW), and the forced outage rate of an OCGT (8.2%) (Elia, 2024). The calibration files contain no derating factors, so we take derating from MVZ 2026 instead (Section 4.6).
+
+## Guidehouse and Frontier Economics
+
+The study that Guidehouse and Frontier Economics wrote for the ministry gives two numbers we use. The first is the Dutch VoLL of 68,887 EUR/MWh, which it attributes to an ACM study from 2022. The second is the range of the global price cap, 1.25 to 1.5 times net CONE (Guidehouse and Frontier Economics, 2026). We use the upper end for the sloped demand curve. The study's own rough cost estimate of about EUR 1,250 M a year assumes 25 GW at 50 EUR/kW with no derating. It is not comparable with our derated volumes, and we do not use it.
+
+## ACM tariff windows and household studies
+
+ACM's change order of 21 July 2026 sets out the time windows of the future small-user network tariff as a matrix of month by hour, with five windows W1 to W5 (ACM, 2026a). We digitised the matrix (Figure \ref{fig:windows}) and commit it. The weight of each window is not public. We use linear weights of 1 to 5 and sweep two alternatives (Section 4.8). The grid operators' annex to their tariff proposal gives the share of kWh in each window for the standard household profiles (Netbeheer Nederland, 2026c). We use it as a check on our household profile.
+
+## Household and EV profiles
+
+MFFBAS publishes standard load profiles for small connections each year. We use the 2026 E1A profile for a household without heat pump or electric vehicle, at 15-minute resolution, and scale it to the CBS average of about 2,650 kWh a year (MFFBAS, 2026). Electric-vehicle charging comes from the ElaadNL charging profiles generator, which we used to export 100 home charging profiles for a battery electric car at 11 kW in 2030, once unmanaged and once with smart charging that limits charging to 4 kW between 17:00 and 23:00 (ElaadNL, 2025). The generator's terms do not cover redistribution, so the exports are not committed. Heat-pump demand takes the ERAA 2025 heat-pump shape, which already varies with the weather year. KNMI hourly temperatures for De Bilt were used to check that shape (KNMI, 2026).
+
+## The capacity map and the queue
+
+Netbeheer Nederland's capacity map shows, for each congested area, the demand queue at TenneT in MW, the number of requests and the year in which TenneT expects to relieve the congestion (Netbeheer Nederland, 2026d). We read the TenneT demand layer on 20 November 2026. Seven areas have a TenneT demand queue and a relief year. Together they hold 7.9 GW of queued demand, with relief between 2034 and 2036 (Figure \ref{fig:queue}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_3_1_queue.png}
+\caption[TenneT demand queue in the seven congested areas]{Seven congested TenneT areas hold 7.9 GW of queued demand, with relief between 2034 and 2036. Noord-Holland alone holds 3.0 GW. MW of queued demand. The data-centre part applies the national data-centre share of 34\% to each area. Source: capacity map of Netbeheer Nederland, TenneT demand layer, read 20 November 2026 (Netbeheer Nederland, 2026d), and own calculation.}
+\label{fig:queue}
+\end{figure}
+
+The map does not split the queue by type of user. The national data-centre queue is about 15 GW, close to a third of the requested demand capacity (NOS, 2026, reporting figures from the grid operators). Against the total demand queue of 34.2 GW at TenneT and 10.0 GW at the regional operators, that gives a data-centre share of 15 divided by 44.2, or 34%. We apply this share to each congested area as a base and sweep higher shares (Section 4.2). That leaves about 12.3 GW of data-centre requests outside the seven areas, mostly in regional queues that are also congested.
+
+Three further queue inputs come from TenneT and Netbeheer Nederland. TenneT's 2025 time-bound transport rights round in the seven areas offered about 2.4 GW of non-firm headroom, of which about two thirds went to batteries. The 2025 queue clean-up removed 37 GW of demand requests and left 35.0 GW at the end of 2025 (Solar Magazine, 2025, Netbeheer Nederland, 2026e). And TenneT's own congestion study for Noord-Holland reports 2,100 MW of capacity that is contracted at TenneT but not yet in service, mostly for data centres (TenneT, 2025b). We use this last figure in the sensitivity on the existing fleet's unused contracted capacity.
+
+## Data-centre utilisation
+
+Ember reports that European data centres used 44% of their nominal grid capacity in 2024, citing IEA and McKinsey estimates (Ember, 2025). We use 44% as the lower bound of the utilisation that new sites reach at full ramp, and as a check on the existing fleet. At 44%, the 2025 average load of 647 MW implies about 1.47 GW of contracted capacity, of which about 0.82 GW is unused. That check falls inside the base range of 0.5 to 1.2 GW for the unused pool, which comes from the author's earlier screening study.
+
+## Definitions: what MVZ counts as a data centre
+
+MVZ 2026 uses the category "Datacenters & ICT". The Netbeheer Nederland scenario report that MVZ draws on gives that category 8.5 TWh in 2025 (Netbeheer Nederland, 2026a). CBS counts 5.664 TWh for data centres in the same year. The two numbers measure different things. The MVZ category includes ICT use outside data centres, and its 2025 value is a scenario value rather than a measurement. No public source splits the MVZ category into data centres and other ICT.
+
+This difference forces a choice of comparison basis. On the **level basis**, the model's total data-centre use in a year is compared with MVZ's level in the same year. On the **growth basis**, the model's growth since 2025 is compared with MVZ's growth since its own 2025 value. The level basis mixes the definitional gap of 2.8 TWh in 2025 into every later year. The growth basis removes it, on the assumption that the definitional gap stays constant. We use the growth basis as the primary comparison and show the level basis as a check. On the growth basis we also attribute all growth in the MVZ category to data centres. That is the conservative reading for our question, because it makes MVZ's data-centre growth as large as it can be. A sweep assigns 25% of the category's growth to ICT outside data centres (Section 4.3).
+
+# The data-centre demand model in detail
+
+This appendix gives the four parts of the demand model of Section \ref{data-centre-demand-model}.
+
+## The existing fleet and its unused contracted capacity
+
+In 2025 the existing fleet used 5.664 TWh, an average load $L_{25}$ of 647 MW. It also holds grid capacity that it has contracted but does not use yet. We call this the unused pool $U$. Because the pool needs no new grid, the fleet can grow into it before any queued site connects. That is how CBS's 12% growth in 2025 happened with almost no new connections.
+
+For each draw $i$ we sample the pool $U_i$ from a uniform distribution between 0.5 and 1.2 GW and the utilisation $u_i$ that a site reaches at full use from a uniform distribution between 0.44 and 0.80. The fleet's contracted capacity is $L_{25} + U_i$. The load still to come is the gap between its utilised contracted capacity and its 2025 load:
+\begin{equation}
+G_i = \max\big(u_i (L_{25} + U_i) - L_{25},\, 0\big).
+\label{eq:gap_existing}
+\end{equation}
+The fleet closes this gap exponentially. The rate $k_i$ is set so that growth in the first year equals the CBS growth rate $g_1 = 12\%$ of the 2025 load:
+\begin{equation}
+E_i(t) = L_{25} + G_i \left(1 - e^{-k_i t}\right), \qquad k_i = -\ln\!\left(1 - \frac{g_1 L_{25}}{G_i}\right),
+\label{eq:existing}
+\end{equation}
+where $t$ is the number of years since 2025. If $G_i$ is smaller than one year's growth, the gap closes in the first year. Figure \ref{fig:poolramp} shows the path for several pool sizes at the middle utilisation. A larger pool does not speed up the first years, because the CBS calibration fixes the first-year step. It raises the level the fleet can reach later.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_4_3_pool_ramp.png}
+\caption[Existing-fleet growth into its unused contracted capacity]{The existing fleet grows into its unused contracted capacity at the pace CBS measured in 2025, so a larger pool raises the later level but not the early growth. Average load in MW, at the middle utilisation of 0.62. The base draws the pool between 0.5 and 1.2 GW. Source: own model, calibrated to CBS (2026a).}
+\label{fig:poolramp}
+\end{figure}
+
+## Queue blocks and their build chance
+
+The queue of 15 GW is split into blocks of 50 MW. Each block belongs either to one of the seven congested areas or to the rest of the country. The number of blocks in each congested area follows its TenneT demand queue times the data-centre share of 34%. The remaining MW sit outside the seven areas.
+
+Each block has a build chance $p$, the probability that the project behind it is built if it gets a connection. We draw $p$ from a Beta distribution with shape parameters $a$ and $b$. Their sum $a + b$ sets how spread out the chances are. We fix it at 2, as in the earlier screening study, and sweep 1 and 8. The mean $m = a / (a + b)$ is fitted to TenneT's 2025 queue clean-up. In that clean-up TenneT removed 51.4% of queued demand MW as having no realistic economic chance (37 GW removed, 35.0 GW left at the end of 2025). We call the chance below which a request counts as unrealistic the realistic-chance cut $p^*$. The mean is then the value at which the Beta distribution puts 51.4% of its mass below $p^*$:
+\begin{equation}
+F_{\mathrm{Beta}}\big(p^* \mid m (a{+}b),\, (1{-}m)(a{+}b)\big) = 0.514.
+\label{eq:beta}
+\end{equation}
+The cut itself has no public value. We draw it per draw from a uniform distribution between 0.15 and 0.35. At the middle value of 0.25 the fitted mean is 0.31 and the distribution is Beta(0.62, 1.38) (Figure \ref{fig:beta}). Each draw first samples $p^*$, solves Equation \ref{eq:beta} for the mean, and then samples a build chance for every block.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_4_2_beta.png}
+\caption[Build chance of a queued data-centre block]{Calibrating to TenneT's 2025 clean-up gives a build-chance distribution in which most queued MW have a low chance and a long tail has a high one. Probability density of the build chance of a 50 MW block, for three values of the realistic-chance cut. Shaded: the 51\% of MW below a 25\% chance at the middle cut. Source: own model, calibrated to the TenneT 2025 queue clean-up as reported by Solar Magazine (2025), and to the 35.0 GW left at the end of 2025 (Netbeheer Nederland, 2026e).}
+\label{fig:beta}
+\end{figure}
+
+The build chance decays while a project waits. Customers move elsewhere and financing lapses. For each draw we sample a yearly decay $\delta_i$ from a uniform distribution between 4% and 12%. A block that connects in year $c$ after joining the queue in year $r$ is built if a uniform random number falls below its decayed chance:
+\begin{equation}
+\text{built} \iff \mathcal{U}(0,1) < p\, e^{-\delta_i (c - r)}.
+\label{eq:built}
+\end{equation}
+The earlier screening model tested this structure on the AEP Ohio case, where 57% of requested data-centre MW left once a take-or-pay tariff applied. The test was out of sample. The AEP case was not used to fit the parameters.
+
+## Connection timing
+
+When a block can connect is the most important driver of demand before 2030. We use only sourced connection routes in the base case.
+
+- **Congested areas.** A block in one of the seven areas connects firm in that area's relief year, between 2034 and 2036.
+- **Time-bound headroom.** From 2028 a block in a congested area can connect earlier on non-firm, time-bound headroom. Each area's headroom equals its share of TenneT's 2025 round, less the two thirds taken by batteries. Across the seven areas this is about 820 MW. Blocks that would be built anyway take this headroom in random order until it is full.
+- **Outside the seven areas.** The rest of the queue sits mostly in regional grids that are also congested, and no public source gives connection dates for it. We assume no connection date in the base case. A sweep lets these blocks connect after a lead time of 2 to 6 years (Chapter 5).
+- **Noord-Holland.** New data-centre permits in Noord-Holland are capped at 550 MW. Blocks in that area are taken in random order until the cap is reached.
+
+The base case therefore counts what we call visible routes: the existing fleet growing into its pool, time-bound headroom from 2028, and firm connections in the congested areas from 2034. It is a floor, not a forecast. Section 5.1 shows how much new load beyond the floor MVZ high would need.
+
+## Utilisation, ramp and the closed queue
+
+A new site ramps up linearly to full use over three years, and at full use draws the utilisation $u_i$ of its contracted MW. The load of draw $i$ in year $y$ is
+\begin{equation}
+D_i(y) = E_i(y - 2025) + u_i \sum_{j \in \text{built}} M_j \min\!\left(\frac{y - c_j + 1}{3},\, 1\right) \mathbb{1}[y \geq c_j],
+\label{eq:demand}
+\end{equation}
+where $M_j$ is the contracted MW of block $j$ and $c_j$ its connection year. In the base case no new requests join the queue after 2026. A sweep adds new requests at the net rate observed from 2022 to 2026 (about 590 MW a year of data-centre requests) and at the gross rate that counts the cleaned-up MW as well (about 3,380 MW a year).
+
+The first delivery year, 2029-30, spans two calendar years. We weight 2029 by one quarter and 2030 by three quarters, as for a delivery year that starts in the last quarter of 2029:
+\begin{equation}
+D_i(\mathrm{DY}) = 0.25\, D_i(2029) + 0.75\, D_i(2030).
+\label{eq:dy}
+\end{equation}
+The same weights apply to the MVZ paths, with MVZ's 2029 value interpolated between 2028 and 2030.
+
+# Demand sweeps
+
+This appendix gives the demand sweeps behind Section \ref{data-centre-demand-rq1}.
+
+## Unused contracted capacity of the existing fleet
+
+The base draws the existing fleet's unused pool between 0.5 and 1.2 GW. A TenneT study of Noord-Holland suggests that this region alone holds about 2.1 GW of contracted capacity that is not used (TenneT, 2025b). We swept the pool at 2.1 GW and at a national working value of 3.0 GW (Figure \ref{fig:pool}, Table \ref{tab:pool}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_5_3_pool.png}
+\caption[Data-centre growth to 2030 for three sizes of the unused pool]{A larger unused pool raises 2030 growth, but no pool size brings any draw to MVZ low at the pace CBS measured. Average MW of growth from 2025 to 2030, median draw with P10 to P90. MVZ growth on the growth basis. Source: own model, TenneT (2025b, 2026b), CBS (2026a).}
+\label{fig:pool}
+\end{figure}
+
+| Pool | Growth 2030 (MW) | Existing-fleet growth (MW) | X 2030, ICT 0% / 25% (MW) | X delivery year, ICT 0% / 25% (MW) | Only-NL need 2030 (GW) |
+|-------------|-----------|------------------|------------------|------------------------|---------------|
+| Base, 0.5 to 1.2 GW | 430 (200 to 560) | 220 | 490 / 160 | 450 / 140 | 2.81 |
+| 2.1 GW | 540 (460 to 640) | 330 | 370 / 40 | 340 / 30 | 2.93 |
+| 3.0 GW | 560 (490 to 650) | 350 | 350 / 20 | 330 / 10 | 2.95 |
+
+Table: Pool sweep. Growth as median with P10 to P90. X and need at the median draw. Source: own model. \label{tab:pool}
+
+A larger pool lifts median growth from 430 MW to 540 MW and 560 MW. It also narrows the spread, because the pool, not the utilisation, then limits growth. No draw at any pool size reaches MVZ low (840 MW of growth) or MVZ high (1,310 MW). The reason is the calibration. The fleet fills its pool at the pace CBS measured in 2025, 12% of the 2025 load in the first year. To reach MVZ low by 2030 from a 2.1 GW pool, the first-year growth would have to be 27.5%. From a 3.0 GW pool it would have to be 24.0%. MVZ high is reachable only from the 3.0 GW pool, at 51.2% in the first year. With the base pool, no pace of fill reaches MVZ low. A large pool therefore makes MVZ more plausible only if the fleet also fills it two to four times faster than it did in 2025.
+
+The pool matters for threshold X. A larger pool leaves less room before the Dutch coordinated need returns: X at the median falls from 160 to 490 MW in the base to 20 to 350 MW at 3.0 GW. Even so, the coordinated need stays at zero in every draw at every pool size. Section 5.2 gives the reason.
+
+## Other sweeps
+
+Table \ref{tab:sweeps} lists the sweeps that move the 2030 median by more than 0.2 TWh. All others stay between 9.2 and 9.9 TWh. They include the realistic-chance cut, the decay rate, the Beta spread, the size of the queue, the open queue at both the net and gross rates, the Noord-Holland cap and later relief years.
+
+| Sweep | 2030 P50 (TWh) |
+|-----------------------------------------------------------------|-----------------------------------|
+| Base | 9.4 |
+| Utilisation fixed at 0.44 / 0.80 | 7.3 / 10.6 |
+| No time-bound headroom for data centres / all of it | 7.6 / 11.0 |
+| Existing fleet flat at its 2025 load | 7.5 |
+| Existing fleet ramps at 6% in year one | 8.7 |
+| New sites ramp over 5 years | 8.7 |
+| Unused pool 2.1 GW | 10.4 |
+| Queue outside the congested areas connects after 6 / 5 / 4 / 3 / 2 years | 10.0 / 12.0 / 15.6 / 20.2 / 24.4 |
+
+Table: Demand sweeps with a material effect on 2030 use. One input changed at a time. Source: own model. \label{tab:sweeps}
+
+Two inputs stand out besides lead time. Utilisation moves 2030 use by more than 3 TWh between its limits, because it scales both the existing fleet's target and every new site. Time-bound headroom moves it by 3.4 TWh between none and all. How TenneT allocates the remaining time-bound capacity between batteries and data centres therefore matters for the first delivery year.
+
+# Procurement policies against the reference
+
+This appendix gives the detail behind Section \ref{the-policies-against-the-reference}. Every policy here is compared with the reference of buying all of MVZ high at T-4, which is not CISAF-compliant.
+
+
+Figure \ref{fig:policies} and Table \ref{tab:policies} give the expected cost of each policy against the reference of buying all of MVZ high at T-4. The reference is not compliant with the Commission's band, but it shows where the over-forecast cost comes from.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_5_9_policies.png}
+\caption[Expected cost of the procurement policies]{Against the reference of buying all of MVZ high at T-4, which the Commission's band does not allow, buying for the evidence and topping up at T-1 saves about EUR 220 M a year in the coordinated case on our default bid rule (EUR 85 M on Belgian-calibrated bids), and it meets the standard in every draw. EUR M per year, 30\% of uncontracted units mothball before T-1. The shortfall value is the valuation of Equation \ref{eq:cshort}, not a payment. Source: own model.}
+\label{fig:policies}
+\end{figure}
+
+| Policy | Coord., stepped | Coord., sloped | Only NL, stepped | Only NL, sloped |
+|------------------------------------------------|----------------|----------------|----------------|----------------|
+| Buy MVZ high at T-4 | 532 (100%) | 540 (100%) | 1,117 (100%) | 1,117 (100%) |
+| MVZ high system, MVZ low's data-centre path, at T-4 | 343 (100%) | 522 (100%) | 1,086 (100%) | 1,086 (100%) |
+| Single T-4 auction meeting the standard | 342 (100%) | 521 (100%) | 1,084 (100%) | 1,084 (100%) |
+| P50 need at T-4, rest at T-1 | 333 (100%) | 342 (100%) | 621 (66%) | 919 (74%) |
+| Newsvendor volume at T-4, no T-1 | 335 (91%) | 335 (92%) | 622 (73%) | 622 (73%) |
+| Two-stage optimum | 321 (100%) | 321 (100%) | 621 (71%) | 621 (71%) |
+| Two-stage optimum meeting the standard | 321 (100%) | 321 (100%) | 1,085 (100%) | 1,085 (100%) |
+| Perfect foresight, one auction | 330 (100%) | 344 (100%) | 732 (100%) | 875 (100%) |
+
+Table: Expected cost of procurement policies, with the share of draws that meet the reliability standard in brackets. EUR M per year. Source: own model, results/procurement\_policies\_review.csv. \label{tab:policies}
+
+**Three parts of the saving.** We split the saving of the two-stage policy against buying MVZ high at T-4 into three parts. The *bias* part is the cost of buying for MVZ high instead of each draw's own need, both with perfect foresight in one auction. The *segmentation* part is what splitting that same perfect-foresight purchase between T-4 and T-1 adds, because units bought at T-1 do not set the T-4 price. The *uncertainty* part is the two-stage cost under uncertainty less the two-stage cost with perfect foresight. The saving equals bias plus segmentation less uncertainty. Table \ref{tab:decomp} gives the parts.
+
+| EUR M a year | Coord., stepped | Coord., sloped | Only NL, stepped | Only NL, sloped |
+|------------------------------------------------|----------------|----------------|----------------|----------------|
+| Bias: MVZ high instead of the draws | 203 | 195 | 385 | 242 |
+| Segmentation: split of the same purchase | 9 | 21 | 12 | 8 |
+| Uncertainty: two-stage cost of not knowing the draw | 0 | 0 | 364 | 219 |
+| Saving at equal reliability | 212 | 219 | 32 | 32 |
+
+Table: The saving of the two-stage policy against buying MVZ high at T-4, in three parts, at equal reliability. Uncertainty is shown against the two-stage policy that meets the standard in every draw. A small negative value (0.3 to 2.7) is shown as 0, because the perfect-foresight benchmark keeps a fixed T-4 share. Mothball rate 30\%. Source: own model, results/v3\_value\_of\_information.csv. \label{tab:decomp}
+
+**Coordinated case.** Bias drives the saving. Buying for MVZ high instead of the draws costs EUR 195 M a year under the sloped design and EUR 203 M under stepped supply. The two-stage policy recovers almost all of it, because existing units left uncontracted at T-4 can top up at T-1. Not knowing the draw then costs close to nothing. The split itself adds EUR 9 M under stepped supply and EUR 21 M under the sloped design. That part assumes competitive bids at T-1, which Chapter 7 tests against pivotal suppliers. With every MW paid one price, so that the split adds nothing, the saving is still EUR 201 M (stepped) and EUR 209 M (sloped). The over-forecast cost and the two-stage saving are therefore the same money. The lever is to buy for the evidence and to top up at T-1. The T-1 stage is insurance against our own demand model being too low, not a separate saving. Under the sloped design the T-1 stage is what makes the lever work: a single T-4 auction that meets the standard in every draw saves only EUR 19 M, because the slope of the demand curve pushes it into closing gas.
+
+**Both ends of the bid rule.** With Belgian-calibrated bids the bias part is EUR 53 M, the segmentation part EUR 27 M, and the saving at equal reliability EUR 85 M under the sloped design (EUR 82 M under stepped supply). In the only-NL case the saving at equal reliability is EUR 32 M at both ends. The optimal T-4 target is 86% to 87% of the MVZ high volume in the coordinated case, inside the Commission's band. In the only-NL case it is 94% to 96%, above the band, and Table \ref{tab:cisaf} gives the compliant version.
+
+**Only-NL case.** In v2 we reported a saving of EUR 495 M. That figure is not a saving at equal reliability. The two-stage optimum that produces it meets the standard in only 71% of draws, with an expected shortfall of 16 MW, or 53 MW in the draws that fall short. The model accepts that shortfall because covering it means crossing the step to new build, which raises the price on about 17.8 GW from 34.8 to 60.2 kEUR/MW. The two-stage policy that meets the standard in every draw costs EUR 1,085 M, and a single T-4 auction that does so costs EUR 1,084 M. The saving at equal reliability is EUR 32 M under both designs.
+
+**The knife-edge.** The only-NL target sits against the end of the existing and closing fleet at 17.77 GW. Moving that step by 0.2 GW moves the share of draws in which the two-stage optimum meets the standard from 22% to 92%. With half or none of the closing gas available, the share falls to between 0% and 78%. In every variant the policies that meet the standard cost EUR 1,084 to 1,085 M. So the EUR 32 M at equal reliability does not depend on where the step lies, but any saving above it does.
+
+**A warning.** The two-stage optimum is optimal for the model's own distribution. If that distribution is too low, the optimum is too low. With 500 MW of extra data-centre load beyond the draws, the only-NL two-stage optimum falls 0.41 GW short in every draw. An optimum fitted to one forecast must not replace the T-1 top-up rule that protects the standard. Every policy in Table \ref{tab:policies} except the newsvendor policy tops up at T-1 to each draw's need where it can.
+
+# The cap and the closing units
+
+*Tier: Conditional.* A cap of 25 kEUR/MW a year on existing units lies below the bid that keeps closing gas in the market, 34.8 kEUR/MW a year in the default. If closing units leave rather than accept the cap, MVZ high must be met by new build at net CONE, and buying for it costs EUR 922 M a year in the coordinated case instead of EUR 383 M under stepped supply. The Commission's target model for a market-wide mechanism allows bid caps only with a process through which a unit can justify an exception from the cap to the regulator on the basis of its own costs (European Commission, 2025, Annex I, criterion 9). Closing units would use that process. We therefore recompute the cap with closing units exempt, under pay-as-clear with vertical demand (Table \ref{tab:capexempt}, \path{src/checkpoint2_v3.py}).
+
+| Design | Cap | Cost at MVZ high, default bids | Saving, default bids | Cost at MVZ high, Belgian-calibrated bids | Saving, Belgian-calibrated bids |
+|-----------------------------------------------|-----|--------|--------|--------|--------|
+| No cap | none | 532 | 0 | 532 | 0 |
+| Cap, closing units accept it | 25 | 383 | 150 | 383 | 150 |
+| Cap, closing units accept it | 30 | 459 | 73 | 459 | 73 |
+| Cap, closing units leave | 25 or 30 | 922 | $-389$ | 922 | $-389$ |
+| Cap, closing units exempt (target model) | 25 or 30 | 532 | 0 | 532 | 0 |
+| Hybrid: exempt units paid their own bid | 25 | 360 | 173 | 387 | 146 |
+| Hybrid: exempt units paid their own bid | 30 | 360 | 173 | 461 | 71 |
+| Hybrid: exempt units bid net CONE | 25 | 370 | 163 | 397 | 136 |
+| Hybrid: exempt units bid net CONE | 30 | 370 | 163 | 472 | 61 |
+
+Table: A cap on existing units with closing units exempt. Coordinated case, stepped supply with vertical demand, pay-as-clear. EUR M a year. Saving: against no cap, at MVZ high. A negative saving is a cost increase. Source: own model, results/v3\_cap\_exemption.csv. \label{tab:capexempt}
+
+**With an exemption the cap saves nothing.** Under pay-as-clear the exempt closing-gas bid still sets the price at MVZ high in the coordinated case. So the cap saves nothing at MVZ high, at a cap of 25 or 30 and at both ends of the bid rule. Under the default rule the cap binds on no other unit, since the dearest existing gas bid is 21 kEUR/MW a year. At the Belgian end it trims the dearest existing bids, which lowers the cost of each draw's own need but not the cost at MVZ high. The coordinated over-forecast cost then rises, from EUR 57 M to EUR 172 M with a cap of 25.
+
+**A design that works takes closing units out of price setting.** In a hybrid, exempt closing units are paid their own bid, outside the clearing price, and the other existing units are paid the highest accepted capped bid. This resembles the Belgian treatment of derogations, although in Belgium every unit is paid its own bid. In the coordinated case the hybrid lowers the cost of buying for MVZ high by EUR 173 M a year on our default rule, with a cap of 25 or 30. Under that rule the whole saving comes from taking closing units out of price setting, since the cap binds on no other unit. At the Belgian end it saves EUR 146 M with a cap of 25 and EUR 71 M with a cap of 30. Paid as bid and needed as a group, closing units have a reason to bid up towards the price of their alternative, new build at net CONE. If they bid net CONE, the saving falls to EUR 163 M on the default rule and to EUR 136 M or EUR 61 M at the Belgian end. Per household under R3 the hybrid saves 4.3 to 5.5 EUR a year with a cap of 25. In the only-NL case it saves EUR 73 M.
+
+**The hybrid does not fit the target model.** Criterion 14 of the Commission's target model says that in a market-wide mechanism support is paid according to the clearing price. The annex allows a separate clearing price only for resources that meet a flexibility requirement (footnote 7), not for closing units. A design outside the target model is not ruled out, but it would be assessed under section 4.8 of the CEEAG rather than through the faster route of the annex (European Commission, 2025, Annex I). The cabinet has said it will align the design with CISAF and has not published a pricing rule (Ministerie van Klimaat en Groene Groei, 2026b). Within the target model, therefore, a cap on existing units cuts the over-forecast cost only through units that do not set the price at MVZ high, and in our coordinated case those units do not move it. We drop the cap as a recommendation and list the hybrid as an option that needs a full state-aid assessment.
+
+# Is the over-forecast cost insurance?
+
+A system operator can fairly say that buying for MVZ high is insurance against a long cold spell with little wind. The cabinet itself calls the mechanism a "verzekeringsmaatregel", an insurance measure (Ministerie van Klimaat en Groene Groei, 2026a). This appendix works on the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, because that is where the question arises. We answer with our own split of the over-forecast cost (Section \ref{the-over-forecast-cost-at-both-ends-of-the-bid-rule}). The reliability standard already covers such spells, because TenneT's LOLE is the average over 36 weather years. What buying for MVZ high adds is margin above the standard, and only the volume part buys it.
+
+*Tier: Conditional.* In the coordinated default the volume part is EUR 18 M a year. It buys on average 0.78 GW of firm capacity above each draw's need. To value that margin we fit LOLE as an exponential in added Dutch firm capacity to TenneT's own only-NL run for 2030: 10.8 hours with nothing added and 4.0 hours with 3.7 GW added, with the neighbours unchanged. This is a coupled-model response, not our single-node model. We take the two points that TenneT publishes for that run, LOLE with no added Dutch capacity and with the 3.7 GW that meets the standard, and interpolate between them on a log scale, so that each extra GW cuts LOLE by the same factor. On it the extra margin lowers Dutch LOLE from 4.0 to about 3.2 hours. A straight line through the same two points, so that each extra GW cuts the same number of hours, gives a fall to about 2.6 hours instead (results/v3\_insurance\_shape.csv). We keep the exponential shape because it values the extra margin less, which is the cautious choice for the argument below. The linear shape would make the volume part worth more and would not change the conclusion. The single-node model would give a fall to about 0.8 hours, because near the standard it is about eight times too steep (Section \ref{the-single-node-model-and-what-its-failure-means}), so we do not use it here.
+
+Is that margin worth EUR 18 M? A firm MW is worth about LOLE times VoLL a year, because each MW short adds about LOLE hours of unserved energy. Section \ref{the-reliability-standard} gives net CONE divided by VoLL as 0.87 hours. Above that LOLE, extra firm capacity passes a VoLL test. At 3.2 to 4.0 hours one MW is worth 220 to 276 kEUR a year, and the volume part costs 23 kEUR per MW. On TenneT's response the avoided unserved energy is 0.3 to 0.9 GWh a year, worth EUR 23 to 64 M at VoLL. So the volume part is fair insurance. It is the same finding as Section \ref{the-reliability-standard} from another side: a 4-hour standard is loose on these inputs.
+
+The price part is different. It is EUR 177 M a year in the coordinated default and EUR 24 M with Belgian-calibrated bids, and it is paid to units that would clear anyway, at the higher price that the extra volume sets. It buys no MW and no reliability. If more reliability is wanted, it is cheaper to raise the standard openly than to buy it through an over-forecast, because the over-forecast pays between EUR 0.8 and EUR 10 in price for every EUR 1 of extra margin.
+
+# Anticipated objections
+
+We gave the draft report, and nothing else, to a reviewer who had not worked on it and asked for the strongest objections. We list them here with our answers. Where we have no full answer, the objection also appears under the limitations.
+
+1. **"Below MVZ in every draw holds by construction, because the queue outside the congested areas gets no connection date."** Partly fair. The demand result is labelled Conditional on the visible routes for that reason. We show what it would take to change it: MVZ low is reached in the median draw if the outside queue connects within about 4.5 years, and at least about 1,000 MW a year can connect (Section \ref{lead-time-outside-the-congested-areas}). The Robust result, the CBS trigger, does not use the demand model at all.
+2. **"The over-forecast cost hinges on one step in an assumed supply curve."** Fair for the euro amount, which is why it is Exploratory. The main cost result is now the step rule of Equation \ref{eq:steprule}, which says exactly when the cost is large and does not depend on our bids. On the reference of buying all of MVZ high at T-4 the over-forecast cost runs from EUR 53 M with Belgian-calibrated bids to EUR 195 M on our default. On the CISAF-compliant baseline the forecast cost is EUR 31 to 34 M. Across 300 supply curves the coordinated over-forecast cost runs from EUR 44 to 511 M, and the price part is more than half in 87% of them. The reviewer also asked for a Shapley attribution of the cost between data centres and other forecast errors. We have not done this, because only the data-centre forecast is varied (Limitation 3).
+3. **"Nobody has said that TenneT will buy for MVZ high."** True. The cabinet's letter names no volume rule (Ministerie van Klimaat en Groene Groei, 2026a). We use MVZ high because it is the scenario in which TenneT reports the Dutch need. Every cost in this study is therefore a statement of the form "if the volume follows MVZ high". The volume and trigger results do not depend on it.
+4. **"The identity ignores curtailment sharing, derating and negative needs."** Section \ref{the-identity} now proves the identity for NTC and flow-based coupling and checks it in a toy model. Load-proportional curtailment sharing changes the Dutch share of a shared shortfall by about 3% for 0.5 GW. Derating is a separate step. Needs below zero are floored at zero in Equations \ref{eq:onlynl} and \ref{eq:coord}.
+5. **"The coordinated default leans on 12.8 GW of new capacity abroad."** It does, and we report both runs. On the compliant baseline the only-NL run raises the household bill from 11.4 to 15.8 EUR to 21.4 EUR, which is why we recommend that the choice be published.
+6. **"A T-1 auction invites market power."** Section \ref{market-power-at-t-1} tests it with plant-level ownership. On the compliant baseline the objection has force: with the top-up sized to MVZ high an owner is pivotal at T-1 in 22% to 81% of coordinated draws. Sized to the evidence, in at most 9%. Market power therefore strengthens the case for sizing the top-up to the evidence, and a T-1 auction needs an offer obligation.
+7. **"Pay-as-bid is not compatible with the state-aid guidelines, and the cap would drive out closing units."** We no longer treat pay-as-bid as a lever. It stays in the tables as a lower bound only. The cap objection is correct. Without an exemption for closing units, a 25 kEUR cap raises the cost of MVZ high to EUR 922 M. With the exemption that the Commission's target model requires, the cap saves nothing in the coordinated case (Section \ref{the-cap-and-the-closing-units}). We have dropped it as a recommendation. Cross-border participation is not modelled (Limitation 9).
+8. **"Data centres are modelled as flat and inflexible, and allocation uses MVZ's 8.5 TWh base rather than CBS's 5.7 TWh."** Flat load is the conservative case for the identity, since it needs the most firm capacity per MW. Data-centre flexibility would lower the need further. The allocation base is a known inconsistency, which we list under the limitations (Limitation 10).
+9. **"The calibration pushes growth down."** The clean-up target now uses Netbeheer Nederland's own end-2025 figure, which raises the target from 49% to 51% and moves the 2030 median by less than 0.05 TWh. The demand back-test shows the model falls short of CBS, by 11% to 28% four to five years ahead. Corrected for that error, the 2030 median sits inside the trigger band. This is why the trigger, not the demand model, is the Robust headline.
+10. **"The study reports gross cost, not net cost, and offers no causer-pays option."** True. A causer-pays charge on large new connections is the subject of the policy options in Chapter 8. The net cost, after lower energy prices, needs a market model that this study does not have.
+
+# Proof of the identity
+
+This appendix gives the proof behind Section \ref{the-identity}.
+
+**Proof.** In both coupling schemes the network constraints act on the zones only through their net positions,
+\begin{equation}
+p_z = g_z - (L_z - u_z) - s_z,
+\label{eq:netpos}
+\end{equation}
+with $g_z$ the generation, $L_z$ the load, $u_z$ the unserved load and $s_z \ge 0$ the energy disposed of. Under NTC the net positions are sums of bounded exchanges. Under flow-based coupling the flows are $\mathrm{PTDF}\cdot p$ and must stay within each branch's remaining margin. Neither constraint sees $g_z$, $L_z$ or $u_z$ apart from $p_z$. Take any feasible point of case A. In case B, run the new firm unit at $\delta$ and keep everything else the same. By Equation \ref{eq:netpos}, $p_z$ is unchanged, so every network constraint still holds, and $u_z$ is the same. Now take any feasible point of case B, with the firm unit at output $f \le \delta$. In case A, remove that output and dispose of $\delta - f$ less energy, or, when $s_z < \delta - f$, run another unit lower or curtail less. Then $p_z$ and $u_z$ are again unchanged. The two feasible sets map onto each other one for one, which proves the claim. The single-node form of Equation \ref{eq:identity} is the special case with no network.
+\begin{equation}
+Z'_h = A'_h - L'_h = (A_h - \Delta) - (L_h - \Delta) = Z_h \quad \text{for every } h.
+\label{eq:identityapp}
+\end{equation}
+
+**Where it can fail.** Each condition can fail in practice, and each failure is small for our use. First, data-centre load is close to flat, but not exactly flat. Second, real capacity is not perfectly firm, and Section 4.6 turns derated MW into firm MW as a separate step. Third, when the model shares a shortage between zones in proportion to their load, as the ERAA curtailment-sharing rule does, total unserved energy is unchanged but the Dutch share of it moves with Dutch load. MVZ high has 160.2 TWh of Dutch demand in 2030, an average load of 18.3 GW. Against that, 0.5 GW moves the Dutch share of a shared shortfall by about 3%, and by less in winter hours, when load is above average. It applies only to hours in which shortage is shared. We cannot test this against MVZ, because TenneT does not publish the zonal split of shared shortfalls.
+
+**A numerical check.** We built a toy model with three zones (NL, BE and DE), random outages, and both NTC limits and a four-branch flow-based domain, and solved it as a linear programme for 2,000 hours (\path{src/identity_flowbased.py}). About 1,200 of the hours have a shortage. Cases A and B give the same unserved energy in every hour: 4,029.3 MWh in total under flow-based coupling and 4,006.8 MWh under NTC. The largest difference in any net position, flow or unserved energy is below $10^{-13}$, which is rounding. When the added capacity is not firm but has the same outage rate as the other units, EENS rises to 4,080.3 MWh, so the check would catch a failure of condition (ii). Figure \ref{fig:identity} illustrates the identity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_4_4_identity.png}
+\caption[Illustration of the identity between flat load and firm capacity]{Lowering flat data-centre load and perfectly firm capacity by the same amount leaves the shortfall in every hour unchanged. GW, one illustrative week with stylised data. Source: own illustration.}
+\label{fig:identity}
+\end{figure}

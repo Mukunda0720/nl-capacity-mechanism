@@ -112,5 +112,42 @@ def c4() -> None:
     mf.save(fig, "fig_cp3_c4_flip_demand")
 
 
+def cisaf() -> None:
+    """Compliant policies against the reference: T-4 and T-1 cost at the default bid rule, Belgian-calibrated total
+    as a marker."""
+    d = pd.read_csv(RES / "v3_cisaf_policies.csv")
+    d = d[(d.design == "sloped") & d.t1_new]
+    names = [("Buy MVZ high at T-4 (100%, not compliant)", "Reference: 100% at T-4" + chr(10) + "(not compliant)"),
+             ("MVZ high target, 90.0% at T-4, top-up to MVZ high", "Baseline: 90% at T-4," + chr(10) + "top-up to MVZ high"),
+             ("MVZ high target, 90.0% at T-4, top-up to the evidence", "90% at T-4," + chr(10) + "top-up to the evidence"),
+             ("Best compliant T-4 share, top-up to the evidence", "Best share in the band," + chr(10) + "top-up to the evidence")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.7), sharey=True)
+    for ax, case in zip(axes, ("coordinated", "only NL")):
+        g = d[d.case == case]
+        y = np.arange(len(names))
+        for i, (pol, _) in enumerate(names):
+            a = g[(g.policy == pol) & (g.bid_rule == "default")].iloc[0]
+            b = g[(g.policy == pol) & (g.bid_rule == "Belgian-calibrated")].iloc[0]
+            ax.barh(i, a.t4_cost, color=mf.BLUE, height=0.55, label="T-4 cost (default bids)" if i == 0 else None)
+            ax.barh(i, a.t1_cost, left=a.t4_cost, color=mf.SKY, height=0.55, edgecolor="white", linewidth=2,
+                    label="T-1 cost (default bids)" if i == 0 else None)
+            ax.plot(b.total, i, "D", color=mf.ORANGE, ms=7, markeredgecolor="white",
+                    label="Total, Belgian-calibrated bids" if i == 0 else None)
+            lo, hi = sorted([a.total, b.total])
+            txt = f"{lo:,.0f}" if round(lo) == round(hi) else f"{lo:,.0f} to {hi:,.0f}"
+            ax.annotate(txt, (max(a.total, b.total), i), xytext=(8, 0), textcoords="offset points", va="center",
+                        fontsize=8, color=mf.INK)
+        ax.set_yticks(y, [n[1] for n in names], fontsize=8)
+        ax.set_title("Coordinated" if case == "coordinated" else "Only NL", fontsize=9.5, loc="left")
+        ax.set_xlabel("Expected cost (EUR M per year)")
+        ax.set_xlim(0, 1450)
+        ax.grid(axis="y", visible=False)
+    axes[0].invert_yaxis()
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    mf.save(fig, "fig_5_9_cisaf")
+
+
 if __name__ == "__main__":
-    c1(); c2(); c3(); c4()
+    c1(); c2(); c3(); c4(); cisaf()

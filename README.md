@@ -8,85 +8,63 @@ models. All data is public. Euros are per year and exclude VAT unless stated.
 Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https://github.com/Mukunda0720/nl-capacity-mechanism. Author: Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft), December 2026.
 [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments welcome.
 
-**Full study report (PDF, 87 pages):** [report/report.pdf](report/report.pdf). Source in
+**Full study report (PDF, about 117 pages):** [report/report.pdf](report/report.pdf). Source in
 [report/report.md](report/report.md), rebuilt with `python report/build.py`.
 
-## Three findings
+Every euro figure runs from our default bid rule to a rule calibrated to Belgian bids. Costs are the
+CISAF-compliant baseline unless labelled as the reference of buying all of MVZ high at T-4, which is not
+CISAF-compliant. Each finding carries a robustness tier (Robust, Conditional, Range, Exploratory).
 
-**1. The visible queue routes do not reach MVZ high.** On the routes visible in public data, MVZ high would need
-about **1,090 MW** (P10 to P90: 1,020 to 1,290 MW) of new data-centre load running by 2030 beyond the model's
-median draw. Visible routes (time-bound connection sites) give about **210 MW**. MVZ low would need about
-**630 MW**. Both MVZ paths sit above every draw. This holds only if no other route opens: if the queue outside the
-seven congested areas connected within about **4.6 years**, the median draw would reach MVZ low. A larger unused
-contracted pool of the existing fleet (2.1 or 3.0 GW instead of 0.5 to 1.2 GW) lifts 2030 growth from about 430 MW
-to 540 or 560 MW, but no draw reaches MVZ low unless the fleet fills that pool two to four times faster than CBS
-measured in 2025.
-*Caveat: conditional on the public queue evidence. It counts all MVZ "Datacenters & ICT" growth as data centres.*
+## Five findings
 
-**2. The 400 MW is a threshold, not a fixed need.** In TenneT's coordinated run the Netherlands adds 0.4 GW. That
-need disappears as long as new data-centre load running by 2030 stays below **X = 160 to 490 MW** (P50, ICT share
-25% to 0%). At 0% the range across draws is P10 350 to P90 710 MW. Sizing on MVZ low's data-centre path saves about
-**EUR 18 M to 190 M** a year in the coordinated case, depending on the auction's demand curve.
-*Why the range: a sloped demand curve keeps buying closing gas beyond the target, so the price does not fall. With
-vertical demand it does. The curve's width is a working assumption, swept from 0.25 to 1 GW either side.*
+**1. The CBS trigger (Robust).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when
+CBS-measured data-centre use passes about **10.8 to 13.7 TWh** in 2030. CBS measured **5.7 TWh** in 2025. The
+trigger rests only on TenneT's runs and the identity below. On the routes visible in public data our model puts
+2030 use at 9.4 TWh. Corrected for its back-test error against CBS, the median is 11.7 TWh, inside the band.
 
-**3. Households pay more than their energy share.** Households use **23%** of electricity. They would pay about
-**27%** of the cost under the planned tariff windows and **33%** under cost-reflective scarcity pricing. That is
-about **EUR 17 to 21** a year per household in the coordinated case (EUR 21 to 25 with VAT). The average includes
-heat pumps and EVs. A household without them pays about **EUR 11**. Under the planned windows a home battery saves
-about EUR 4.6 a year, smart EV charging only EUR 0.3.
-*Caveat: TenneT buys for MVZ high, the default pricing design, no extra connections. ACM's window weights are not
-yet public.*
+**2. The identity holds under flow-based coupling (Robust).** One MW of flat load equals one MW of perfectly firm
+capacity in TenneT's model, under transfer limits and under flow-based coupling. It turns TenneT's two published
+runs into a capacity need for any demand level.
 
-**Design note.** Under pay-as-clear, a forecast error is paid on every MW, not only on the extra MW. That price
-effect is 41% to 94% of the over-forecast cost across designs, and 91% in the default. A price cap for existing units cuts the coordinated over-forecast
-cost by up to three quarters (EUR 195 M to 48 M at a 25 kEUR/MW cap).
+**3. Forecast error under a CISAF-compliant auction (Range).** The Commission's target model sets the main
+auction at 75% to 90% of the target demand, so a T-1 auction is part of any compliant design. With 90% of MVZ high
+bought at T-4 and a T-1 top-up, forecast error costs consumers about **EUR 31 to 53 M** a year: the saving from
+sizing the top-up to the evidence instead of MVZ high (EUR 31 to 34 M coordinated, EUR 53 M only NL). The T-1
+share already absorbs most of the error. The step rule s/(s+f) explains when forecast error is expensive. The
+reference of buying all of MVZ high at T-4, with an over-forecast cost of EUR 53 to 195 M a year, shows what the
+band protects against. T-1 market power matters more on the compliant baseline: with the top-up sized to MVZ high
+an owner is pivotal in 22% to 81% of draws, sized to the evidence in at most 9%.
 
-## Summary per research question
+**4. Policy options for data-centre load (Exploratory).** Own firm capacity for new data centres, as in Ireland,
+does not pay in a coordinated Netherlands, because it buys MW the system does not need up to the trigger. The
+existing non-firm transport right is no adequacy product (break-even EUR 46/MWh of lost computing). An
+adequacy-only interruptible contract is the missing product (break-even EUR 13,800 to 14,700/MWh). It does not
+exist in the Netherlands today. A queue charge cleans the queue but barely changes the over-forecast cost.
 
-**RQ1, volume.** The bottom-up data-centre model gives 9.2 TWh for delivery year 2029-30 (P10 7.3, P90 10.3),
-which is 3.5 TWh of growth from today against 11.0 TWh in MVZ high and 6.5 TWh in MVZ low. Flat data-centre load
-needs exactly one MW of perfectly firm capacity per MW (an identity of any single node, also inside the MVZ model),
-so the volume comes from TenneT's runs plus that identity. In the coordinated case the Dutch 0.4 GW need is zero in
-every draw with no extra connections, and in the only-NL case the need falls from 3.64 GW at MVZ high to 2.79 GW at
-the P50 draw.
+**5. Who pays (Range).** Households use **23%** of electricity and would pay **27% to 33%**. On the compliant
+baseline the average household pays **EUR 11.4 to 15.8** a year excluding VAT (EUR 21.4 only NL). The scarcity
+rule changes an all-electric renter's bill (EUR 7.7 to 10.7) more than anyone's battery does. A home battery saves
+its owner EUR 3.0 to 4.2 a year under the planned windows, smart EV charging EUR 0.2 to 0.3.
 
-**RQ2, procurement.** Buying for MVZ high costs EUR 540 M (coordinated) and EUR 1,117 M (only NL) with the default
-design, against EUR 345 M and 879 M for each draw's own need. The over-forecast cost of EUR 195 M and 237 M is
-mostly a price effect, because the extra volume lifts the clearing price on all capacity. A T-4 and T-1 split saves
-little beyond a sound T-4 volume, and with 500 MW of extra connections the unconstrained cost-minimising rule deliberately
-stays short of the 4-hour standard, so it appears only in the procurement tab with a warning.
-
-**RQ3, who pays.** Households carry 23% of energy but 32.5% of cost under combined-region scarcity (R2) and 26.9%
-under the planned tariff windows (R3), and the 5.6 points the windows move go almost entirely to other small users.
-A typical household (2,650 kWh) pays EUR 11 to 13 a year, and EUR 20 to 26 with an EV. Under R2 combined the home
-battery saves more than smart EV charging in 99.98% of 10,000 weather resamples, but under the planned windows
-smart EV charging (avoiding 17 to 23 h) saves only EUR 0.3.
+The design already protects consumers well. The study shows where the remaining choices lie.
 
 ## Headline: euros per household per year
 
-Coordinated case, delivery year 2029-30, pay-as-clear with sloped demand, TenneT buys for MVZ high, no extra
-connections. Only NL is the upper bound.
+Coordinated case unless stated, delivery year 2029-30, pay-as-clear with sloped demand, no extra connections.
+Ranges run from our default bid rule to the Belgian-calibrated rule.
 
-| | R3 planned windows | R2 combined (benchmark) | Only NL, R3 | Only NL, R2 combined |
-|---|---|---|---|---|
-| Total cost (EUR M) | 540 | 540 | 1,117 | 1,117 |
-| Households' share | 26.9% | 32.5% | 26.9% | 32.5% |
-| **EUR per household** | **17.2** | **20.7** | **35.5** | **42.9** |
-| With 21% VAT | 20.8 | 25.1 | 43.0 | 51.9 |
-| of which over-forecast demand | 6.2 | 7.5 | 7.5 | 9.1 |
-| of which price effect | 5.6 | 6.8 | 6.3 | 7.6 |
+| | R3 planned windows | R2 combined |
+|---|---|---|
+| **Compliant baseline** (90% of MVZ high at T-4, top-up to MVZ high), total EUR 359 to 498 M | **11.4 to 15.8** | **13.8 to 19.1** |
+| Saving from sizing the top-up to the evidence | 1.0 to 1.1 | 1.2 to 1.3 |
+| Only NL, compliant baseline, total EUR 672 M | 21.4 | 25.8 |
+| Reference only: 100% at T-4, not CISAF-compliant, total EUR 540 M | 17.2 | 20.7 |
+| Households' share of cost | 26.9% | 32.5% |
 
-Range: EUR 8.7 (pay-as-bid lower bound, coordinated, R2) to 51.9 (only NL, R2, with VAT).
-
-Decomposition of the coordinated EUR 17.2:
-- **Volume.** 15.3 GW derated at an average of 35 kEUR/MW. Buying each draw's own need instead would cost EUR 345 M.
-- **Price.** Of the EUR 195 M over-forecast cost, EUR 176 M (91%) is the price effect and EUR 18 M is volume.
-- **Household share.** 26.9% under R3 and 32.5% under R2 combined, against a 23.3% energy share.
-
-Levers (coordinated, euros a year, R3 / R2 combined): sizing on the MVZ low path saves 0.6 / 0.7 with the sloped
-curve and 6.0 / 7.3 with vertical demand (against the stepped EUR 532 M). A 25 kEUR/MW cap on existing units saves 4.8 / 5.8. Pay-as-bid with
-truthful bids saves 9.9 / 12.0, but that is a lower bound.
+Levers per household a year on the compliant baseline, R3 / R2 combined: home battery 3.0 to 4.2 / 5.3 to 7.4
+(for the household that owns it), smart EV charging 0.2 to 0.3 / 4.0 to 5.6, sizing the top-up to the evidence
+1.0 to 1.1 / 1.2 to 1.3 (for every household). A cap on existing units with the cost-based exception that CISAF
+requires saves nothing.
 
 ## Methods
 

@@ -29,3 +29,5 @@ report/report.tex
 report/report.log
 # OPSD power-plant list (CC-BY 4.0), fetched locally, not republished
 data/raw/opsd/
+report/brief.tex
+report/brief.log
