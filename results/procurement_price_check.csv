@@ -1,0 +1,15 @@
+item,value
+"Gross CONE new OCGT (ERAA 2025), kEUR/MW installed",65.00921777691897
+"Net-CONE new OCGT, kEUR/MW derated",60.19372016381386
+"E_exist, derated MVZ 2030 fleet, GW",14.913321689500135
+Cheapest gas bid,11.886240066917608
+Dearest gas bid,23.178168130489336
+Retiring gas bid,34.767252195734
+"Retiring gas available, GW derated",2.8604503870513724
+Belgium Y-4 2029-30 average price,27.33
+Belgium Y-1 2026-27 average price,14.01
+Derating Gas,0.8413089373680507
+Derating Other,0.7197278911564626
+Derating Battery,0.07014371371466642
+Derating DSR,0.4305117632791657
+Derating Nuclear,1.0

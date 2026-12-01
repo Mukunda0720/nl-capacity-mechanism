@@ -1,0 +1,11 @@
+# Python 3.11. Pinned to the versions the pipeline was built and tested with.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.10.1
+pyarrow==19.0.0
+openpyxl==3.1.5
+requests==2.28.1
+plotly==5.9.0
+streamlit==1.53.1
+pytest==8.3.4
+matplotlib==3.10.0

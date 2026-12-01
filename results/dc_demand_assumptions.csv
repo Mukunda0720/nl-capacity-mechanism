@@ -1,0 +1,19 @@
+input,value,status,source,sweep
+2025 data-centre use,5.664 TWh,SOURCED,CBS news 2026/47 (provisional),
+Contracted but unused MW of the existing fleet,"U(0.5, 1.2) GW per draw",WORKING,"Mukunda's earlier study 0.5-1.2 GW. Check: 647 MW / Ember 44% = 1.47 GW contracted, 0.82 GW unused",2.1 GW (TenneT NH study)
+Existing-fleet growth 2025 to 2026,12%,CALIBRATED,"CBS: +12% in 2025, from sites already connected",6% (slow) / 20% (fast)
+National data-centre queue,15 GW,SOURCED,"Nieuwsuur via NL Times / gadgetreview, 16 Oct 2026",11.6 GW (TenneT only)
+Data-centre share of congested-area queue,0.339,DERIVED,15 / (34.2 TenneT + 10.0 DSO) GW,
+Congested-area queues and relief years,"7 areas, 7.9 GW, 2034-36",SOURCED,"TenneT capacity map, 20 Nov 2026",relief +2 yr
+Build chance,"Beta, a+b = 2, mean fitted",CALIBRATED,TenneT 2025 clean-up: 49% of demand MW removed,a+b = 1 / 8
+Realistic-chance cut,"U(0.15, 0.35) per draw",WORKING,screening model base 0.25,fixed 0.15 / 0.35
+Decay of build chance while waiting,"U(4%, 12%) per draw",WORKING,prompt base 8%; regional queue cancels 7.9%/yr,fixed 4% / 8% / 12%
+Utilisation of contracted MW,"U(0.44, 0.80) per draw",WORKING,Ember 44% (2024 EU average) as floor,fixed 0.44 / 0.80
+Data-centre share of the 7 congested areas' queue,34% (national share),WORKING,"Noord-Holland: 28 requests averaging 107 MW (Mukunda's earlier study), data-centre sized","50% / 70%, raised through Noord-Holland first (max 90% there)"
+Queue outside the 7 areas,no connection date assumed,WORKING,"mostly regional DSO queues, also congested (Netbeheer NL: 15,498 requests, 10.0 GW waiting, H1 2026). Eemshaven: only sourced projects count; none with MW and date found yet (RVO: Oostpolder 380 kV in development, no date)",connects after 2-6 yr
+Time-bound headroom for data centres,818 MW from 2028,DERIVED,TenneT TDTR 2025 in 7 areas (2.4 GW) x (1 - 66% batteries),0% / 100% batteries
+Noord-Holland permit cap,550 MW,SOURCED,Netbeheer NL BR-2026-2283,no cap
+Hyperscale location rule,0% of queue blocked,WORKING,"rule dates from 2022, queue is 2026, so most requests already comply",25%
+Ramp of new sites to full use,3 yr linear,WORKING,no public figure,2 / 5 yr
+Site block size,50 MW,WORKING,between colo sites and the 70 MW hyperscale line,100 MW
+New requests after 2026,none (closed queue),WORKING,,"net 588 / gross 3,380 MW per yr (Netbeheer NL, Stand van de Uitvoering, end-2022 to mid-2026, x DC share)"

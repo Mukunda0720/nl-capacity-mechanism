@@ -1,0 +1,129 @@
+# Data sources
+
+All inputs are public. Files land in `data/raw/` through `python -m src.io.download`, which also writes
+`data/raw/checksums.json` (SHA-256 per file). Access date for everything below: 30 November 2026.
+
+Status codes used in the assumptions table: **sourced** (read from a document), **derived** (computed from sourced
+numbers), **working** (no public value, swept).
+
+## 1. TenneT adequacy work
+
+| Source | URL | Licence / terms | What it feeds | Key numbers read |
+|---|---|---|---|---|
+| MVZ 2026 report v3.0 (10 Jun 2026) | tennet-drupal.s3…/2026-06/Rapport Monitor Voorzieningszekerheid 2026.pdf | TenneT public publication | method, scenario story, 36 weather years x 10 outage draws | low scenario 120 TWh (2028), 147 (2030), 188 (2035): confirms the Aurora critique figures |
+| MVZ 2026 dataset zip | tennet-drupal.s3…/2026-06/MVZ2026-Datasets.zip | TenneT public publication | **demand by sector and scenario, installed capacity, batteries (GW, GWh), DSR, LOLE/EENS per weather draw, missing capacity, imports in shortage hours** | see `data/processed/mvz2026_*.csv` |
+| MVZ 2026 corrigendum v1.1 (9 Oct 2026) | tennet-drupal.s3…/2026-10/MVZ 2026 corrigendum - final - 1.1_0.pdf | public | **replaces LOLE/EENS for 2028, 2033, 2035**. 2030 unchanged. | high: 2.8 / 10.8 / 21.8 / 32.4 h; low: 0.6 / 7.2 / 10.9 / 22.6 h. 2035 missing capacity 3.6 → 3.0 GW |
+| MVZ 2026 vs ERAA 2025 explanation (14 Oct 2026) | tennet-drupal.s3…/2026-10/Explanation of the differences… | public | context on import assumptions | |
+| MVZ 2026 press release | tennet-drupal.s3…/2026-06/Persbericht… | public | 360 simulations per year | |
+| MLZ 2025 report (15 May 2025) | tennet-drupal.s3…/2025-05/20250515 TenneT Monitor Leveringszekerheid 2025 final.pdf | public | validation of earlier edition | LOLE 1.1 / 12.6 / 9.2 h, EENS 0.8 / 14.1 / 15.7 GWh for 2030 / 2033 / 2035: confirmed |
+| Capacity map, TenneT demand layer (read 20 Nov 2026) | capaciteitskaart.netbeheernederland.nl | public map | relief years 2034–36, queue 7.9 GW in 7 congested areas | reused from the earlier `prob` study |
+| TenneT congestieonderzoek Noord-Holland afname (2025) | local copy `data/raw/reused/public_headroom/` | existing-fleet unused pool (sweep) | **2,100 MW contracted at TenneT but not yet in service, mostly data centres**; NH peak 3,217 MW |
+| Netbeheer Nederland, Stand van de Uitvoering H1 2026 (5 Oct 2026) | via `screening_params.py` | open-queue sweep | TenneT demand queue 26.4 GW (end 2022) to 34.2 GW (mid 2026); 37 GW removed in the 2025 clean-up |
+| TenneT TDTR results 2025 | press image, CSV | public | non-firm headroom ~2.4 GW in the 7 areas | reused |
+
+## 2. Government and policy
+
+| Source | URL | What it feeds | Key numbers |
+|---|---|---|---|
+| Kamerbrief 19 Jun 2026 "Voorzieningszekerheid van elektriciteit" (mirror app.1848.nl; official on rijksoverheid.nl news 19 Jun 2026) | app.1848.nl/static/pdf/ce/e9/cee95b… | cost cross-check | **EUR 300–600 M/yr**; Belgium EUR 183 M (2025-26) **and EUR 125 M (2026-27)**; NL needs ~3x Belgium's volume |
+| Kamerbrief 3 Nov 2026, Kamerstuk 29023 nr. 753 (tweedekamer.nl 2026D54980, Word file) | tweedekamer.nl/downloads/document?id=2026D54980 | allocation rule, timeline | first tender 2028 for 2029-30; cost via network tariffs tied to use at scarcity; small users aligned with time-dependent tariffs; VoLL by ACM external study, CONE from ACER datasets; next update Q1 2027 |
+| Beslisnota to the 3 Nov letter (19 Oct 2026) | tweedekamer.nl 2026D54981 | context | |
+| Guidehouse and Frontier Economics, "Onderzoek naar capaciteitsmechanismen voor Nederland" (Jan 2026) | zoek.officielebekendmakingen.nl/blg-1234978.pdf | VoLL, rough cost | **VoLL NL 68,887 EUR/MWh (ACM 2022, Ecorys/SEO)**; rough CM cost ~EUR 1,250 M/yr at 25 GW x 50 EUR/kW (no derating) |
+| Kamervragen Kops (ah-1256869) | officielebekendmakingen | context | |
+| Solar Magazine i43987, i44005, i44074, i44075, i45264 | solarmagazine.nl | quotes | **Joost Greunsven: ~400 MW short in 2030 "even if other European countries also act"**; 1–2 GWh batteries equivalent |
+
+## 3. Scenarios
+
+| Source | URL | What it feeds | Key numbers |
+|---|---|---|---|
+| Netbeheer Nederland VVT (Apr 2026) | netbeheernederland.nl/…/verkenning_vertraagde_transitie.pdf | data-centre category definition | "Datacenters & ICT": 5.6 (2023 ref), 8.5 (2025 KM), **20.0 (2030 VT)**, **26.8 (2035 VT)**, KEV25 16.9 / 19.5 TWh. VT cut DC vs KM: 25→21 TWh (2030), 38→28 (2035), "only fairly certain projects" |
+
+## 4. Data centres
+
+| Source | URL | What it feeds | Key numbers |
+|---|---|---|---|
+| CBS news 2026/47 (18 Nov 2026) | cbs.nl/en-gb/news/2026/47/… | validation 1 | **5,664 GWh in 2025 (provisional)**, 5.0% of use; 4.6% in 2024; ~50 large sites >90%; in-house DCs 142 GWh not included |
+| Netbeheer NL code proposal GOTORK, BR-2026-2283 (8 Oct 2026) | acm.nl/…/codewijzigingsvoorstel-uitbreiding-gotork… | permit cap | **Noord-Holland municipalities cap DC permits at 550 MW** |
+| Ember, "Grids for data centres in Europe" (Jun 2025) | ember-energy.org/app/uploads/2025/06/… | utilisation | **44%** of nominal rating in 2024 (IEA, McKinsey); Norway 30% |
+| Nieuwsuur via NL Times (16 Oct 2026) | nltimes.nl/node/93238 | queue size | ~15 GW DC of 44.2 GW queue. NL Times blocks scripts. The 15 GW, "attributed to Netbeheer Nederland", is confirmed in a secondary write-up (gadgetreview.com, 16 Oct 2026, saved in `web/`). 44.2 GW total from the earlier study's register (`screening_params.py`) |
+| Earlier screening model (`prob`, Nov 2026) | local, copied to `src/screening_model.py`, `src/screening_params.py` | build probability | Beta, mean 0.32, calibrated to TenneT 2025 queue clean-up (49% removed); AEP Ohio holdout |
+
+## 5. Price, CONE, derating
+
+| Source | URL | What it feeds | Key numbers |
+|---|---|---|---|
+| Elia CRM info session slides (Nov 2025, hosted by COGEN Vlaanderen) | cdn.nimbu.io/…/3_elia_crm.pdf | Belgian prices | weighted avg existing 15.7 (25/26 Y-1), 19.9 (25/26 Y-4), 25.8 (27/28 Y-4), 25.8 (28/29 Y-4) kEUR/MW/yr; new 37.2 / 53.4 / 46.8; clearing 26.5 / 50.0 / 69.9 / 75.0 |
+| Elia CRM auction reports, six PDFs (Oct 2025: Y-1 2026-27, Y-2 2027-28, Y-4 2029-30. Oct 2026: Y-1 2027-28, Y-2 2028-29, Y-4 2030-31). Saved by hand from elia.be/en/grid-data/adequacy/crm-auction-results because the site blocks scripts. Stored in `data/raw/elia/` | elia.be | **p4, p1, volumes** (`src/io/extract_elia.py` → `data/processed/elia_crm_*.csv`) | Y-4 2029-30: **4,689.57 MW derated at 27,333.51 EUR/MW/yr** (pay-as-bid, highest 74,300). Y-1 2026-27: 4,555.56 MW at 14,013.33. Y-2 2027-28: 3,237.96 MW at 25,115.54. Y-4 2030-31: 769.28 MW at 18,143.43. Y-2 2028-29: 1,565.66 MW at 21,643.27. **Y-1 2027-28: 0 MW selected.** Total contracted for 2029-30 across auctions: 7,198.75 MW derated. Elia's terms forbid republishing the reports, so only the extracted numbers go in the repo |
+| Elia CRM assumptions workbook and explanatory note for DY2026 Y-1, DY2027 Y-2, DY2029 Y-4 (public consultation, 12 Apr 2024). Saved by hand, stored in `data/raw/elia/` | elia.be | **Belgian CONE inputs, forced outage rates, IPC costs** (`calibration_inputs()` in `src/io/extract_elia.py` → `data/processed/elia_crm_calibration_inputs_DY2029.csv`) | New OCGT 557 EUR/kW CAPEX, 26 FOM, 20 yr. CCGT 709 / 32 / 20. Large battery 912 / 25 / 15. Forced outage: CCGT 5.5%, OCGT 8.2%, batteries 2%. Existing OCGT fixed O&M 20 / 23 / 29 (low, mid, high). **Data centres: 50% of extra load assumed flexible.** Point B of the demand curve sits at net-CONE. **No derating factors in these files.** Elia sets them in its separate calibration report, so the Flexcity values stay the reference |
+| Flexcity CRM slides (May 2026) | cdn.nimbu.io/…/flexcity… | derating references | **BESS 27% (2 h), 42% (4 h)**; gas CHP 94%; emergency gen 91%; DSM 19–100%. Secondary source quoting Elia categories |
+| GB Panel of Technical Experts report on the NESO ECR 2026 (Jul 2026) | assets.publishing.service.gov.uk/…/panel-of-technical-experts-report-on-the-NESO-electricity-capacity-report-2026.pdf | GB derating method | method only, battery factor table not in this report |
+| ERAA 2025 economic parameters (ENTSO-E) | eepublicdownloads…/ERAA_2025_EconomicTechnicalInvestmentParameters.zip | CONE | OCGT CAPEX 536 EUR/kW, FOM 22.4 EUR/kW/yr, WACC 6.17%, 25 yr → **gross CONE ≈ 64 EUR/kW/yr (derived)**; BE TSO: 680 EUR/kW, 4.7%, 20 yr → ≈ 76 |
+| ERAA 2025 other data | …/ERAA_2025_OtherData.zip | outages | **NL gas forced outage rate 5.9–6.2%**, coal 8%, nuclear 3% |
+| ERAA 2025 demand data (442 MB) | …/ERAA_2025_DemandData.zip | hourly demand shape, 36 climate years | see section 7 |
+| ERAA 2025 NTCs | …/ERAA_2025_NTCs.zip | import cap sanity check | |
+| ACER Decision 06/2026 Annex Ib | acer.europa.eu | input assumptions | |
+
+## 6. Households and allocation
+
+| Source | URL | What it feeds | Key numbers |
+|---|---|---|---|
+| CBS StatLine 86290NED | opendata.cbs.nl OData | household count | **8,474,674 on 1 Jan 2026**: confirmed |
+| CBS StatLine 83989NED (energy balance by sector) | opendata.cbs.nl OData | group volumes | final electricity use 2025: 106.1 TWh; dwellings 22.4; services 36.0; industry 30.9; agriculture 8.6; transport 5.5 |
+| MFFBAS standard profiles 2026 v1.01 (energiedatawijzer.nl) | energiedatawijzer.nl/app/uploads/…/Profielen-elektriciteit-2026-v1.01.zip | household shapes | E1A/E1B/E1C, AZI/AMI, offtake and feed-in, 15 min |
+| ACM change order on small-user time-dependent tariff, ACM/UIT/683602 (21 Jul 2026) | acm.nl/…/wijzigingsopdracht-voorstel-volume-en-tijdsafhankelijke-tarieven… | **R3 windows** | month x hour matrix W1–W5; winter peak block 17–22 h. Saved as `data/processed/acm_small_user_tariff_windows.csv`. Weight values per W not yet published |
+| Netbeheer NL tariff proposal annex 5 (BR-2026-2242) | acm.nl | R3 | share of kWh per W category for E1A/E1B |
+| Berenschot, "Financiële effecten tijdsafhankelijke nettarieven voor huishoudens" (21 Aug 2026) | tweedekamer.nl 2026D43639 | archetypes | |
+| Kabinetsreactie TDT (15 Sep 2026) | eerstekamer.nl | archetypes | |
+| ElaadNL Charging Profiles Generator (exported by hand 30 Nov 2026, tool update Nov 2025). Charge point, home, car_bev, 11 kW, 100 profiles, 2030, middle scenario, seed 123. Stored in `data/raw/elaad/` | elaad.nl/en/data/tools-dashboards | **EV profile, unmanaged and smart (17–23 h, 4 kW base, ramp 1 kW/h, no pooling)** | about 2,070 kWh per car per year. Smart delivers 98.1% of the unmanaged energy (1.9% unmet). Winter 17–22 h load falls 40% (62 → 37 kW per 100 cars). 100-car peak falls 155 → 114 kW and moves to midnight. ElaadNL disclaimer: indicative, valid 24 months |
+| ElaadNL, "Het effect van netbewust laden" (2024) | elaad.nl/wp-content/uploads/2024/11/Onepager_4kw_pooling_def.pdf | check on smart settings | 4 kW base in 17–23 h cut the average evening peak by more than 40% |
+| KNMI hourly data, De Bilt (260), 2011–2026 | cdn.knmi.nl/…/uurgeg_260_*.zip | heat-pump profile | KNMI open data (CC BY 4.0) |
+
+## 7. Time series for the adequacy model
+
+| Source | Status |
+|---|---|
+| ERAA 2025 demand data | have (442 MB). NL files in `eraa2025/demand_nl/` |
+| ERAA 2025 PECD RES (wind and solar capacity factors per climate year) | have (1.27 GB zip, approved, checked complete). NL files only extracted to `eraa2025/pecd_nl/` (120 files, 438 MB). 2030 NL00 mean CF: offshore 0.50, onshore 0.27, PV rooftop 0.10–0.11, 36 weather years, 8,760 h |
+| ERAA 2025 demand parts NL (heat pumps, EVs), 2030 | have, from the demand zip, in `eraa2025/demand_nl/` | household heat-pump and EV volumes and shapes (allocation) | HP 10.15 TWh mean over 36 weather years (8.5 to 12.1), EV 16.05 TWh |
+| ERAA 2025 neighbour data 2030: demand and PECD for BE00, DE00, UK00, DKW1, DKE1 | have, extracted to `eraa2025/nb/` | R1 on the combined residual load | |
+| ERAA 2025 dashboard raw data, GenerationCapacities.csv (`data_version` = 'ERAA 2025 final') | have, in `eraa2025/dash/` | neighbour wind and solar MW for the combined residual | 2030 solar / offshore / onshore MW: BE 15,635 / 2,260 / 5,583. DE 215,001 / 24,089 / 94,500. GB 33,732 / 45,949 / 25,825. DK-W 15,153 / 2,872 / 5,571. DK-E 5,725 / 663 / 880 |
+| Energy-Charts NL public power 2023–2025 (load, wind, solar, 15 min) | have, reused from `prob` |
+| OPSD NL + neighbours hourly | have, reused |
+
+## Rebuild the data
+
+The repository holds the code and the derived results, not the raw inputs. To rebuild from scratch:
+
+1. `python -m src.io.download` fetches the public files and writes `data/raw/checksums.json`. Add `--large` for the
+   ERAA PECD zip, which is over 1 GB.
+2. `python -m src.io.extract_eraa` copies the ERAA 2025 demand, PECD and capacity files the study uses.
+3. `python -m src.io.extract_mvz` turns the MVZ 2026 dataset zip and the October corrigendum into
+   `data/processed/mvz2026_*.csv`.
+4. Save the six Elia CRM auction reports from elia.be by hand into `data/raw/elia/` (the site refuses scripts).
+   Then run `python -m src.io.extract_elia`, which needs `pdftotext` on the PATH.
+5. Export the ElaadNL home charging profiles (BEV, 11 kW, 100 profiles, 2030, smart off and smart 17-23 h) from
+   the ElaadNL Charging Profiles Generator into `data/raw/elaad/`.
+6. Put the reused headroom inputs in `data/raw/reused/`: the capacity map CSV (TenneT demand layer, read
+   20 November 2026), the OPSD neighbour series, the Energy-Charts public power files for 2023 to 2025 and the
+   TenneT TDTR files.
+7. `python -m src.pipeline` runs the model and writes `results/`.
+
+### What is committed and why
+
+| Data | Committed | Reason |
+|---|---|---|
+| `results/` | Yes | Our own derived outputs |
+| CBS StatLine extracts (`data/raw/cbs/`) | Yes | CC BY 4.0, attributed here |
+| ACM tariff windows (`data/processed/acm_small_user_tariff_windows.csv`) | Yes | Numbers from a public government document |
+| MVZ 2026 extracts (`data/processed/mvz2026_*.csv`) | No | TenneT publishes them but states no reuse licence. Rebuilt by `extract_mvz` |
+| Elia CRM extracts (`data/processed/elia_*.csv`) | No | Elia terms unclear and the site blocks scripts. Rebuilt by `extract_elia` |
+| ERAA 2025, PECD, KNMI, MFFBAS raw files | No | Large. Fetched by `download` |
+| ElaadNL exports | No | Generator terms do not cover redistribution |
+| Capacity map, OPSD, Energy-Charts, TDTR (`data/raw/reused/`) | No | Mixed or unclear terms |
+| Saved news pages (`data/raw/web/`) and copied article text | No | Copyright |
+
+The dashboard reads only `results/`. It needs none of the uncommitted files.
+
+## Known gaps
+
+See the Phase 1 report in `docs/phase1_inventory.md`.

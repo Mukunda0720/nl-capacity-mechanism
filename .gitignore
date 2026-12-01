@@ -1,0 +1,26 @@
+# raw downloads are fetched by `python -m src.io.download`; only small processed files are committed
+data/raw/**/*.zip
+data/raw/**/*.pdf
+data/raw/**/*.docx
+data/raw/eraa2025/
+data/raw/mvz2026_datasets/
+data/raw/profiles/p20*/
+data/raw/knmi/*.txt
+data/processed/text/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/raw/elia/
+# saved news pages are kept locally for the record but not republished
+data/raw/web/
+data/interim/
+# redistribution unclear: regenerate with the scripts in src/io (see DATA_SOURCES.md, "Rebuild the data")
+data/processed/mvz2026_*.csv
+data/processed/elia_*.csv
+data/raw/elaad/
+data/raw/reused/
+data/raw/checksums.json
+# local run logs and tool config
+results/run.log
+results/*_run.txt
+.claude/
