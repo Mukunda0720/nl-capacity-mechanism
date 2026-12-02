@@ -175,6 +175,19 @@ streamlit run app/streamlit_app.py
 The dashboard reads only `results/`, so it runs from a fresh clone without raw data. That is how it runs on
 Streamlit Community Cloud. Set the main file path to `app/streamlit_app.py`.
 
+## Reproduce
+
+A fresh clone runs every dashboard page and most tests. Some tests need local copies of public files that we may
+not redistribute. They skip with a reason that names the missing file, and they run once the file is rebuilt.
+
+| Tests | Local file | How to obtain it |
+|---|---|---|
+| `test_dc_demand.py`, `test_adequacy.py`, `test_step_rule_equals_price_share[0.28]`, `test_cost_at_mvz_high_does_not_depend_on_bid_rule` | `data/processed/mvz2026_capacity.csv` and the other `mvz2026_*.csv` | Download the MVZ 2026 dataset zip and the October 2026 corrigendum from TenneT's MVZ 2026 publication page (`python -m src.io.download` fetches both), then run `python -m src.io.extract_mvz` |
+| `test_dc_demand.py`, `test_full_netting_removes_most_of_the_over_forecast` | `data/raw/reused/capaciteitskaart_tennet_afname_2026-11-20.csv` | Export the TenneT demand layer from the public capacity map at capaciteitskaart.netbeheernederland.nl. Our snapshot was read on 20 November 2026, so a later export can differ |
+| `test_adequacy.py`, two household-flexibility tests in `test_phase4.py` | ERAA 2025 demand and PECD files, MFFBAS profiles | `python -m src.io.download --large`, then `python -m src.io.extract_eraa` |
+
+DATA_SOURCES.md ("Rebuild the data") gives every step and the licence of each source.
+
 ## Repository
 
 ```

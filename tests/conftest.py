@@ -19,6 +19,11 @@ NEEDS = {
     "test_dc_demand.py": (MVZ, MAP),
     "test_hp_shift_keeps_energy_and_lowers_winter_peak": (ERAA,),
     "test_battery_never_raises_offtake": (ERAA, PROFILES),
+    # bid-rule sweeps rebuild the supply curve from the MVZ extracts, the saved curve covers only the default rule
+    "test_step_rule_equals_price_share[0.28]": (MVZ,),
+    "test_cost_at_mvz_high_does_not_depend_on_bid_rule": (MVZ,),
+    # the new-site load of MVZ high comes from the capacity map snapshot
+    "test_full_netting_removes_most_of_the_over_forecast": (MAP,),
 }
 
 
@@ -28,4 +33,4 @@ def pytest_collection_modifyitems(config, items):
             if key in (item.fspath.basename, item.name):
                 missing = [p.name for p in paths if not p.exists()]
                 if missing:
-                    item.add_marker(pytest.mark.skip(reason=f"input not in repo, rebuild first: {missing}"))
+                    item.add_marker(pytest.mark.skip(reason=f"local file not in repo, rebuild first: {missing}"))
