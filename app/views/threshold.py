@@ -17,7 +17,7 @@ def render() -> None:
                 f"about {float(t.loc[0.25]):.1f} to {float(t.loc[0.0]):.1f} TWh in 2030", robust="threshold")
     st.caption("The trigger rests only on TenneT's two runs and the identity below. CBS measured 5.7 TWh in 2025. "
                "The lower end applies if a quarter of MVZ's 'Datacenters & ICT' growth is ICT, the upper end if none "
-               "is. TenneT holds that split.")
+               "is. If a split of this category is published, it would settle the question.")
     overview.cbs_gauge()
 
     st.subheader("Room left on our model")

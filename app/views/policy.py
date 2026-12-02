@@ -160,8 +160,8 @@ def _volume(case: str, design: str, new_t1: bool) -> None:
                   "hh_saving_r3": "%.1f"})])
     ui.caveats(["Exploratory: the euros depend on our public supply curve.",
                 "T-1 buys from existing units left at T-4 at their own costs. Market power at T-1 would raise the "
-                "baseline's cost. On the baseline an owner is pivotal in 22% to 81% of coordinated draws, depending on the "
-                "plant list. Once the top-up is sized to the evidence, in at most 9%.",
+                "baseline's cost. On the baseline an owner is pivotal in 20% to 80% of coordinated draws, depending on the "
+                "plant list. Once the top-up is sized to the evidence, in at most 8%.",
                 "New short-lead resources at T-1 are priced at net CONE (working assumption)."])
 
 

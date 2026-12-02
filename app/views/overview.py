@@ -52,7 +52,8 @@ def cbs_gauge() -> None:
                    f"On our model as published the need stays at zero if none of the category is ICT, and returns "
                    f"in {n0:.0%} of draws if a quarter is. Corrected for the back-test error (light bar, P10 to P90 "
                    f"{b10:.1f} to {b90:.1f} TWh), it returns in {n25:.0%} of draws if a quarter is ICT and in "
-                   f"{n00:.0%} if none is. The split of that category decides it, and TenneT holds it. "
+                   f"{n00:.0%} if none is. The split of that category decides it. "
+                   f"If a split of this category is published, it would settle the question. "
                    f"Room left on our model before the need returns (Conditional): {ui.rng(x25, x0, 'MW')}.")
 
 

@@ -49,10 +49,12 @@ def test_newsvendor_closed_form_matches_simulation():
 
 
 def test_t1_never_beats_perfect_foresight():
+    # Draws inside the closing-gas block, below the step to new build at the end of the fleet (17.26 GW derated).
+    # Across that step a split purchase can beat one auction through segmentation, which is a separate effect.
     rng = np.random.default_rng(2)
-    v = 17 + rng.normal(0, 0.3, 2000)
+    v = 16.5 + rng.normal(0, 0.3, 2000)
     m = pr.Market()
-    ec = pr.expected_cost(np.arange(15.0, 19.0, 0.05), v, m)
+    ec = pr.expected_cost(np.arange(14.5, 18.5, 0.05), v, m)
     perfect = float(np.mean(v * pr.clear(v, m)[0]))
     assert ec.total.min() >= perfect - 1e-6
 

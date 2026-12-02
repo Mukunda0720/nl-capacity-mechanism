@@ -88,6 +88,8 @@ def deratings(source: str = "mvz", year: int = 2030) -> dict[str, float]:
     for name, ftech, kinds, techs in (("Gas", "Gas", ["conventional"], ["Gas"]),
                                       ("Other", "Others", ["conventional"], ["Waste", "Other RES"]),
                                       ("Battery", "Battery", ["battery_gw"], None),
+                                      # MVZ publishes one firm figure for shedding and shifting together, so the
+                                      # 0.43 derating is the combined ratio. It is applied to explicit shedding only.
                                       ("DSR", "DSR", ["dsr_shed", "dsr_shift"], None)):
         s = {y: firm[(firm.year == y) & (firm.sector == ftech)].firm_gw.sum() / inst(y, kinds, techs) for y in (2028, 2035)}
         out[name] = s[2028] + (s[2035] - s[2028]) * (year - 2028) / 7
@@ -124,7 +126,10 @@ def supply_curve(m: Market) -> pd.DataFrame:
     rows = [("Nuclear", gw(["conventional"], ["Nuclear"]) * d["Nuclear"], 0.0),
             ("Waste and other RES", gw(["conventional"], ["Waste", "Other RES"]) * d["Other"], 0.0),
             ("Batteries", gw(["battery_gw"]) * d["Battery"], 0.0),
-            ("DSR", gw(["dsr_shed", "dsr_shift"]) * d["DSR"], DSR_FOM * (1 - m.r_exist))]
+            # Explicit DSR only: MVZ demand shedding (vraagafschakeling, 0.8 GW in 2030). MVZ demand shifting
+            # (vraagverschuiving: EVs, heat pumps, horticulture, data centres, 1.3 GW in 2030 in MVZ figure B3-3)
+            # is implicit, sits inside MVZ's demand modelling and so already inside TenneT's need. It does not bid.
+            ("DSR", gw(["dsr_shed"]) * d["DSR"], DSR_FOM * (1 - m.r_exist))]
     n = 47                                                  # 14.1 GW in 300 MW units
     fom = np.linspace(*GAS_FOM_RANGE, n)
     rows += [(f"Gas unit {k + 1}", gw(["conventional"], ["Gas"]) / n * d["Gas"], f * (1 - m.r_exist) / d["Gas"])
