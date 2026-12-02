@@ -162,9 +162,11 @@ def trigger() -> None:
     bt = pd.read_csv(RES / "v3_backtest_corrected.csv").set_index("correction").loc["mean"]
     c10, c50, c90 = (float(bt[f"dc_2030_p{k}"]) for k in (10, 50, 90))
     fig, ax = plt.subplots(figsize=(7.4, 3.3))
-    ax.axhspan(lo_t, hi_t, color=VERM_FILL, zorder=0)
-    ax.text(2018.1, (lo_t + hi_t) / 2, f"Trigger: the Dutch need returns above {lo_t:.1f} (ICT 25%)"
-            + chr(10) + f"to {hi_t:.1f} TWh (ICT 0%) in TenneT's coordinated run", va="center", fontsize=8,
+    ax.fill_between([2029, 2030.7], lo_t, hi_t, color=VERM_FILL, lw=0, zorder=0)
+    ax.annotate("", xy=(2029, (lo_t + hi_t) / 2), xytext=(2024.5, (lo_t + hi_t) / 2),
+                arrowprops=dict(arrowstyle="->", color=mf.VERMILLION, lw=1))
+    ax.text(2018.1, (lo_t + hi_t) / 2, f"2030 trigger: the Dutch need returns above {lo_t:.1f} (ICT 25%)"
+            + chr(10) + f"to {hi_t:.1f} TWh (ICT 0%) in TenneT's coordinated run", va="center", ha="left", fontsize=8,
             color=mf.VERMILLION)
     ax.fill_between(fan.year, fan.p10, fan.p90, color=mf.SKY, alpha=0.35, lw=0, label="Model P10 to P90")
     ax.plot(fan.year, fan.p50, color=mf.BLUE, lw=2.2, label="Model P50 (visible routes)")

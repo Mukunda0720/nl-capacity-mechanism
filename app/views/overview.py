@@ -79,7 +79,7 @@ def render() -> None:
     with c1, st.container(border=True, height="stretch"):
         st.markdown("**b. The identity**")
         st.markdown(ui.badge_md("threshold"))
-        st.metric("Only-NL need, delivery year", f"3.64 to {float(nc.only_nl.iat[0]):.2f} GW",
+        st.metric("Only-NL need, delivery year", f"falls from 3.64 to {float(nc.only_nl.iat[0]):.2f} GW",
                   help="At MVZ high, then at our median draw.")
         st.caption("1 MW of flat load equals 1 MW of perfectly firm capacity in TenneT's model, under transfer "
                    "limits and under flow-based coupling. It moves TenneT's published need with any demand level.")
@@ -99,9 +99,11 @@ def render() -> None:
     with c3, st.container(border=True, height="stretch"):
         st.markdown("**d. Policy options for data-centre load**")
         st.markdown(ui.badge_md("price"))
-        st.metric("Break-even value of lost computing", "EUR 46 / 13,800+ per MWh",
-                  help="Existing non-firm transport right (up to about 1,310 curtailed hours a year) against an "
-                       "adequacy-only interruptible contract (about 4 hours a year, a proposal).")
+        st.markdown("Break-even value of lost computing")
+        st.markdown("**Existing non-firm right:** EUR 46 per MWh  " + chr(10) +
+                    "**Adequacy-only contract:** EUR 13,800 to 14,700 per MWh",
+                    help="The existing right curtails up to about 1,310 hours a year. The adequacy-only "
+                         "interruptible contract, about 4 hours a year, is a proposal.")
         st.caption("The existing non-firm right is no adequacy product. An adequacy-only contract is the missing "
                    "product. Own firm capacity saves little in a coordinated Netherlands. A queue charge barely moves "
                    "the over-forecast cost.")

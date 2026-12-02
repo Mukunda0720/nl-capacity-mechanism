@@ -68,7 +68,7 @@ header-includes:
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_brief_trigger.png}
-\caption{The trigger to watch. CBS-measured data-centre use 2018 to 2025, our model's P50 and P10 to P90 on visible routes, the back-test-corrected 2030 band, the trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base. TWh a year.}
+\caption{The trigger to watch. CBS-measured data-centre use 2018 to 2025, our model's P50 and P10 to P90 on visible routes, the back-test-corrected 2030 band, the 2030 trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base. TWh a year.}
 \end{figure}
 
 \vfill
