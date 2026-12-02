@@ -76,6 +76,19 @@ def rng(a: float, b: float, unit: str) -> str:
     raise ValueError(unit)
 
 
+BID_NOTE = ("Euro ranges run from our default bid rule (first) to the Belgian-calibrated rule (second), so a range "
+            "can fall.")
+
+
+def bid(default: float, belgian: float, unit: str) -> str:
+    """A bid-rule range in fixed order, default first, Belgian-calibrated second. One value if both round the same."""
+    f = {"EUR M": lambda x: f"{x:,.0f}", "EUR": lambda x: f"{x:,.1f}", "%": lambda x: f"{x * 100:.0f}%",
+         "kEUR": lambda x: f"{x:,.0f}"}[unit]
+    a, b = f(default), f(belgian)
+    core = a if a == b else f"{a} to {b}"
+    return {"EUR M": f"EUR {core} M", "EUR": f"EUR {core}", "%": core, "kEUR": f"{core} kEUR/MW/yr"}[unit]
+
+
 # ------------------------------------------------------------------ glossary
 GLOSSARY = {
     "LOLE": "Loss of load expectation. The expected number of hours a year in which demand cannot be met. "
@@ -274,6 +287,7 @@ def results_zip() -> bytes:
 ROBUST = {
     "threshold": ("green", ":material/verified:", "Robust: built on TenneT's runs"),
     "demand": ("orange", ":material/rule:", "Conditional"),
+    "x": ("orange", ":material/rule:", "Conditional: measured from our median draw"),
     "households": ("blue", ":material/tune:", "Range: depends on tariff weights not yet public"),
     "price": ("gray", ":material/science:", "Exploratory: depends on our own supply curve"),
 }

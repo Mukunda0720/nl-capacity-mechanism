@@ -20,7 +20,10 @@ CISAF-compliant. Each finding carries a robustness tier (Robust, Conditional, Ra
 **1. The CBS trigger (Robust).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when
 CBS-measured data-centre use passes about **10.8 to 13.7 TWh** in 2030. CBS measured **5.7 TWh** in 2025. The
 trigger rests only on TenneT's runs and the identity below. On the routes visible in public data our model puts
-2030 use at 9.4 TWh. Corrected for its back-test error against CBS, the median is 11.7 TWh, inside the band.
+2030 use at 9.4 TWh. On our model as published, the Dutch need stays at zero if none of MVZ's
+'Datacenters & ICT' growth is ICT, and returns in only 6% of draws if a quarter is. Corrected for the back-test
+error, it probably returns if a quarter is ICT (70% of draws in 2030) and rarely if none is (4%). The split of
+that category decides it, and TenneT holds it.
 
 **2. The identity holds under flow-based coupling (Robust).** One MW of flat load equals one MW of perfectly firm
 capacity in TenneT's model, under transfer limits and under flow-based coupling. It turns TenneT's two published
@@ -29,14 +32,16 @@ runs into a capacity need for any demand level.
 **3. Forecast error under a CISAF-compliant auction (Range).** The Commission's target model sets the main
 auction at 75% to 90% of the target demand, so a T-1 auction is part of any compliant design. With 90% of MVZ high
 bought at T-4 and a T-1 top-up, forecast error costs consumers about **EUR 31 to 53 M** a year: the saving from
-sizing the top-up to the evidence instead of MVZ high (EUR 31 to 34 M coordinated, EUR 53 M only NL). The T-1
+sizing the top-up to the evidence instead of MVZ high (EUR 34 to 31 M coordinated, EUR 53 M only NL). The T-1
 share already absorbs most of the error. The step rule s/(s+f) explains when forecast error is expensive. The
-reference of buying all of MVZ high at T-4, with an over-forecast cost of EUR 53 to 195 M a year, shows what the
+reference of buying all of MVZ high at T-4, with an over-forecast cost of EUR 195 to 53 M a year, shows what the
 band protects against. T-1 market power matters more on the compliant baseline: with the top-up sized to MVZ high
 an owner is pivotal in 22% to 81% of draws, sized to the evidence in at most 9%.
 
 **4. Policy options for data-centre load (Exploratory).** Own firm capacity for new data centres, as in Ireland,
-does not pay in a coordinated Netherlands, because it buys MW the system does not need up to the trigger. The
+lowers consumer cost by EUR 41 to 48 M against the compliant baseline, mostly because TenneT stops buying for
+forecast load. Against a top-up already sized to the evidence it saves only EUR 2 to 12 M of system cost, because
+the coordinated need is zero on our model up to the trigger. If the need returns, it roughly breaks even. The
 existing non-firm transport right is no adequacy product (break-even EUR 46/MWh of lost computing). An
 adequacy-only interruptible contract is the missing product (break-even EUR 13,800 to 14,700/MWh). It does not
 exist in the Netherlands today. A queue charge cleans the queue but barely changes the over-forecast cost.
@@ -51,19 +56,19 @@ The design already protects consumers well. The study shows where the remaining 
 ## Headline: euros per household per year
 
 Coordinated case unless stated, delivery year 2029-30, pay-as-clear with sloped demand, no extra connections.
-Ranges run from our default bid rule to the Belgian-calibrated rule.
+Ranges run from our default bid rule (first) to the Belgian-calibrated rule (second), so a range can fall.
 
 | | R3 planned windows | R2 combined |
 |---|---|---|
 | **Compliant baseline** (90% of MVZ high at T-4, top-up to MVZ high), total EUR 359 to 498 M | **11.4 to 15.8** | **13.8 to 19.1** |
-| Saving from sizing the top-up to the evidence | 1.0 to 1.1 | 1.2 to 1.3 |
+| Saving from sizing the top-up to the evidence | 1.1 to 1.0 | 1.3 to 1.2 |
 | Only NL, compliant baseline, total EUR 672 M | 21.4 | 25.8 |
 | Reference only: 100% at T-4, not CISAF-compliant, total EUR 540 M | 17.2 | 20.7 |
 | Households' share of cost | 26.9% | 32.5% |
 
 Levers per household a year on the compliant baseline, R3 / R2 combined: home battery 3.0 to 4.2 / 5.3 to 7.4
 (for the household that owns it), smart EV charging 0.2 to 0.3 / 4.0 to 5.6, sizing the top-up to the evidence
-1.0 to 1.1 / 1.2 to 1.3 (for every household). A cap on existing units with the cost-based exception that CISAF
+1.1 to 1.0 / 1.3 to 1.2 (for every household). A cap on existing units with the cost-based exception that CISAF
 requires saves nothing.
 
 ## Methods

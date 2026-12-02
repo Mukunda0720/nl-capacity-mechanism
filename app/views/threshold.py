@@ -7,12 +7,23 @@ import streamlit as st
 
 import calc
 import ui
+from views import overview
 
 
 def render() -> None:
-    x25, x0 = calc.x_range("2030")
-    ui.headline("In TenneT's coordinated run, the Dutch 400 MW disappears unless new data-centre load passes about "
-                f"{ui.rng(x25, x0, 'MW')} by 2030", robust="threshold")
+    trig = ui.csv("v3_cbs_trigger.csv")
+    t = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share").cbs_trigger_twh
+    ui.headline("In TenneT's coordinated run, the Dutch 400 MW returns when CBS-measured data-centre use passes "
+                f"about {float(t.loc[0.25]):.1f} to {float(t.loc[0.0]):.1f} TWh in 2030", robust="threshold")
+    st.caption("The trigger rests only on TenneT's two runs and the identity below. CBS measured 5.7 TWh in 2025. "
+               "The lower end applies if a quarter of MVZ's 'Datacenters & ICT' growth is ICT, the upper end if none "
+               "is. TenneT holds that split.")
+    overview.cbs_gauge()
+
+    st.subheader("Room left on our model")
+    st.markdown(ui.badge_md("x") + " Threshold X is how much extra new data-centre load, beyond a draw of our "
+                "demand model, fits before the coordinated need returns. It is measured from our median draw, so it "
+                "is only as good as that model.")
     c = st.columns([2, 3, 1])
     with c[0]:
         ict = ui.control("seg", "ict", "Share of MVZ growth that is ICT", [0.0, 0.25], fmt=lambda v: f"{v:.0%}")
@@ -27,10 +38,15 @@ def render() -> None:
     xr = calc.x_row(year, ict)
     xa, xb = calc.x_range(year)
     nc = calc.need_curves(year, ict)
+    xc = calc.corrected_x(year, ict)
+    share_c = calc.corrected_need_share(year, ict)
     ui.metrics([
-        ("Threshold X, P50 (ICT share 25% to 0%)", ui.rng(xa, xb, "MW"), ui.tip("Threshold X")),
+        ("Room left, model as published (X, P50)", ui.mw(float(xr.x_p50)),
+         f"At ICT share {ict:.0%}. Across ICT shares 25% and 0%: {ui.rng(xa, xb, 'MW')}. " + ui.tip("Threshold X")),
+        ("Room left, back-test-corrected median", ui.mw(xc) if xc > 0 else "none: the need returns",
+         f"Draws scaled by the mean back-test error against CBS, ICT share {ict:.0%}. The coordinated need returns "
+         f"in {share_c:.0%} of corrected draws."),
         ("Only NL: Dutch need at P50", ui.gw(float(nc.only_nl.iat[0]), 1), "At 0 MW extra connections."),
-        ("Coordinated: Dutch need at P50", ui.gw(float(nc.coordinated.iat[0]), 1), "At 0 MW extra connections."),
     ])
 
     zero_end = float(nc[nc.coordinated <= 1e-9].extra_mw.max()) if (nc.coordinated <= 1e-9).any() else 0.0
@@ -47,13 +63,18 @@ def render() -> None:
     ui.end_label(fig, 1000, float(nc.only_nl.iat[-1]), "Only NL", ui.GREY)
     ui.end_label(fig, 1000, float(nc.coordinated.iat[-1]), "Coordinated", ui.BLUE)
     fig.add_annotation(x=xr.x_p50, y=0.4, ax=60, ay=-60, arrowhead=2, arrowcolor=ui.BLUE,
-                       text=f"X P50: {ui.mw(xr.x_p50)}<br>(band P10 to P90)", font=dict(color=ui.BLUE, size=13))
+                       text=f"Model as published: {ui.mw(xr.x_p50)}<br>(band P10 to P90)",
+                       font=dict(color=ui.BLUE, size=13))
+    fig.add_vline(x=max(xc, 0), line=dict(color=ui.VERMILLION, width=2, dash="dot"))
+    fig.add_annotation(x=max(xc, 0), y=1.3, ax=70, ay=-30, arrowhead=2, arrowcolor=ui.VERMILLION,
+                       text=("Back-test-corrected median: " + (ui.mw(xc) if xc > 0 else "need already returns")),
+                       font=dict(color=ui.VERMILLION, size=13), xanchor="left")
     fig.update_xaxes(title_text="Extra new data-centre load by 2030 (average MW)", range=[0, 1130])
     fig.update_yaxes(title_text="Dutch firm capacity to add (GW)", range=[0, 4.4])
-    ui.hero(fig, "Below X the coordinated need is zero. Alone, the Netherlands needs about "
+    ui.hero(fig, "Room left on our model before the coordinated need returns. Alone, the Netherlands needs about "
                  f"{ui.gw(float(nc.only_nl.iat[0]), 1)} either way",
             f"P50 Dutch firm capacity to add ({ylab}, GW) against extra new data-centre load by 2030 (MW). "
-            "Blue band: X from P10 to P90.",
+            "Blue band: X from P10 to P90 on the model as published. Dotted line: X for the back-test-corrected median.",
             "TenneT MVZ 2026 table 4-4 (0.4 and 3.7 GW), the identity, 10,000 data-centre draws.", height=420)
 
     a, b = st.columns([2, 3])

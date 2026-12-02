@@ -10,7 +10,7 @@ import ui
 from src import dashboard_model as dm
 
 RULES = [("Energy share", "R0 per kWh"), ("Planned tariff windows", "R3"),
-         ("Cost-reflective scarcity", "R2 combined"), ("NL single node", "R2 NL single node")]
+         ("Cost-reflective scarcity", "R2 combined"), ("Sensitivity, timing from the single-node model (unreliable)", "R2 NL single node")]
 
 
 def compliant_costs(s: dict, p: pd.Series) -> tuple[tuple[float, ...], str]:
@@ -31,7 +31,7 @@ def compliant_costs(s: dict, p: pd.Series) -> tuple[tuple[float, ...], str]:
 
 def two(f, costs) -> str:
     v = [f(c) for c in costs]
-    return ui.eur(v[0]) if len(v) == 1 or ui.eur(min(v)) == ui.eur(max(v)) else ui.rng(min(v), max(v), "EUR")
+    return ui.eur(v[0]) if len(v) == 1 else ui.bid(v[0], v[-1], "EUR")
 
 
 def render() -> None:
@@ -86,7 +86,7 @@ def render() -> None:
                            text=f"<b>{(b - a) * 100:+.1f} points</b>")
     moved = s2 - s3
     to = max(("other small users", "industry", "data centres"), key=lambda g: sh["R3"][g] - sh["R2 combined"][g])
-    ui.hero(fig, f"The planned windows move {ui.pct(moved, 1)} of the cost from households to {to}",
+    ui.hero(fig, f"The planned windows move {moved * 100:.1f} points of the cost from households to {to}",
             "Share of total capacity cost per group under each allocation rule (%). Point changes are for "
             "households, against the bar above.",
             "This study: ERAA 2025 demand and 36 weather years, MFFBAS profiles, ElaadNL, ACM tariff windows, "

@@ -175,6 +175,13 @@ def backtest_case(gaps_unused=None) -> pd.DataFrame:
                  share_above_trigger_low=float((x30 > t_lo).mean()), share_above_trigger_high=float((x30 > t_hi).mean()),
                  coord_need_mean_gw=float(need.mean()), coord_need_p50_gw=float(np.median(need)),
                  coord_need_p90_gw=float(np.percentile(need, 90)), share_coord_need_positive=float((need > 1e-9).mean()))
+        # share of draws in which the coordinated need returns, by ICT share and year (after Phase 5 review, item 1)
+        for ict in (0.0, 0.25):
+            for yr, x in ((2030, x30), ("DY2029-30", xdy)):
+                nd = vol.need_coordinated(vol.gap_gw(x, yr, ict))
+                tag = f"{yr}_ict{int(ict * 100)}"
+                r[f"share_need_{tag}"] = float((nd > 1e-9).mean())
+                r[f"mean_need_mw_{tag}"] = float(nd.mean() * 1000)
         for rule, rr in BID_RULES.items():
             m = pr.Market(pricing="sloped", r_exist=rr)
             sm = pr.summarise(pr.cost_split(g, "coordinated", m), "coordinated")

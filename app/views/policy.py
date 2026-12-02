@@ -31,9 +31,8 @@ DESIGN = {"sloped": "sloped", "stepped": "clear"}
 
 
 def _r(a: float, b: float, unit: str) -> str:
-    """Bid-rule range, or a single value when both ends round to the same figure."""
-    one = {"EUR M": ui.meur, "EUR": ui.eur, "%": ui.pct}[unit]
-    return one(a) if one(a) == one(b) else ui.rng(a, b, unit)
+    """Bid-rule range, default first and Belgian-calibrated second, or one value when both round the same."""
+    return ui.bid(a, b, unit)
 
 
 def _signed(a: float, b: float, unit: str) -> str:
@@ -42,7 +41,7 @@ def _signed(a: float, b: float, unit: str) -> str:
         return "falls by " + _r(-a, -b, unit)
     if a >= 0 and b >= 0:
         return "rises by " + _r(a, b, unit)
-    return f"changes by {a:+,.0f} to {b:+,.0f}" + (" M" if unit == "EUR M" else "")
+    return (f"changes by EUR {a:+,.0f} to {b:+,.0f} M" if unit == "EUR M" else f"changes by {a:+,.1f} to {b:+,.1f}")
 
 
 def _ends(df: pd.DataFrame, col: str) -> tuple[float, float]:
@@ -161,7 +160,8 @@ def _volume(case: str, design: str, new_t1: bool) -> None:
                   "hh_saving_r3": "%.1f"})])
     ui.caveats(["Exploratory: the euros depend on our public supply curve.",
                 "T-1 buys from existing units left at T-4 at their own costs. Market power at T-1 would raise the "
-                "baseline's cost. An owner is pivotal in 2% to 15% of coordinated draws.",
+                "baseline's cost. On the baseline an owner is pivotal in 22% to 81% of coordinated draws, depending on the "
+                "plant list. Once the top-up is sized to the evidence, in at most 9%.",
                 "New short-lead resources at T-1 are priced at net CONE (working assumption)."])
 
 
@@ -209,6 +209,9 @@ def _c2(case: str, design: str) -> None:
                              customdata=list(zip(lo, hi)),
                              hovertemplate=lab + ": EUR %{customdata[0]:,.0f} to %{customdata[1]:,.0f} M<extra></extra>"))
     fig.update_layout(barmode="group")
+    fig.add_annotation(x=C2_LAB["V3 existing backup counts"], y=max(max(t.y) for t in fig.data), yshift=28,
+                       showarrow=False, font=dict(size=12, color=ui.INK),
+                       text="Counting gensets as capacity needs a<br>permit change under Bal article 4.54")
     fig.update_yaxes(title_text="EUR M a year (top of bar: the higher bid-rule end)")
     ui.hero(fig, "Who saves and who pays, at the largest setting of each rule",
             "Bars show the higher end of the bid-rule range. Hover for both ends.",
@@ -218,10 +221,25 @@ def _c2(case: str, design: str) -> None:
                 "right (Staatscourant 2024, 23594) is a congestion product with up to 15% of hours curtailed, so its "
                 "break-even value of lost computing is about 46 EUR/MWh. An adequacy-only contract, curtailed about "
                 "4 hours a year, breaks even at about 13,800 to 14,700 EUR/MWh.")
+    o = ui.csv("v3_c2_firmness.csv")
+    o = o[(o.case == "coordinated") & (o.design == design) & (o.variant == "V1 bring your own firmness")
+          & (o.level == 1.0)]
+    k = ui.csv("v3_c2_firmness_corrected.csv")
+    k = k[(k.case == "coordinated") & (k.design == design)]
+    k1 = k[(k.variant == "V1 bring your own firmness") & (k.level == 1.0)]
+    kneed = float(k[(k.variant == "V3 existing backup counts") & (k.level == 0.0)].share_need_positive.iat[0])
+    ks = _ends(k1, "system_saving_cisaf_ev")
     ui.means([
-        "**Coordinated case.** The Dutch need is zero up to the CBS trigger, so own firm capacity buys MW the system "
-        "does not need. Most of the consumer saving comes from TenneT no longer buying for forecast load, which "
-        "sizing the top-up to the evidence achieves anyway.",
+        "**Coordinated case, our model as published.** Against the compliant baseline, consumer cost falls by "
+        f"{_r(*_ends(o, 'consumer_saving_cisaf'), 'EUR M')}, mostly because TenneT stops buying for forecast load. "
+        "Against a top-up already sized to the evidence, own firm capacity saves only "
+        f"{_r(*_ends(o, 'system_saving_cisaf_ev'), 'EUR M')} of system cost, because the coordinated need is zero "
+        "on our model up to the trigger.",
+        f"**If the need returns.** Corrected for the back-test error, with a quarter of MVZ's 'Datacenters & ICT' "
+        f"growth as ICT, the coordinated need returns in {kneed:.0%} of draws. Against the evidence-sized top-up, own "
+        f"firm capacity then cuts consumer cost by {_r(*_ends(k1, 'consumer_saving_cisaf_ev'), 'EUR M')}, and "
+        f"system cost {_signed(-ks[0], -ks[1], 'EUR M')} a year. It roughly breaks even for the system. "
+        "Source: results/v3_c2_firmness_corrected.csv.",
         "**Transfers are not savings.** What data centres pay instead of consumers is a transfer. Only the change in "
         "system resource cost is a saving.",
         "**Existing backup** is the cheapest MW, but under Bal article 4.54 an emergency genset keeps its emission "

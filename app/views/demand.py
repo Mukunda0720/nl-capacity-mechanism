@@ -8,6 +8,7 @@ import streamlit as st
 
 import calc
 import ui
+from src.backtest_demand import CBS_GWH
 
 
 def render() -> None:
@@ -123,17 +124,30 @@ def render() -> None:
             fig.add_annotation(x=2030, y=v30, ax=-90, ay=-10, arrowhead=2, arrowcolor=col,
                                text=(f"MVZ high: +{v30:.1f} TWh by 2030" if basis == "growth"
                                      else f"MVZ high: {v30:.1f} TWh in 2030"), font=dict(color=col, size=13))
-    cbs = paths[paths.scenario == "CBS actual"]
-    fig.add_trace(go.Scatter(x=cbs.year, y=cbs.twh - off, mode="markers", marker=dict(color=ui.INK, size=9),
-                             hovertemplate="CBS actual %{x}: %{y:.1f} TWh<extra></extra>"))
-    ui.end_label(fig, 2024, float(cbs.twh.iat[0] - off), "CBS actual", ui.INK, xshift=-70)
-    fig.update_xaxes(dtick=1, range=[2023.6, last + 1.3], title_text="Year")
+    bt = ui.csv("v3_backtest_corrected.csv").set_index("correction").loc["mean"]
+    add30 = extra * 8.76 / 1000
+    c10, c50, c90 = (float(bt[f"dc_2030_p{k}"]) + add30 - off for k in (10, 50, 90))
+    fig.add_trace(go.Scatter(x=[2030.3], y=[c50], mode="markers",
+                             marker=dict(color=ui.SKY, size=12, symbol="diamond", line=dict(color="white", width=2)),
+                             error_y=dict(type="data", symmetric=False, array=[c90 - c50], arrayminus=[c50 - c10],
+                                          color=ui.SKY, thickness=6, width=0),
+                             hovertemplate=f"Back-test-corrected 2030: P50 {c50:.1f} TWh (P10 {c10:.1f}, "
+                                           f"P90 {c90:.1f})<extra></extra>"))
+    cbs_y = sorted(y_ for y_ in CBS_GWH if 2018 <= y_ <= 2025)
+    cbs_v = np.array([CBS_GWH[y_] / 1000 for y_ in cbs_y]) - off
+    fig.add_trace(go.Scatter(x=cbs_y, y=cbs_v, mode="markers", marker=dict(color=ui.INK, size=9),
+                             hovertemplate="CBS measured %{x}: %{y:.1f} TWh<extra></extra>"))
+    ui.end_label(fig, 2018, float(cbs_v[0]), "CBS measured", ui.INK, xshift=8)
+    fig.update_xaxes(dtick=1, range=[2017.6, last + 1.3], title_text="Year")
     fig.update_yaxes(title_text=("Growth from 2025 (TWh a year)" if basis == "growth"
                                  else "Data-centre electricity use (TWh a year)"))
     ui.hero(fig, "Visible connection routes only: existing contracts, time-bound headroom, congested areas from 2034",
             ("Data-centre electricity use, " + ("growth from each source's own 2025 value" if basis == "growth"
                                                 else "levels (MVZ includes ICT, CBS counts data centres only)")
-             + ", TWh a year. This is a floor, not a forecast. The slider adds load, ramped in from 2027 to 2030."),
+             + ", TWh a year. This is a floor, not a forecast. The slider adds load, ramped in from 2027 to 2030. "
+               "Light blue diamond and bar: the model scaled by the mean back-test error against CBS, 2030 P50 "
+               "and P10 to P90. MVZ paths: published values for 2028 and 2030" + (", 2033 and 2035" if scen else "")
+             + " only, straight lines between."),
             "This study, 10,000 draws. MVZ 2026 'Datacenters & ICT'. CBS StatLine.", height=440)
 
     ps = calc.pool_sweep()

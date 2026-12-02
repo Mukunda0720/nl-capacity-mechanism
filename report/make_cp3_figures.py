@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import make_figures as mf  # noqa: E402  (style, colours, save)
 
 plt = mf.plt
@@ -133,8 +134,7 @@ def cisaf() -> None:
                     label="T-1 cost (default bids)" if i == 0 else None)
             ax.plot(b.total, i, "D", color=mf.ORANGE, ms=7, markeredgecolor="white",
                     label="Total, Belgian-calibrated bids" if i == 0 else None)
-            lo, hi = sorted([a.total, b.total])
-            txt = f"{lo:,.0f}" if round(lo) == round(hi) else f"{lo:,.0f} to {hi:,.0f}"
+            txt = f"{a.total:,.0f}" if round(a.total) == round(b.total) else f"{a.total:,.0f} to {b.total:,.0f}"
             ax.annotate(txt, (max(a.total, b.total), i), xytext=(8, 0), textcoords="offset points", va="center",
                         fontsize=8, color=mf.INK)
         ax.set_yticks(y, [n[1] for n in names], fontsize=8)
@@ -149,5 +149,42 @@ def cisaf() -> None:
     mf.save(fig, "fig_5_9_cisaf")
 
 
+def trigger() -> None:
+    """The CBS trigger for the brief: CBS 2018 to 2025, model fan, back-test-corrected band, trigger band, MVZ high."""
+    from src.backtest_demand import CBS_GWH
+    fan = pd.read_csv(RES / "dash_dc_fan.csv")
+    fan = fan[(fan.view == "visible") & (fan.year <= 2030)]
+    paths = pd.read_csv(RES / "dash_mvz_paths.csv")
+    hi = paths[(paths.scenario == "high") & (paths.year <= 2030)]
+    trig = pd.read_csv(RES / "v3_cbs_trigger.csv")
+    t = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share").cbs_trigger_twh
+    lo_t, hi_t = float(t.loc[0.25]), float(t.loc[0.0])
+    bt = pd.read_csv(RES / "v3_backtest_corrected.csv").set_index("correction").loc["mean"]
+    c10, c50, c90 = (float(bt[f"dc_2030_p{k}"]) for k in (10, 50, 90))
+    fig, ax = plt.subplots(figsize=(7.4, 3.3))
+    ax.axhspan(lo_t, hi_t, color=VERM_FILL, zorder=0)
+    ax.text(2018.1, (lo_t + hi_t) / 2, f"Trigger: the Dutch need returns above {lo_t:.1f} (ICT 25%)"
+            + chr(10) + f"to {hi_t:.1f} TWh (ICT 0%) in TenneT's coordinated run", va="center", fontsize=8,
+            color=mf.VERMILLION)
+    ax.fill_between(fan.year, fan.p10, fan.p90, color=mf.SKY, alpha=0.35, lw=0, label="Model P10 to P90")
+    ax.plot(fan.year, fan.p50, color=mf.BLUE, lw=2.2, label="Model P50 (visible routes)")
+    ax.errorbar([2030.25], [c50], yerr=[[c50 - c10], [c90 - c50]], fmt="D", color=mf.BLUE, mfc="white", ms=6,
+                elinewidth=5, ecolor=mf.SKY, capsize=0, label="Back-test-corrected 2030," + chr(10) + "P50 and P10 to P90")
+    ax.plot(hi.year, hi.twh, ":", marker="^", color=mf.MVZ_HIGH, ms=6, lw=1.2,
+            label="MVZ high growth on the CBS 2025 base" + chr(10) + "(published 2028 and 2030, lines between)")
+    ys = sorted(y for y in CBS_GWH if 2018 <= y <= 2025)
+    ax.plot(ys, [CBS_GWH[y] / 1000 for y in ys], "o", color=mf.INK, ms=5, label="CBS measured")
+    ax.set_xlim(2017.6, 2030.7)
+    ax.set_ylim(0, 21.5)
+    ax.set_xticks(range(2018, 2031, 2))
+    ax.set_ylabel("Data-centre use (TWh a year)")
+    ax.legend(loc="upper left", fontsize=7.5, ncol=2, columnspacing=1.2)
+    fig.tight_layout()
+    mf.save(fig, "fig_brief_trigger")
+
+
+VERM_FILL = (213 / 255, 94 / 255, 0, 0.16)
+
+
 if __name__ == "__main__":
-    c1(); c2(); c3(); c4(); cisaf()
+    c1(); c2(); c3(); c4(); cisaf(); trigger()

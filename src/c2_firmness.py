@@ -153,6 +153,31 @@ def run(gaps: np.ndarray, ns: dict) -> pd.DataFrame:
     return df
 
 
+def corrected_case() -> pd.DataFrame:
+    """C2 when the coordinated need comes back: draws scaled by the mean back-test error (src.checkpoint2_v3) and a
+    quarter of MVZ's 'Datacenters & ICT' growth read as ICT (WORKING). Writes results/v3_c2_firmness_corrected.csv."""
+    bt = pd.read_csv(RESULTS / "v3_backtest_corrected.csv").set_index("correction")
+    scale = float(bt.loc["mean", "scale"])
+    ns = new_site_mw()
+    # with a quarter of the category read as ICT, MVZ high's new data-centre load is lower by that quarter of growth
+    ict = {y: 0.25 * (vol.MVZ_HIGH_TWH[y] - vol.MVZ_REF_2025) * 1e6 / vol.H / 1e3 for y in ("DY2029-30", 2030)}
+    ns = dict(ns, new_dy=ns["new_dy"] * scale, new_30=ns["new_30"] * scale, twh_30=ns["twh_30"] * scale,
+              new_h_dy=max(ns["new_h_dy"] - ict["DY2029-30"], 0.0), new_h_30=max(ns["new_h_30"] - ict[2030], 0.0))
+    d = pd.read_csv(RESULTS / "volume_draws_dy2029_30.csv.gz")
+    gaps = vol.gap_gw(d.dc_twh.to_numpy() * scale, "DY2029-30", 0.25)
+    global LEVELS
+    keep = LEVELS
+    LEVELS = {"V1 bring your own firmness": (1.0,), "V2 adequacy-only interruptible contract (proposal)": (1.0,),
+              "V3 existing backup counts": (0.0, 0.5)}
+    try:
+        df = run(gaps, ns)
+    finally:
+        LEVELS = keep
+    df.insert(0, "demand_case", "back-test corrected (mean error), ICT share 25%")
+    df.to_csv(RESULTS / "v3_c2_firmness_corrected.csv", index=False)
+    return df
+
+
 def main() -> None:
     pd.set_option("display.width", 250)
     ns = new_site_mw()

@@ -1,4 +1,4 @@
-"""Page 0. Three findings in one minute."""
+"""Page 0. Five findings in two minutes."""
 from __future__ import annotations
 
 import plotly.graph_objects as go
@@ -41,125 +41,126 @@ def cbs_gauge() -> None:
         fig.update_yaxes(visible=False, range=[-0.15, 1.25])
         fig.update_xaxes(title_text="Data-centre electricity use (TWh a year)", range=[4, 21.5], title_font_size=12)
         _mini(fig, 190)
+        bt0 = ui.csv("v3_backtest_corrected.csv").set_index("correction")
+        n0 = float(bt0.loc["model as published", "share_need_2030_ict25"])
+        n25 = float(bt0.loc["mean", "share_need_2030_ict25"])
+        n00 = float(bt0.loc["mean", "share_need_2030_ict0"])
+        x25, x0 = calc.x_range("2030")
         st.caption(f"In TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured use passes "
-                   f"about {lo:.1f} to {hi:.1f} TWh in 2030. The light bar is the back-test-corrected P10 to P90 "
-                   f"({b10:.1f} to {b90:.1f} TWh). The trigger rests only on TenneT's runs and the identity.")
+                   f"about {lo:.1f} TWh in 2030 if a quarter of MVZ's 'Datacenters & ICT' growth is ICT, or "
+                   f"{hi:.1f} TWh if none is. The trigger rests only on TenneT's runs and the identity. "
+                   f"On our model as published the need stays at zero if none of the category is ICT, and returns "
+                   f"in {n0:.0%} of draws if a quarter is. Corrected for the back-test error (light bar, P10 to P90 "
+                   f"{b10:.1f} to {b90:.1f} TWh), it returns in {n25:.0%} of draws if a quarter is ICT and in "
+                   f"{n00:.0%} if none is. The split of that category decides it, and TenneT holds it. "
+                   f"Room left on our model before the need returns (Conditional): {ui.rng(x25, x0, 'MW')}.")
 
 
 def render() -> None:
     s = calc.state()
-    p = calc.current()
-    ui.headline("Three findings in one minute", ui.SCOPE)
+    ui.headline("Five findings in two minutes", ui.SCOPE)
+    st.caption(ui.BID_NOTE)
+    st.markdown("#### a. The trigger to watch")
     cbs_gauge()
-    ui.showing(ui.CASE_SHORT[s["case"]], ui.DESIGN_SHORT[s["design"]], ui.CAP_SHORT[s["cap"]],
-               ui.RULE_SHORT[s["rule"]], ui.POLICY_SHORT[s["policy"]], ui.extra_text(s["extra"]))
 
-    gap = calc.gap_p50(s["extra"], s["ict"])
-    price = p.cost / p.volume_gw
+    dc0 = dm.dc_twh(0)
+    e0 = dm.energy_shares(dc0)
+    s3, s2 = dm.shares("R3", dc0), dm.shares("R2 combined", dc0)
     cb = calc.compliant_baseline()
-    bill_c = calc.eur_range([calc.hh_eur(c, s["rule"]) for c in cb])
+    z = ui.csv("v3_cisaf_sizing.csv")
+    z = z[(z.design == "sloped") & z.t1_new & (z.t4_share == 0.9)]
+    sz_c = z[z.case == "coordinated"].set_index("bid_rule").saving_sizing
+    sz_n = z[z.case == "only NL"].set_index("bid_rule").saving_sizing
+    nc = calc.need_curves("DY2029-30", 0.0)
+    levs = [calc.lever_savings(c, "R3") for c in cb]
+    bat = calc.eur_range([x["Home battery (with PV)"] for x in levs])
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1, st.container(border=True, height="stretch"):
+        st.markdown("**b. The identity**")
+        st.markdown(ui.badge_md("threshold"))
+        st.metric("Only-NL need, delivery year", f"3.64 to {float(nc.only_nl.iat[0]):.2f} GW",
+                  help="At MVZ high, then at our median draw.")
+        st.caption("1 MW of flat load equals 1 MW of perfectly firm capacity in TenneT's model, under transfer "
+                   "limits and under flow-based coupling. It moves TenneT's published need with any demand level.")
+        if st.button("See why", key="why_b"):
+            st.switch_page(ui.PAGES["threshold"])
+    with c2, st.container(border=True, height="stretch"):
+        st.markdown("**c. Forecast error under a CISAF-compliant auction**")
+        st.markdown(ui.badge_md("price"))
+        st.metric("Saving from sizing the T-1 top-up to the evidence",
+                  ui.bid(float(sz_c["default"]), float(sz_c["Belgian-calibrated"]), "EUR M"),
+                  help="Coordinated case, a year, at equal reliability.")
+        st.caption(f"Only NL: {ui.meur(float(sz_n['default']))}. At most 90% of the target is bought at T-4, so the "
+                   "T-1 share already absorbs most of the forecast error. The 100%-at-T-4 reference shows what the "
+                   "band protects against.")
+        if st.button("See why", key="why_c"):
+            st.switch_page(ui.PAGES["policy"])
+    with c3, st.container(border=True, height="stretch"):
+        st.markdown("**d. Policy options for data-centre load**")
+        st.markdown(ui.badge_md("price"))
+        st.metric("Break-even value of lost computing", "EUR 46 / 13,800+ per MWh",
+                  help="Existing non-firm transport right (up to about 1,310 curtailed hours a year) against an "
+                       "adequacy-only interruptible contract (about 4 hours a year, a proposal).")
+        st.caption("The existing non-firm right is no adequacy product. An adequacy-only contract is the missing "
+                   "product. Own firm capacity saves little in a coordinated Netherlands. A queue charge barely moves "
+                   "the over-forecast cost.")
+        if st.button("See why", key="why_d"):
+            st.switch_page(ui.PAGES["policy"])
+    with c4, st.container(border=True, height="stretch"):
+        st.markdown("**e. Who pays**")
+        st.markdown(ui.badge_md("households"))
+        st.metric("Households' share of cost", ui.rng(s3["households"], s2["households"], "%"),
+                  help=f"Against {ui.pct(e0['households'])} of electricity use.")
+        st.caption(f"Households use {ui.pct(e0['households'])} of electricity. The scarcity rule moves an "
+                   "all-electric renter's bill more than anyone's battery does. A home battery saves its owner "
+                   f"{bat} a year under the planned windows.")
+        if st.button("See why", key="why_e"):
+            st.switch_page(ui.PAGES["households"])
+
+    ui.showing(ui.CASE_SHORT[s["case"]], ui.DESIGN_SHORT[s["design"]], ui.RULE_SHORT[s["rule"]],
+               ui.extra_text(s["extra"]), "CISAF-compliant baseline")
+    case = s["case"]
+    design = "stepped" if s["design"] == "stepped" else "sloped"
+    cbc = calc.compliant_baseline(case, design)
+    vol_c = calc.compliant_volume(case, design)
+    gap = calc.gap_p50(s["extra"], s["ict"])
+    price = [c / v for c, v in zip(cbc, vol_c)]
+    bill_c = calc.eur_range([calc.hh_eur(c, s["rule"]) for c in cbc])
     st.subheader("From a data-centre forecast to a household bill")
     ui.chain([
         ("1. Data-centre forecast", f"{gap:.2f} GW", "P50 data-centre demand in 2029-30 sits this far below MVZ "
                                                      "high, as flat load."),
-        ("2. Capacity volume", f"{p.volume_gw:.1f} GW", f"Derated firm capacity in the target "
-                                                         f"({ui.POLICY_SHORT[s['policy']]}). Under CISAF at most 90% "
-                                                         "of it is bought at T-4."),
-        ("3. Auction price", f"{price:.0f} kEUR/MW/yr", "Average paid per derated MW a year, on the reference of "
-                                                        "100% at T-4 (not CISAF-compliant), default bid rule."),
-        ("4. Household bill", f"{bill_c} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, excluding VAT. "
-                                                  "CISAF-compliant baseline, coordinated, default to "
-                                                  "Belgian-calibrated bid rule."),
+        ("2. Capacity volume", f"{vol_c[0]:.1f} GW", "Derated firm capacity bought by the compliant baseline: 90% "
+                                                     "of MVZ high at T-4 and a T-1 top-up to MVZ high."),
+        ("3. Auction price", ui.bid(price[0], price[1], "kEUR"), "Average paid per derated MW a year, compliant "
+                                                                  "baseline."),
+        ("4. Household bill", f"{bill_c} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, excluding VAT."),
     ])
-    st.caption("The household bill is the compliant baseline: 90% of MVZ high at T-4 and a T-1 top-up to MVZ high. "
-               "Steps 1 to 3 follow the preset in the sidebar. Buying more lifts the clearing price on every MW. "
-               "The allocation rule then decides the household's share.")
+    st.caption("Steps 2 to 4 use the CISAF-compliant baseline for the case and design in the sidebar"
+               + (" (pay-as-bid has no compliant run, so the sloped design is shown)" if s["design"] == "bid" else "")
+               + ". Buying more lifts the clearing price on every MW. The allocation rule then decides the "
+               "household's share.")
 
-    nd = calc.needs(0.0)
-    x25, x0 = calc.x_range("2030")
-    dc0 = dm.dc_twh(0)
-    e0 = dm.energy_shares(dc0)
-    s3, s2 = dm.shares("R3", dc0), dm.shares("R2 combined", dc0)
     base_p = ui.policy("coordinated", "sloped", "none", 0.0, dm.POLICIES[0], 0)
-    base_hh = calc.eur_range([dm.eur_archetype(c, "R3", dc0, dm.archetypes()[0]) for c in calc.compliant_baseline()])
-
-    c1, c2, c3 = st.columns(3)
-    with c1, st.container(border=True):
-        st.markdown(ui.badge_md("demand"))
-        st.markdown(f"**MVZ high needs either about {ui.mw(nd['high'])} of new connections by 2030 or the existing "
-                    "contracted capacity filling faster than the CBS trend.**")
-        st.metric("New load needed for MVZ high, 2030", ui.mw(nd["high"]))
-        fig = go.Figure(go.Bar(y=["Visible", "Needed"], x=[nd["headroom"], nd["high"]], orientation="h",
-                               marker_color=[ui.BLUE, ui.MVZ_HIGH], text=[ui.mw(nd["headroom"]), ui.mw(nd["high"])],
-                               textposition="outside", textangle=0, cliponaxis=False,
-                               hovertemplate="%{y}: %{x:,.0f} MW<extra></extra>"))
-        fig.update_xaxes(visible=False, range=[0, nd["high"] * 1.6])
-        _mini(fig)
-        ps = calc.pool_sweep()
-        st.caption(f"Beyond growth existing contracts already cover. Visible routes are the floor. A 2.1 to 3.0 GW "
-                   f"contracted pool adds {ui.rng(ps.existing_growth_2030_mw_p50.iloc[1], ps.existing_growth_2030_mw_p50.iloc[-1], 'MW')} "
-                   "at the CBS pace. P50 of 10,000 draws.")
-        if st.button("See why", key="why1"):
-            st.switch_page(ui.PAGES["demand"])
-    with c2, st.container(border=True):
-        st.markdown(ui.badge_md("threshold"))
-        st.markdown("**The Dutch 400 MW in TenneT's coordinated run depends on data-centre demand.**")
-        st.metric("Threshold X, P50 (ICT share 25% to 0%)", ui.rng(x25, x0, "MW"), help=ui.tip("Threshold X"))
-        nc = calc.need_curves("2030", 0.0)
-        fig = go.Figure(go.Scatter(x=nc.extra_mw, y=nc.coordinated * 1000, mode="lines",
-                                   line=dict(color=ui.BLUE, width=3),
-                                   hovertemplate="%{x:,.0f} MW extra: Dutch need %{y:,.0f} MW<extra></extra>"))
-        fig.update_xaxes(title_text="Extra new DC load by 2030 (MW)", title_font_size=12)
-        fig.update_yaxes(title_text="Dutch need (MW)", title_font_size=12)
-        _mini(fig, 150)
-        st.caption("Coordinated case, P50 Dutch need. It stays at zero until X.")
-        if st.button("See why", key="why2"):
-            st.switch_page(ui.PAGES["threshold"])
-    with c3, st.container(border=True):
-        st.markdown(ui.badge_md("households"))
-        st.markdown(f"**Households use {ui.pct(e0['households'])} of electricity but would pay "
-                    f"{ui.rng(s3['households'], s2['households'], '%')} of the cost.**")
-        st.metric("Households' share of cost", ui.rng(s3["households"], s2["households"], "%"))
-        rows = [("Energy", e0), ("Planned windows", s3), ("Cost-reflective", s2)]
-        fig = go.Figure()
-        for g, col in ui.GROUPS.items():
-            fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[1][g] for r in rows], orientation="h", name=g,
-                                 marker=dict(color=col if g == "households" else ui.LIGHT_GREY,
-                                             line=dict(color="white", width=1)),
-                                 text=[ui.pct(r[1][g]) if g == "households" else "" for r in rows],
-                                 textposition="inside", insidetextanchor="start", textangle=0,
-                                 constraintext="none",
-                                 hovertemplate=f"{g}: " + "%{x:.0%}<extra></extra>"))
-        fig.update_layout(barmode="stack")
-        fig.update_xaxes(visible=False, range=[0, 1])
-        _mini(fig)
-        st.caption(f"About {base_hh} a year for a household without heat pump or EV, on the compliant baseline "
-                   "from the default to the Belgian-calibrated bid rule. The average includes heat pumps and EVs.")
-        if st.button("See why", key="why3"):
-            st.switch_page(ui.PAGES["households"])
-
-    levs = [calc.lever_savings(c, "R3") for c in calc.compliant_baseline()]
-    bat = calc.eur_range([x["Home battery (with PV)"] for x in levs])
     sev = calc.eur_range([x["Smart EV charging"] for x in levs])
-    z = ui.csv("v3_cisaf_sizing.csv")
-    sz = z[(z.case == "coordinated") & (z.design == "sloped") & z.t1_new & (z.t4_share == 0.9)].saving_sizing
     ui.means([
         f"**Volume setting.** {ui.badge_md('price')} Under the Commission's band a T-1 auction is mandatory. Sizing "
-        f"the T-1 top-up to the evidence instead of MVZ high saves {ui.rng(sz.min(), sz.max(), 'EUR M')} a year in the "
-        "coordinated case, from the Belgian-calibrated bid rule to our default. See the procurement policy page.",
+        "the T-1 top-up to the evidence instead of MVZ high saves "
+        f"{ui.bid(float(sz_c['default']), float(sz_c['Belgian-calibrated']), 'EUR M')} a year in the coordinated "
+        "case. See the procurement policy page.",
         f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every "
         "MW. The step rule says when that is expensive. On the reference of 100% at T-4 (not CISAF-compliant) the "
         f"price effect is {ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost at our default bid "
         "rule. Under the compliant baseline a cap with the cost-based exception saves nothing.",
-        f"**Tariff design.** {ui.badge_md('households')} The planned windows move {ui.pct(s2['households'] - s3['households'], 1)} of the cost "
-        f"from households to other small users. Under them a home battery saves {bat} a year for the household "
-        f"that owns it, smart EV charging only {sev}. Both on the compliant baseline.",
+        f"**Tariff design.** {ui.badge_md('households')} The planned windows move "
+        f"{(s2['households'] - s3['households']) * 100:.1f} points of the cost from households to other small users. "
+        f"Under them a home battery saves {bat} a year for the household that owns it, smart EV charging only {sev}.",
     ])
     ui.caveats([
         "The finding cards use the default view (coordinated, pay-as-clear with sloped demand, no cap, "
-        "0 MW extra connections). The chain above follows the preset in the sidebar.",
-        "Euros exclude VAT. Costs are means over 2,000 of the 10,000 data-centre draws.",
-        "Over-forecast cost is shown at 0 MW extra connections (the floor). It is close to zero above about 500 MW.",
-        "Euro ranges run from our default bid rule to the Belgian-calibrated rule.",
+        "0 MW extra connections). The chain above follows the sidebar.",
+        "Euros exclude VAT. Costs are means over the data-centre draws (Monte Carlo draws of data-centre demand).",
+        ui.BID_NOTE,
     ])
     ui.about()

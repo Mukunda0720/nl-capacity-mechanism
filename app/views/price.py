@@ -48,12 +48,13 @@ def render() -> None:
     ws = calc.width_saving(case, cap)
     z = ui.csv("v3_cisaf_sizing.csv")
     z = z[(z.case == case) & (z.design == ("sloped" if design == "sloped" else "clear")) & z.t1_new
-          & (z.t4_share == 0.9)].saving_sizing
+          & (z.t4_share == 0.9)].set_index("bid_rule").saving_sizing
     st.info("This page explains the mechanism on the **reference of buying all of MVZ high at T-4, which is not "
             "CISAF-compliant**. It isolates the over-forecast cost and shows what the band protects against. "
             "Under the compliant baseline (90% at T-4, top-up to MVZ high at T-1) the remaining forecast cost is "
-            f"the saving from sizing the top-up to the evidence: {ui.rng(z.min(), z.max(), 'EUR M')} a year in this "
-            "case, from the Belgian-calibrated bid rule to our default. Euros on this page use the default bid rule. "
+            f"the saving from sizing the top-up to the evidence: "
+            f"{ui.bid(float(z['default']), float(z['Belgian-calibrated']), 'EUR M')} a year in this case, default "
+            "bid rule first and Belgian-calibrated second. Euros on this page use the default bid rule. "
             "The procurement policy page gives both ends.")
     floor_note = ("At 0 MW extra connections (the floor). " if extra == 0 else f"At {extra:,} MW extra. ") + \
         "It is close to zero above about 500 MW."
@@ -83,9 +84,9 @@ def render() -> None:
                              hovertemplate="%{x:.1f} GW: bid %{y:.1f} kEUR/MW/yr<extra></extra>"))
     fig.add_vline(x=q0, line=dict(color=ui.BLUE, width=2))
     fig.add_vline(x=q1, line=dict(color=ui.MVZ_HIGH, width=2, dash="dash"))
-    fig.add_annotation(x=q0, y=1.02, yref="paper", text=f"Own need, P50 draw: {q0:.1f} GW", showarrow=False,
+    fig.add_annotation(x=q0, y=1.02, yref="paper", text=f"Own need, P50 draw: target {sp['t_own']:.1f}, cleared {q0:.1f} GW", showarrow=False,
                        xanchor="right", font=dict(color=ui.BLUE, size=13))
-    fig.add_annotation(x=q1, y=1.02, yref="paper", text=f"Bought: {q1:.1f} GW", showarrow=False, xanchor="left",
+    fig.add_annotation(x=q1, y=1.02, yref="paper", text=f"Bought for MVZ high: target {sp['t_b']:.1f}, cleared {q1:.1f} GW", showarrow=False, xanchor="left",
                        font=dict(color=ui.MVZ_HIGH, size=13))
     fig.update_xaxes(title_text="Derated firm capacity (GW)", range=[max(0, q0 - 8), xs[-1]])
     fig.update_yaxes(title_text="Price (kEUR per derated MW a year)", range=[0, max(ys.max(), p1) * 1.12])
@@ -93,7 +94,9 @@ def render() -> None:
     ttl = (f"The price effect is {ui.pct(share)} of the over-forecast cost" if share is not None
            else "At this connection level there is almost no over-forecast cost")
     ui.hero(fig, ttl, "Supply curve (bids, kEUR per derated MW a year) against derated firm capacity (GW). Lines: "
-                      "the P50 draw's own need and the volume bought. Prices are averages paid per MW"
+                      "the P50 draw's own need and the volume bought, delivery year 2029-30. Target is the volume asked for. "
+                      "Cleared is what the sloped demand curve buys, which runs past the target while the price is "
+                      "below net CONE. Prices are averages paid per MW"
                       + (" (pay-as-bid pays each bid)." if design == "bid" else "."),
             "MVZ 2026 fleet and shortage contributions, Elia CRM fixed costs, ERAA 2025 CONE. P50 draw.", height=430)
 

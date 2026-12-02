@@ -70,7 +70,7 @@ def supply_points(design: str, cap: str, ict: float, pol: str, extra: int, case:
     q_own, c_own = pr.settle(np.array([need]), m)
     q_b, c_b = pr.settle(np.array([max(vp, need)]), m)
     s = pr.supply_curve(m)
-    return dict(q_own=float(q_own[0]), p_own=float(c_own[0] / q_own[0]), q_b=float(q_b[0]),
+    return dict(t_own=need, t_b=max(vp, need), q_own=float(q_own[0]), p_own=float(c_own[0] / q_own[0]), q_b=float(q_b[0]),
                 p_b=float(c_b[0] / q_b[0]), curve=s[["gw", "bid", "cum_gw"]].copy(), net_cone=float(pr.net_cone(m)))
 
 
@@ -129,6 +129,32 @@ def compliant_baseline(case: str = "coordinated", design: str = "sloped") -> tup
 
 
 def eur_range(vals) -> str:
-    """EUR per household range, one number when both ends round the same."""
-    lo, hi = min(vals), max(vals)
-    return ui.eur(lo) if ui.eur(lo) == ui.eur(hi) else f"EUR {lo:,.1f} to {hi:,.1f}"
+    """EUR per household, default bid rule first and Belgian-calibrated second."""
+    return ui.bid(vals[0], vals[-1], "EUR")
+
+
+def compliant_volume(case: str = "coordinated", design: str = "sloped") -> tuple[float, float]:
+    """Mean GW bought by the compliant baseline (T-4 plus T-1, existing and new), default and Belgian-calibrated."""
+    d = ui.csv("v3_cisaf_policies.csv")
+    d = d[(d.case == case) & (d.design == ("sloped" if design == "sloped" else "clear")) & d.t1_new
+          & (d.policy == "MVZ high target, 90.0% at T-4, top-up to MVZ high")].set_index("bid_rule")
+    tot = d.t4_gw + d.t1_gw + d.t1_new_gw
+    return float(tot["default"]), float(tot["Belgian-calibrated"])
+
+
+def corrected_x(year: str, ict: float) -> float:
+    """Threshold X (MW) for the back-test-corrected median draw. Negative: the need has already returned."""
+    bt = ui.csv("v3_backtest_corrected.csv").set_index("correction")
+    scale = float(bt.loc["mean", "scale"])
+    d = dm.draws()
+    x = d.dc_2030_twh.to_numpy() if year == "2030" else d.dc_twh.to_numpy()
+    yr = 2030 if year == "2030" else "DY2029-30"
+    gap = float(np.median(vol.gap_gw(x * scale, yr, ict)))
+    return (gap - vol.COORD_NL_GW) * 1000
+
+
+def corrected_need_share(year: str, ict: float) -> float:
+    """Share of back-test-corrected draws in which the coordinated need returns."""
+    bt = ui.csv("v3_backtest_corrected.csv").set_index("correction")
+    tag = f"{'2030' if year == '2030' else 'DY2029-30'}_ict{int(ict * 100)}"
+    return float(bt.loc["mean", f"share_need_{tag}"])
