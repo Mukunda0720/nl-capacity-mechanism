@@ -22,6 +22,8 @@ from src import dashboard_model as dm  # noqa: E402
 RES = ROOT / "results"
 REPO_URL = "https://github.com/Mukunda0720/nl-capacity-mechanism"
 LINKEDIN_URL = "https://www.linkedin.com/in/mukunda-badarinath-79b282213"
+BRIEF_URL = f"{REPO_URL}/raw/main/report/brief.pdf"
+REPORT_URL = f"{REPO_URL}/raw/main/report/report.pdf"
 SCOPE = ("A transparent public study built on TenneT's published MVZ 2026 runs and public data. "
          "Not a substitute for TenneT's own models.")
 
@@ -390,5 +392,6 @@ def chain(boxes: list[tuple[str, str, str]], cls: str = "chain") -> None:
 def about() -> None:
     with st.container(border=True):
         st.markdown(f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
-                    f"Built from public data only. [Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
+                    f"Built from public data only. [Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
+                    f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
                     "Comments welcome.")

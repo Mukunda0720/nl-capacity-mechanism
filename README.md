@@ -8,8 +8,11 @@ models. All data is public. Euros are per year and exclude VAT unless stated.
 Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https://github.com/Mukunda0720/nl-capacity-mechanism. Author: Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft), December 2026.
 [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments welcome.
 
-**Full study report (PDF, about 117 pages):** [report/report.pdf](report/report.pdf). Source in
-[report/report.md](report/report.md), rebuilt with `python report/build.py`.
+**Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
+
+**Full report:** report/report.pdf, 119 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
+unreliable for these files, so the download links are the safe route.
 
 Every euro figure runs from our default bid rule to a rule calibrated to Belgian bids. Costs are the
 CISAF-compliant baseline unless labelled as the reference of buying all of MVZ high at T-4, which is not
