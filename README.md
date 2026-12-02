@@ -10,7 +10,7 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full report:** report/report.pdf, 119 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full report:** report/report.pdf, 121 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
@@ -52,7 +52,8 @@ exist in the Netherlands today. A queue charge cleans the queue but barely chang
 **5. Who pays (Range).** Households use **23%** of electricity and would pay **27% to 33%**. On the compliant
 baseline the average household pays **EUR 11.0 to 15.3** a year excluding VAT (EUR 20.8 only NL). The scarcity
 rule changes an all-electric renter's bill (EUR 7.5 to 10.4) more than anyone's battery does. A home battery saves
-its owner EUR 2.9 to 4.1 a year under the planned windows, smart EV charging EUR 0.2.
+its owner EUR 2.9 to 4.1 a year under the planned windows, smart EV charging EUR 0.2, so on its own the capacity
+charge is a weak signal for household flexibility. Under the cost-reflective rule smart charging earns EUR 3.9 to 5.4.
 
 The design already protects consumers well. The study shows where the remaining choices lie.
 
@@ -67,7 +68,7 @@ Ranges run from our default bid rule (first) to the Belgian-calibrated rule (sec
 | Saving from sizing the top-up to the evidence | 1.1 to 1.0 | 1.3 to 1.2 |
 | Only NL, compliant baseline, total EUR 653 M | 20.8 | 25.1 |
 | Reference only: 100% at T-4, not CISAF-compliant, total EUR 522 M | 16.6 | 20.0 |
-| Households' share of cost | 26.9% | 32.5% |
+| Households' share of cost | 27.0% | 32.5% |
 
 Levers per household a year on the compliant baseline, R3 / R2 combined: home battery 2.9 to 4.1 / 5.1 to 7.1
 (for the household that owns it), smart EV charging 0.2 / 3.9 to 5.4, sizing the top-up to the evidence
@@ -90,10 +91,10 @@ The study runs as one pipeline (`src/pipeline.py`).
    probability on the combined NL, BE, DE, GB and DK residual load, scaled to the MVZ 2030 high LOLE of 10.8 h. The
    NL single node is a sensitivity.
 4. **Procurement (`src/procurement.py`).** A supply curve from the MVZ 2026 fleet and shortage contributions, Elia
-   CRM fixed costs and ERAA 2025 CONE (net-CONE 60.2 kEUR/MW). The demand-response block holds only explicit demand
-   shedding (0.8 GW installed in 2030). MVZ's implicit demand shifting (EVs, heat pumps, horticulture and data
+   CRM fixed costs and ERAA 2025 CONE (net-CONE 60.2 kEUR/MW). The demand-response block holds only MVZ's demand
+   shedding (0.8 GW installed in 2030). MVZ's demand shifting (EVs, heat pumps, horticulture and data
    centres, 1.3 GW in 2030 and 2.0 GW in 2035, MVZ 2026 Figure B3-3) is already netted in MVZ's demand and so in
-   TenneT's need, and is left out of the curve. Three pricing designs: pay-as-clear with stepped
+   TenneT's need, and is left out of the curve. We call it implicit demand response for that reason. Three pricing designs: pay-as-clear with stepped
    supply, pay-as-clear with a sloped demand curve (default), and truthful pay-as-bid. An optional cap for existing
    units at 25 or 30 kEUR/MW. Newsvendor and T-4/T-1 policies.
 5. **Allocation (`src/allocation.py`).** Rules R0 (per kWh), R1 (top 100 hours), R2 (scarcity weights) and R3 (ACM
@@ -130,7 +131,7 @@ every MW is then paid net-CONE.
 **Item 7.** Elia's site refuses scripts, so the six Elia auction PDFs must be saved by hand. The ElaadNL profiles
 are exports from its online generator. See "Rebuild the data" in `DATA_SOURCES.md`.
 
-Tests: `python -m pytest` runs 69 tests, including every dashboard page headless. Tests that need raw data skip when it is missing.
+Tests: `python -m pytest` runs 291 tests, including every dashboard page headless. Tests that need raw data skip when it is missing.
 
 ## Limits
 
@@ -139,8 +140,10 @@ Tests: `python -m pytest` runs 69 tests, including every dashboard page headless
 - **MVZ correction.** TenneT corrected the MVZ 2026 on 9 October 2026. The corrigendum re-ran only the European
   variant. The 2035 only-NL run (15.1 GW) and the 2028 and 2035 shortage contributions predate it, so 2035 is left
   out. The 2030 runs used here are unchanged.
-- **Reliability standard.** With these inputs the cost-based standard (CONE divided by VoLL) comes out near 1 hour,
-  not 4. If the 2027 standard tightens, the volume effect would be far larger than the data-centre effect.
+- **Reliability standard.** The 4-hour norm is de facto and the government still has to set it formally. With these
+  inputs net CONE divided by VoLL is about 0.9 hours, but both may have risen since their published values. With a
+  new-OCGT investment cost 30% to 50% higher the ratio is 1.0 to 1.2 hours and the only-NL compliant cost rises by
+  EUR 12 to 19 M (`src/cone_sensitivity.py`). The economic standard is uncertain, and every volume here is sized to 4 hours.
 - **Pay-as-bid is a lower bound.** It assumes truthful bids. Real bidders raise bids towards the expected price.
 - **Combined R2 and storage.** It does not model storage running empty in long cold, still spells across Europe.
   This may flatter the home battery.

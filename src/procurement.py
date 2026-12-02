@@ -60,16 +60,17 @@ class Market:
     cap_factor: float = 1.5     # SOURCED range 1.25-1.5: global price cap = net-CONE x factor (Guidehouse/Frontier 2026)
     d_a: float = 0.5            # WORKING: GW below target where the sloped demand curve reaches the global cap (point A)
     d_c: float = 0.5            # WORKING: GW above target where the sloped demand curve reaches zero (point C)
+    capex_scale: float = 1.0    # SENSITIVITY: multiplier on the ERAA 2025 new-OCGT investment cost (1.3 and 1.5 swept)
 
 
-def gross_cone() -> float:
-    """ERAA 2025 OCGT annuity plus fixed O&M, kEUR/MW/yr (installed)."""
+def gross_cone(capex_scale: float = 1.0) -> float:
+    """ERAA 2025 OCGT annuity plus fixed O&M, kEUR/MW/yr (installed). capex_scale multiplies the investment cost."""
     a = WACC / (1 - (1 + WACC) ** -OCGT_LIFE)
-    return (OCGT_CAPEX * a + OCGT_FOM)
+    return (OCGT_CAPEX * capex_scale * a + OCGT_FOM)
 
 
 def net_cone(m: Market) -> float:
-    return gross_cone() * (1 - m.rent_new) / (1 - OCGT_FOR)
+    return gross_cone(m.capex_scale) * (1 - m.rent_new) / (1 - OCGT_FOR)
 
 
 def deratings(source: str = "mvz", year: int = 2030) -> dict[str, float]:

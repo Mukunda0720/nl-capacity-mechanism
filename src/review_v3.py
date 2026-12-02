@@ -129,9 +129,11 @@ def value_of_information(gaps: np.ndarray) -> pd.DataFrame:
     """Value of perfect information (VOI) and of correcting the bias, per case, design and mothball rate.
 
     bias part      C_H - PF1          buying for MVZ high instead of each draw's own need (perfect foresight)
-    segmentation   PF1 - PF2          the same perfect foresight, split between T-4 and T-1
-    uncertainty    C_2 - PF2          two-stage under uncertainty minus two-stage with perfect foresight (= VOI)
+    segmentation   PF1 - PF2          perfect foresight in one auction minus perfect foresight in the same two-stage
+                                      design (each draw picks its own best T-4 target, meeting the standard)
+    uncertainty    C_2 - PF2          two-stage under uncertainty minus two-stage with perfect foresight
     saving C_H - C_2 = bias + segmentation - uncertainty.
+    uncertainty_free = C_2 - PF2_free (no standard on either side) and uncertainty_reliable are never negative.
     Equal reliability: the same terms with C_2 replaced by the cheapest two-stage policy that meets the standard in
     every draw (PF policies always meet it). 'No T-1' is the single-auction case (T-1 cannot top up)."""
     dec = pd.read_csv(RESULTS / "procurement_saving_decomposition.csv")
@@ -142,6 +144,7 @@ def value_of_information(gaps: np.ndarray) -> pd.DataFrame:
                          bias=d.c_h - d.pf1, segmentation=d.pf1 - d.pf2, uncertainty=d.c_2 - d.pf2,
                          c_2=d.c_2, c_2_share_meeting=d.c_2_share_meeting, saving=d.saving,
                          c_2_reliable=d.c_2_reliable, uncertainty_reliable=d.c_2_reliable - d.pf2,
+                         pf2_free=d.pf2_free, uncertainty_free=d.c_2 - d.pf2_free,
                          saving_reliable=d.saving_reliable,
                          voi_no_t1=d.single_reliable - d.pf1, newsvendor=d.newsvendor))
     return pd.DataFrame(rows)

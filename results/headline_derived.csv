@@ -1,0 +1,19 @@
+metric,bid_rule,rule,cost_meur,value
+lever_battery,default,R3,346.45597766111035,2.9285162121903823
+lever_heat_pump,default,R3,346.45597766111035,0.16536422923380023
+lever_smart_ev,default,R3,346.45597766111035,0.17654550625521637
+household_avg,default,R3,346.45597766111035,11.018290890957465
+lever_battery,default,R2 combined,346.45597766111035,5.146309407645017
+lever_heat_pump,default,R2 combined,346.45597766111035,1.6218059709833703
+lever_smart_ev,default,R2 combined,346.45597766111035,3.886406578408815
+household_avg,default,R2 combined,346.45597766111035,13.304228489856346
+renter_shift,default,R2 combined less R0,346.45597766111035,7.507550604308539
+lever_battery,Belgian-calibrated,R3,481.235052455215,4.067774100777423
+lever_heat_pump,Belgian-calibrated,R3,481.235052455215,0.22969458938700527
+lever_smart_ev,Belgian-calibrated,R3,481.235052455215,0.24522563165749744
+household_avg,Belgian-calibrated,R3,481.235052455215,15.30465091314811
+lever_battery,Belgian-calibrated,R2 combined,481.235052455215,7.1483381365159016
+lever_heat_pump,Belgian-calibrated,R2 combined,481.235052455215,2.252724535992243
+lever_smart_ev,Belgian-calibrated,R2 combined,481.235052455215,5.398305107185326
+household_avg,Belgian-calibrated,R2 combined,481.235052455215,18.47986903968163
+renter_shift,Belgian-calibrated,R2 combined less R0,481.235052455215,10.42815463385826

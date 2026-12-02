@@ -4,8 +4,11 @@ Definitions (all expected values over the 10,000 delivery-year draws, EUR M a ye
   C_H    buy the MVZ high volume at T-4 (covers every draw).
   PF1    perfect foresight, one auction: each draw buys its own need at T-4.
   C_2    two-stage optimum under uncertainty: best T-4 target, then T-1 tops up from uncontracted existing units.
-  PF2    perfect foresight with the same split: each draw buys share alpha of its own need at T-4 and the rest at T-1,
-         with alpha = (cleared T-4 MW) / (mean MW procured) of the two-stage optimum.
+  PF2    perfect foresight in the same two-stage design: each draw knows its need and picks its own best T-4 target
+         from the same grid, then tops up at T-1 under the same rules. It must meet the standard (no shortfall).
+         PF2_free drops that condition. Since the uncertain policy's single target is one of the choices open to every
+         draw, C_2 >= PF2_free and C_2 (meeting the standard) >= PF2 always hold. (Before December 2026 PF2 bought a
+         fixed share alpha of each draw's need at T-4. That benchmark is not an optimum and could exceed C_2.)
   Two-stage saving = C_H - C_2 = segmentation part (PF1 - PF2) + uncertainty part (the remainder).
 
 T-1 pricing rules:
@@ -86,6 +89,8 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
     r2 = [run(g) for g in grid]
     tot2 = np.array([r["total"].mean() for r in r2])
     ok2 = np.array([(r["unserved"] <= 1e-6).all() for r in r2])
+    per_draw = np.stack([r["total"] for r in r2])                       # grid x draws
+    met = np.stack([r["unserved"] <= 1e-6 for r in r2])
     tot1 = np.array([run(g, False)["total"].mean() for g in grid])
     g2, g1 = float(grid[tot2.argmin()]), float(grid[tot1.argmin()])
     g2r = float(grid[np.where(ok2, tot2, np.inf).argmin()])
@@ -101,7 +106,13 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
     pf1 = run(v, False)
     opt = rows["Two-stage optimum (T-4 then T-1)"]
     alpha = float(opt["q4"].mean() / (opt["q4"] + opt["y"]).mean())
-    pf2 = run(alpha * v)
+    # perfect foresight in the same two-stage design: each draw takes its cheapest grid target that meets the standard
+    # (the draw's own need, bought at T-4, is one more option, so PF2 <= PF1 holds exactly, not only up to the grid)
+    own = run(v)["total"]
+    best = np.where(met, per_draw, np.inf).argmin(axis=0)
+    tgt = np.where(own <= np.where(met, per_draw, np.inf).min(axis=0), v, grid[best])
+    pf2 = run(tgt)
+    pf2_free_c = float(np.minimum(per_draw.min(axis=0), own).mean())
     out = pd.concat([out, pd.DataFrame([summary("Perfect foresight, one auction", pf1),
                                         summary("Perfect foresight, same T-4/T-1 split", pf2)])], ignore_index=True)
     t = out.set_index("policy").total
@@ -114,7 +125,8 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
                newsvendor=t["Newsvendor at T-4, no T-1"],
                single_reliable=t["Single T-4 auction meeting the standard in every draw"], pf1=pf1_c, pf2=pf2_c, saving=c_h - c_2,
                segmentation=pf1_c - pf2_c, uncertainty=(c_h - c_2) - (pf1_c - pf2_c), over_forecast=c_h - pf1_c,
-               cost_of_uncertainty=c_2 - pf2_c,
+               cost_of_uncertainty=c_2 - pf2_c, pf2_free=pf2_free_c, cost_of_uncertainty_free=c_2 - pf2_free_c,
+               cost_of_uncertainty_reliable=t["Two-stage optimum meeting the standard in every draw"] - pf2_c,
                saving_reliable=c_h - t["Two-stage optimum meeting the standard in every draw"])
     return out.assign(case=case, design=m.pricing, mothball=mothball, t1_rule=t1_rule), dec
 

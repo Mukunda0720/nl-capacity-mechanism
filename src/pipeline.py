@@ -16,6 +16,8 @@ STEPS = [("data-centre demand", dc_demand.main), ("contracted-pool sweep", pool_
          ("review: T-4/T-1 decomposition", lambda: _lazy("procurement_review")),
          ("review: levers and new load", lambda: _lazy("review_numbers")),
          ("review: trigger, knife-edge, insurance, archetype", lambda: _lazy("review_v3")),
+         ("CONE sensitivity", lambda: _lazy("cone_sensitivity")),
+         ("derived headline numbers", lambda: _lazy("headline_numbers")),
          ("dashboard data", dashboard_data.main)]
 
 

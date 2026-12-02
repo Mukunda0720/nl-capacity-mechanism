@@ -1,0 +1,688 @@
+# Registry of the headline numbers in the brief (report/brief.md), the README and the dashboard Overview.
+# Read by tests/test_headline_numbers.py.
+#
+# Each entry:
+#   id        short name
+#   value     the number as the documents show it (after scale and rounding)
+#   file      results file (in results/), or python: "module:ATTR" for a sourced constant
+#   column    column of that file
+#   filter    column: value pairs that select the rows (strings compared as text, numbers with a tolerance)
+#   agg       only (default, exactly one row), min, max or mean over the selected rows
+#   minus     optional second filter on the same file and column. Its value is subtracted (a difference)
+#   scale     multiplier before rounding (100 for a share shown in %, -1 for a saving shown as a change)
+#   round     decimals (negative rounds to tens, hundreds)
+#   text      the string that must appear in each document: one string for all, or one per document
+#   docs      which documents show it: brief, readme, overview
+#
+# Ranges run default bid rule first, then Belgian-calibrated, as in the documents.
+
+numbers:
+  # ---- 1. The CBS trigger -------------------------------------------------------------------------
+  - id: trigger_2030_ict25
+    value: 10.8
+    file: v3_cbs_trigger.csv
+    column: cbs_trigger_twh
+    filter: {year: "2030", basis: growth, ict_share: 0.25}
+    round: 1
+    text: "10.8"
+    docs: [brief, readme, overview]
+  - id: trigger_2030_ict0
+    value: 13.7
+    file: v3_cbs_trigger.csv
+    column: cbs_trigger_twh
+    filter: {year: "2030", basis: growth, ict_share: 0.0}
+    round: 1
+    text: {brief: "10.8 to 13.7", readme: "10.8 to 13.7", overview: "13.7 TWh if none is"}
+    docs: [brief, readme, overview]
+  - id: cbs_2025
+    value: 5.7
+    file: "python: src.volume:CBS_2025_TWH"
+    round: 1
+    text: "5.7 TWh"
+    docs: [brief, readme]
+  - id: mvz_2025
+    value: 8.5
+    file: "python: src.volume:MVZ_REF_2025"
+    round: 1
+    text: "8.5 TWh"
+    docs: [brief]
+  - id: model_2030_p50
+    value: 9.4
+    file: v3_backtest_corrected.csv
+    column: dc_2030_p50
+    filter: {correction: model as published}
+    round: 1
+    text: "9.4 TWh"
+    docs: [brief, readme]
+  - id: need_share_published_ict25
+    value: 6
+    file: v3_backtest_corrected.csv
+    column: share_need_2030_ict25
+    filter: {correction: model as published}
+    scale: 100
+    round: 0
+    text: "6% of draws"
+    docs: [brief, readme, overview]
+  - id: need_share_corrected_ict25
+    value: 70
+    file: v3_backtest_corrected.csv
+    column: share_need_2030_ict25
+    filter: {correction: mean}
+    scale: 100
+    round: 0
+    text: {brief: "(70% of draws in 2030)", readme: "(70% of draws in 2030)", overview: "in 70% of draws"}
+    docs: [brief, readme, overview]
+  - id: need_share_corrected_ict0
+    value: 4
+    file: v3_backtest_corrected.csv
+    column: share_need_2030_ict0
+    filter: {correction: mean}
+    scale: 100
+    round: 0
+    text: {brief: "(4%)", readme: "(4%)", overview: "in 4% if none is"}
+    docs: [brief, readme, overview]
+
+  # ---- 2. The identity ----------------------------------------------------------------------------
+  - id: only_nl_need_mvz_high
+    value: 3.64
+    file: volume_summary.csv
+    column: need_at_mvz_high
+    filter: {year: DY2029-30, case: only NL}
+    round: 2
+    text: {brief: "3.64 GW", overview: "3.64"}
+    docs: [brief, overview]
+  - id: only_nl_need_p50
+    value: 2.79
+    file: volume_summary.csv
+    column: need_p50
+    filter: {year: DY2029-30, case: only NL}
+    round: 2
+    text: {brief: "2.79 GW", overview: "2.79 GW"}
+    docs: [brief, overview]
+
+  # ---- 3. Forecast error under a compliant auction -----------------------------------------------
+  - id: t4_volume_90pct
+    value: 13.32
+    file: procurement_cost_split.csv
+    column: v_h_gw
+    filter: {case: coordinated, market: base}
+    scale: 0.9
+    round: 2
+    text: "13.32 GW"
+    docs: [brief]
+  - id: median_need
+    value: 13.94
+    file: procurement_cost_split.csv
+    column: v_i_p50
+    filter: {case: coordinated, market: base}
+    round: 2
+    text: "13.94 GW"
+    docs: [brief]
+  - id: compliant_cost_default
+    value: 346
+    file: v3_cisaf_policies.csv
+    column: total
+    filter: &base_default {policy: "MVZ high target, 90.0% at T-4, top-up to MVZ high", design: sloped, t1_new: true, case: coordinated, bid_rule: default}
+    round: 0
+    text: "346 to 481"
+    docs: [brief, readme]
+  - id: compliant_cost_belgian
+    value: 481
+    file: v3_cisaf_policies.csv
+    column: total
+    filter: &base_belgian {policy: "MVZ high target, 90.0% at T-4, top-up to MVZ high", design: sloped, t1_new: true, case: coordinated, bid_rule: Belgian-calibrated}
+    round: 0
+    text: "346 to 481"
+    docs: [brief, readme]
+  - id: compliant_cost_only_nl
+    value: 653
+    file: v3_cisaf_policies.csv
+    column: total
+    filter: {policy: "MVZ high target, 90.0% at T-4, top-up to MVZ high", design: sloped, t1_new: true, case: only NL, bid_rule: default}
+    round: 0
+    text: {brief: "| 653 |", readme: "total EUR 653 M"}
+    docs: [brief, readme]
+  - id: sizing_saving_default
+    value: 34
+    file: v3_cisaf_sizing.csv
+    column: saving_sizing
+    filter: {bid_rule: default, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
+    round: 0
+    text: "34 to 31"
+    docs: [brief, readme, overview]
+  - id: sizing_saving_belgian
+    value: 31
+    file: v3_cisaf_sizing.csv
+    column: saving_sizing
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
+    round: 0
+    text: "34 to 31"
+    docs: [brief, readme, overview]
+  - id: sizing_saving_only_nl
+    value: 52
+    file: v3_cisaf_sizing.csv
+    column: saving_sizing
+    filter: {bid_rule: default, design: sloped, case: only NL, t1_new: true, t4_share: 0.9}
+    round: 0
+    text: {brief: "**52**", readme: "EUR 52 M only NL", overview: "Only NL: EUR 52 M"}
+    docs: [brief, readme, overview]
+  - id: pivotal_total_default_low
+    value: 352
+    file: v3_t1_power_cisaf.csv
+    column: "total MVZ high, pivotal at cap"
+    filter: &piv_default {bid_rule: default, design: sloped, case: coordinated, mothball: 0.3}
+    agg: min
+    round: 0
+    text: "352 to 369 default"
+    docs: [brief]
+  - id: pivotal_total_default_high
+    value: 369
+    file: v3_t1_power_cisaf.csv
+    column: "total MVZ high, pivotal at cap"
+    filter: *piv_default
+    agg: max
+    round: 0
+    text: "352 to 369 default"
+    docs: [brief]
+  - id: pivotal_total_belgian_low
+    value: 488
+    file: v3_t1_power_cisaf.csv
+    column: "total MVZ high, pivotal at cap"
+    filter: &piv_belgian {bid_rule: Belgian-calibrated, design: sloped, case: coordinated, mothball: 0.3}
+    agg: min
+    round: 0
+    text: "488 to 507 Belgian"
+    docs: [brief]
+  - id: pivotal_total_belgian_high
+    value: 507
+    file: v3_t1_power_cisaf.csv
+    column: "total MVZ high, pivotal at cap"
+    filter: *piv_belgian
+    agg: max
+    round: 0
+    text: "488 to 507 Belgian"
+    docs: [brief]
+  - id: pivotal_sizing_default_low
+    value: 40
+    file: v3_t1_power_cisaf.csv
+    column: "sizing saving, pivotal at cap"
+    filter: *piv_default
+    agg: min
+    round: 0
+    text: "40 to 56 default"
+    docs: [brief]
+  - id: pivotal_sizing_default_high
+    value: 56
+    file: v3_t1_power_cisaf.csv
+    column: "sizing saving, pivotal at cap"
+    filter: *piv_default
+    agg: max
+    round: 0
+    text: "40 to 56 default"
+    docs: [brief]
+  - id: pivotal_sizing_belgian_low
+    value: 38
+    file: v3_t1_power_cisaf.csv
+    column: "sizing saving, pivotal at cap"
+    filter: *piv_belgian
+    agg: min
+    round: 0
+    text: "38 to 55 Belgian"
+    docs: [brief]
+  - id: pivotal_sizing_belgian_high
+    value: 55
+    file: v3_t1_power_cisaf.csv
+    column: "sizing saving, pivotal at cap"
+    filter: *piv_belgian
+    agg: max
+    round: 0
+    text: "38 to 55 Belgian"
+    docs: [brief]
+  - id: pivotal_sizing_only_nl
+    value: 53
+    file: v3_t1_power_cisaf.csv
+    column: "sizing saving, pivotal at cap"
+    filter: {design: sloped, case: only NL, mothball: 0.3}
+    agg: mean
+    round: 0
+    text: "| 53 |"
+    docs: [brief]
+  - id: over_forecast_default
+    value: 189
+    file: v3_bid_rule_range.csv
+    column: over_cost
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "189 to 52"
+    docs: [brief, readme]
+  - id: over_forecast_belgian
+    value: 52
+    file: v3_bid_rule_range.csv
+    column: over_cost
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 0
+    text: "189 to 52"
+    docs: [brief, readme]
+  - id: over_forecast_only_nl
+    value: 237
+    file: v3_bid_rule_range.csv
+    column: over_cost
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 0
+    text: "| 237 |"
+    docs: [brief]
+  - id: price_share_default
+    value: 90
+    file: v3_bid_rule_range.csv
+    column: price_share
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    scale: 100
+    round: 0
+    text: "90% to 45%"
+    docs: [brief]
+  - id: price_share_belgian
+    value: 45
+    file: v3_bid_rule_range.csv
+    column: price_share
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    scale: 100
+    round: 0
+    text: "90% to 45%"
+    docs: [brief]
+  - id: pivotal_share_low
+    value: 20
+    file: v3_t1_power_cisaf.csv
+    column: "MVZ high: pivotal share mean"
+    filter: {design: sloped, case: coordinated, mothball: 0.3}
+    agg: min
+    scale: 100
+    round: 0
+    text: "20% to 80%"
+    docs: [brief, readme]
+  - id: pivotal_share_high
+    value: 80
+    file: v3_t1_power_cisaf.csv
+    column: "MVZ high: pivotal share mean"
+    filter: {design: sloped, case: coordinated, mothball: 0.3}
+    agg: max
+    scale: 100
+    round: 0
+    text: "20% to 80%"
+    docs: [brief, readme]
+  - id: pivotal_share_evidence_max
+    value: 8
+    file: v3_t1_power_cisaf.csv
+    column: "evidence: pivotal share mean"
+    filter: {design: sloped, case: coordinated, mothball: 0.3}
+    agg: max
+    scale: 100
+    round: 0
+    text: "at most 8%"
+    docs: [brief, readme]
+
+  # ---- 4. Policy options for data-centre load ----------------------------------------------------
+  - id: own_firm_consumer_default
+    value: 40
+    file: v3_c2_firmness.csv
+    column: consumer_saving_cisaf
+    filter: &v1_default {variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: default}
+    round: 0
+    text: "40 to 47"
+    docs: [brief, readme]
+  - id: own_firm_consumer_belgian
+    value: 47
+    file: v3_c2_firmness.csv
+    column: consumer_saving_cisaf
+    filter: &v1_belgian {variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
+    round: 0
+    text: "40 to 47"
+    docs: [brief, readme]
+  - id: own_firm_dc_cost
+    value: 12
+    file: v3_c2_firmness.csv
+    column: dc_cost
+    filter: *v1_default
+    round: 0
+    text: "bear EUR 12 M"
+    docs: [brief]
+  - id: own_firm_system_ev_default
+    value: 2
+    file: v3_c2_firmness.csv
+    column: system_saving_cisaf_ev
+    filter: *v1_default
+    round: 0
+    text: "2 to 12"
+    docs: [brief, readme]
+  - id: own_firm_system_ev_belgian
+    value: 12
+    file: v3_c2_firmness.csv
+    column: system_saving_cisaf_ev
+    filter: *v1_belgian
+    round: 0
+    text: "2 to 12"
+    docs: [brief, readme]
+  - id: own_firm_corrected_consumer_default
+    value: 7
+    file: v3_c2_firmness_corrected.csv
+    column: consumer_saving_cisaf_ev
+    filter: &v1c_default {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: default}
+    round: 0
+    text: "7 to 16"
+    docs: [brief]
+  - id: own_firm_corrected_consumer_belgian
+    value: 16
+    file: v3_c2_firmness_corrected.csv
+    column: consumer_saving_cisaf_ev
+    filter: &v1c_belgian {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
+    round: 0
+    text: "7 to 16"
+    docs: [brief]
+  - id: own_firm_corrected_system_default
+    value: 8
+    file: v3_c2_firmness_corrected.csv
+    column: system_saving_cisaf_ev
+    filter: *v1c_default
+    scale: -1
+    round: 0
+    text: "+8 to -1"
+    docs: [brief]
+  - id: own_firm_corrected_system_belgian
+    value: -1
+    file: v3_c2_firmness_corrected.csv
+    column: system_saving_cisaf_ev
+    filter: *v1c_belgian
+    scale: -1
+    round: 0
+    text: "+8 to -1"
+    docs: [brief]
+  - id: break_even_tdtr
+    value: 46
+    file: v3_c2_firmness.csv
+    column: break_even_value_tdtr_max
+    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 1.0, design: sloped, case: coordinated, bid_rule: default}
+    round: 0
+    text: {brief: "EUR 46 per MWh", readme: "EUR 46/MWh", overview: "EUR 46 per MWh"}
+    docs: [brief, readme, overview]
+  - id: break_even_interruptible_low
+    value: 13800
+    file: v3_c2_firmness.csv
+    column: break_even_value_lin
+    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 1.0, design: sloped, case: coordinated, bid_rule: default}
+    round: -2
+    text: "13,800 to 14,700"
+    docs: [brief, readme, overview]
+  - id: break_even_interruptible_high
+    value: 14700
+    file: v3_c2_firmness.csv
+    column: break_even_value_exp
+    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 0.5, design: sloped, case: coordinated, bid_rule: default}
+    round: -2
+    text: "13,800 to 14,700"
+    docs: [brief, readme, overview]
+  - id: queue_charge_default
+    value: 21
+    file: v3_c3_reservation.csv
+    column: over_cost
+    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: default}
+    minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: default}
+    round: 0
+    text: "only EUR 21 M"
+    docs: [brief]
+  - id: queue_charge_belgian
+    value: 21
+    file: v3_c3_reservation.csv
+    column: over_cost
+    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
+    minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
+    round: 0
+    text: "only EUR 21 M"
+    docs: [brief]
+
+  # ---- 5. Who pays --------------------------------------------------------------------------------
+  - id: energy_share_households
+    value: 23
+    file: headline.csv
+    column: household_share
+    filter: {case: coordinated, rule: R0 per kWh}
+    scale: 100
+    round: 0
+    text: "23%"
+    docs: [brief, readme, overview]
+  - id: cost_share_households_r3
+    value: 27
+    file: headline.csv
+    column: household_share
+    filter: {case: coordinated, rule: "R3 windows linear 1-5, large on R2 combined"}
+    scale: 100
+    round: 0
+    text: {brief: "pay 27%", readme: "27% to 33%", overview: "27% to 33%"}
+    docs: [brief, readme, overview]
+  - id: cost_share_households_r2
+    value: 33
+    file: headline.csv
+    column: household_share
+    filter: {case: coordinated, rule: R2 combined}
+    scale: 100
+    round: 0
+    text: {brief: "33% under a cost-reflective", readme: "27% to 33%", overview: "27% to 33%"}
+    docs: [brief, readme, overview]
+  - id: cost_share_households_r3_1dp
+    value: 27.0
+    file: headline.csv
+    column: household_share
+    filter: {case: coordinated, rule: "R3 windows linear 1-5, large on R2 combined"}
+    scale: 100
+    round: 1
+    text: "27.0%"
+    docs: [readme]
+  - id: cost_share_households_r2_1dp
+    value: 32.5
+    file: headline.csv
+    column: household_share
+    filter: {case: coordinated, rule: R2 combined}
+    scale: 100
+    round: 1
+    text: "32.5%"
+    docs: [readme]
+  - id: household_r3_default
+    value: 11.0
+    file: v3_cisaf_policies.csv
+    column: hh_total_r3
+    filter: *base_default
+    round: 1
+    text: "11.0 to 15.3"
+    docs: [brief, readme]
+  - id: household_r3_belgian
+    value: 15.3
+    file: v3_cisaf_policies.csv
+    column: hh_total_r3
+    filter: *base_belgian
+    round: 1
+    text: "11.0 to 15.3"
+    docs: [brief, readme]
+  - id: household_r2_default
+    value: 13.3
+    file: v3_cisaf_policies.csv
+    column: hh_total_r2
+    filter: *base_default
+    round: 1
+    text: "13.3 to 18.5"
+    docs: [readme]
+  - id: household_r2_belgian
+    value: 18.5
+    file: v3_cisaf_policies.csv
+    column: hh_total_r2
+    filter: *base_belgian
+    round: 1
+    text: "13.3 to 18.5"
+    docs: [readme]
+  - id: household_only_nl_r3
+    value: 20.8
+    file: v3_cisaf_policies.csv
+    column: hh_total_r3
+    filter: {policy: "MVZ high target, 90.0% at T-4, top-up to MVZ high", design: sloped, t1_new: true, case: only NL, bid_rule: default}
+    round: 1
+    text: "20.8"
+    docs: [brief, readme]
+  - id: household_only_nl_r2
+    value: 25.1
+    file: v3_cisaf_policies.csv
+    column: hh_total_r2
+    filter: {policy: "MVZ high target, 90.0% at T-4, top-up to MVZ high", design: sloped, t1_new: true, case: only NL, bid_rule: default}
+    round: 1
+    text: "| 25.1 |"
+    docs: [readme]
+  - id: reference_cost
+    value: 522
+    file: v3_bid_rule_range.csv
+    column: cost_h
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "total EUR 522 M"
+    docs: [readme]
+  - id: reference_household_r3
+    value: 16.6
+    file: v3_bid_rule_range.csv
+    column: hh_total_r3
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "| 16.6 |"
+    docs: [readme]
+  - id: reference_household_r2
+    value: 20.0
+    file: v3_bid_rule_range.csv
+    column: hh_total_r2
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "| 20.0 |"
+    docs: [readme]
+  - id: sizing_household_default
+    value: 1.1
+    file: v3_cisaf_sizing.csv
+    column: hh_saving_sizing_r3
+    filter: {bid_rule: default, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
+    round: 1
+    text: "1.1 to 1.0"
+    docs: [readme]
+  - id: sizing_household_belgian
+    value: 1.0
+    file: v3_cisaf_sizing.csv
+    column: hh_saving_sizing_r3
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
+    round: 1
+    text: "1.1 to 1.0"
+    docs: [readme]
+  - id: renter_shift_default
+    value: 7.5
+    file: headline_derived.csv
+    column: value
+    filter: {metric: renter_shift, bid_rule: default}
+    round: 1
+    text: "7.5 to 10.4"
+    docs: [brief, readme]
+  - id: renter_shift_belgian
+    value: 10.4
+    file: headline_derived.csv
+    column: value
+    filter: {metric: renter_shift, bid_rule: Belgian-calibrated}
+    round: 1
+    text: "7.5 to 10.4"
+    docs: [brief, readme]
+  - id: battery_r3_default
+    value: 2.9
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_battery, bid_rule: default, rule: R3}
+    round: 1
+    text: "2.9 to 4.1"
+    docs: [brief, readme]
+  - id: battery_r3_belgian
+    value: 4.1
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_battery, bid_rule: Belgian-calibrated, rule: R3}
+    round: 1
+    text: "2.9 to 4.1"
+    docs: [brief, readme]
+  - id: battery_r2_default
+    value: 5.1
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_battery, bid_rule: default, rule: R2 combined}
+    round: 1
+    text: "5.1 to 7.1"
+    docs: [readme]
+  - id: battery_r2_belgian
+    value: 7.1
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_battery, bid_rule: Belgian-calibrated, rule: R2 combined}
+    round: 1
+    text: "5.1 to 7.1"
+    docs: [readme]
+  - id: smart_ev_r3_default
+    value: 0.2
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_smart_ev, bid_rule: default, rule: R3}
+    round: 1
+    text: "EUR 0.2"
+    docs: [brief, readme]
+  - id: smart_ev_r3_belgian
+    value: 0.2
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_smart_ev, bid_rule: Belgian-calibrated, rule: R3}
+    round: 1
+    text: "EUR 0.2"
+    docs: [brief, readme]
+  - id: smart_ev_r2_default
+    value: 3.9
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_smart_ev, bid_rule: default, rule: R2 combined}
+    round: 1
+    text: "3.9 to 5.4"
+    docs: [brief, readme]
+  - id: smart_ev_r2_belgian
+    value: 5.4
+    file: headline_derived.csv
+    column: value
+    filter: {metric: lever_smart_ev, bid_rule: Belgian-calibrated, rule: R2 combined}
+    round: 1
+    text: "3.9 to 5.4"
+    docs: [brief, readme]
+
+  # ---- README caveat: CONE sensitivity ------------------------------------------------------------
+  - id: cone_hours_plus30
+    value: 1.0
+    file: v3_cone_sensitivity.csv
+    column: hours_net
+    filter: {capex_scale: 1.3, bid_rule: default, case: only NL}
+    round: 1
+    text: "1.0 to 1.2 hours"
+    docs: [readme]
+  - id: cone_hours_plus50
+    value: 1.2
+    file: v3_cone_sensitivity.csv
+    column: hours_net
+    filter: {capex_scale: 1.5, bid_rule: default, case: only NL}
+    round: 1
+    text: "1.0 to 1.2 hours"
+    docs: [readme]
+  - id: cone_only_nl_plus30
+    value: 12
+    file: v3_cone_sensitivity.csv
+    column: change_vs_base
+    filter: {capex_scale: 1.3, bid_rule: default, case: only NL}
+    round: 0
+    text: "EUR 12 to 19 M"
+    docs: [readme]
+  - id: cone_only_nl_plus50
+    value: 19
+    file: v3_cone_sensitivity.csv
+    column: change_vs_base
+    filter: {capex_scale: 1.5, bid_rule: default, case: only NL}
+    round: 0
+    text: "EUR 12 to 19 M"
+    docs: [readme]

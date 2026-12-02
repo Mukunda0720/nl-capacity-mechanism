@@ -6,6 +6,7 @@ import pytest
 
 from src import allocation as al
 from src import procurement as pr
+from src import procurement_review as rv
 from src import scarcity as sc
 from src import volume as vol
 
@@ -48,15 +49,35 @@ def test_newsvendor_closed_form_matches_simulation():
     assert r["q_simulated"] == pytest.approx(r["q_closed"], abs=0.01)
 
 
-def test_t1_never_beats_perfect_foresight():
-    # Draws inside the closing-gas block, below the step to new build at the end of the fleet (17.26 GW derated).
-    # Across that step a split purchase can beat one auction through segmentation, which is a separate effect.
+@pytest.mark.parametrize("design", ["clear", "sloped"])
+@pytest.mark.parametrize("gap_centre", [0.1, 0.5, 0.8, 1.2])
+def test_uncertainty_part_is_never_negative(design, gap_centre):
+    """Same two-stage design (T-4 target, then T-1 top-up): not knowing the draw never lowers the expected cost.
+
+    The uncertain policy picks one T-4 target for all draws. With perfect foresight each draw may pick its own, and
+    the uncertain choice is one of its options, so C_2 >= PF2 must hold, with and without the reliability condition.
+    In the only-NL case the gap centres put the draws above, across and below the step to new build (17.26 GW)."""
     rng = np.random.default_rng(2)
-    v = 16.5 + rng.normal(0, 0.3, 2000)
+    gaps = np.abs(gap_centre + rng.normal(0, 0.3, 2000))   # gaps to MVZ high are never negative
+    m = pr.Market(pricing=design)
+    for case in pr.CASES:
+        _, d = rv.policies(case, gaps, m)
+        assert d["cost_of_uncertainty_free"] >= -1e-9
+        assert d["cost_of_uncertainty_reliable"] >= -1e-9
+        assert d["pf2"] <= d["pf1"] + 1e-9
+
+
+def test_split_across_build_step_can_beat_single_auction_perfect_foresight():
+    """Segmentation: when the draws straddle the step to new build, buying at T-4 below the step and topping up from
+    existing units at T-1 is cheaper than buying each draw's own need in one auction with perfect foresight, because
+    the T-1 MW do not set the T-4 price."""
+    rng = np.random.default_rng(2)
+    v = 17 + rng.normal(0, 0.3, 2000)
     m = pr.Market()
-    ec = pr.expected_cost(np.arange(14.5, 18.5, 0.05), v, m)
-    perfect = float(np.mean(v * pr.clear(v, m)[0]))
-    assert ec.total.min() >= perfect - 1e-6
+    assert (v < pr.supply_curve(m).cum_gw.iat[-1]).any() and (v > pr.supply_curve(m).cum_gw.iat[-1]).any()
+    single_pf = float(np.mean(v * pr.clear(v, m)[0]))
+    two_stage_uncertain = float(pr.expected_cost(np.arange(15.0, 19.0, 0.05), v, m).total.min())
+    assert two_stage_uncertain < single_pf
 
 
 def test_shares_sum_to_one():
