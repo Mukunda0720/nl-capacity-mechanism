@@ -145,6 +145,8 @@ def value_of_information(gaps: np.ndarray) -> pd.DataFrame:
                          c_2=d.c_2, c_2_share_meeting=d.c_2_share_meeting, saving=d.saving,
                          c_2_reliable=d.c_2_reliable, uncertainty_reliable=d.c_2_reliable - d.pf2,
                          pf2_free=d.pf2_free, uncertainty_free=d.c_2 - d.pf2_free,
+                         unc_price_step=d.unc_price_step, unc_remainder=d.unc_remainder,
+                         unc_share_draws_step=d.unc_share_draws_step,
                          saving_reliable=d.saving_reliable,
                          voi_no_t1=d.single_reliable - d.pf1, newsvendor=d.newsvendor))
     return pd.DataFrame(rows)

@@ -869,7 +869,7 @@ Per household under the planned windows the sizing saving is 1.1 to 1.0 EUR, or 
 
 ### The policies against the reference
 
-Against the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, buying for the evidence at T-4 and topping up at T-1 saves EUR 212 M a year in the coordinated case on our default bid rule and EUR 84 M on the Belgian-calibrated rule, at equal reliability. Almost all of it is the over-forecast cost, EUR 189 M and EUR 52 M. Running two auctions instead of one adds EUR 20 to 26 M (lowest to highest across the two bid rules), and not knowing the draw costs close to nothing while T-1 can top up. In the only-NL case the saving at equal reliability is EUR 32 M. The v2 figure of EUR 495 M came from a policy that meets the standard in only 71% of draws. Appendix \ref{procurement-policies-against-the-reference} gives the policies, the three-part split of the saving and the only-NL knife-edge.
+Against the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, buying for the evidence at T-4 and topping up at T-1 saves EUR 212 M a year in the coordinated case on our default bid rule and EUR 84 M on the Belgian-calibrated rule, at equal reliability. Almost all of it is the over-forecast cost, EUR 189 M and EUR 52 M. Running two auctions instead of one is worth EUR 25 to 32 M (default to Belgian-calibrated bid rule), and not knowing the draw costs EUR 2 M or less while T-1 can top up. In the only-NL case the saving at equal reliability is EUR 32 M. There not knowing the draw costs EUR 342 M, but EUR 329 M of that is the price step at the end of the fleet, the knife-edge of Appendix \ref{the-only-nl-knife-edge}, not a general value of information. The v2 figure of EUR 495 M came from a policy that meets the standard in only 71% of draws. Appendix \ref{procurement-policies-against-the-reference} gives the policies, the three-part split of the saving and the only-NL knife-edge.
 
 ## Policy options for data-centre load (RQ2)
 
@@ -1362,7 +1362,7 @@ TenneT. (2025b). *Congestieonderzoek Noord-Holland, afname* [Copy hosted by Regi
 
 TenneT. (2026a). *Monitor Voorzieningszekerheid 2026* (report version 3.0, 10 June 2026). https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/Rapport%20Monitor%20Voorzieningszekerheid%202026.pdf
 
-TenneT. (2026b). *MVZ 2026 datasets* [Data set, 10 June 2026]. https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/MVZ2026-Datasets.zip
+TenneT. (2026b). *Dataset PowerBI dashboard - Monitor Voorzieningszekerheid 2026* [Data set, ZIP, 0.22 MB, 10 June 2026]. https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/MVZ2026-Datasets.zip
 
 TenneT. (2026c). *MVZ 2026 corrigendum, version 1.1* (9 October 2026). https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-10/MVZ%202026%20corrigendum%20-%20final%20-%201.1_0.pdf
 
@@ -1786,7 +1786,7 @@ Ember reports that European data centres used 44% of their nominal grid capacity
 
 ## Definitions: what MVZ counts as a data centre
 
-MVZ 2026 uses the category "Datacenters & ICT". The Netbeheer Nederland scenario report that MVZ draws on gives that category 8.5 TWh in 2025 (Netbeheer Nederland, 2026a). CBS counts 5.664 TWh for data centres in the same year. The two numbers measure different things. The MVZ category includes ICT use outside data centres, and its 2025 value is a scenario value rather than a measurement. No public source splits the MVZ category into data centres and other ICT. On 2 December 2026 we checked the two TenneT sources most likely to hold a split. The MVZ 2026 dataset (TenneT, 2026b, published 10 June 2026) has one demand line, "Datacenters", for each scenario and year, with no separate ICT line. The note explaining the differences between MVZ 2026 and ERAA 2025 (TenneT, 2026e, 14 October 2026) does not define or split the category. The label "Datacenters & ICT" comes from the Netbeheer Nederland scenario report, which uses the same values. We therefore keep the ICT share as a sweep of 0% and 25%.
+MVZ 2026 uses the category "Datacenters & ICT". The Netbeheer Nederland scenario report that MVZ draws on gives that category 8.5 TWh in 2025 (Netbeheer Nederland, 2026a). CBS counts 5.664 TWh for data centres in the same year. The two numbers measure different things. The MVZ category includes ICT use outside data centres, and its 2025 value is a scenario value rather than a measurement. No public source splits the MVZ category into data centres and other ICT. On 2 December 2026 we checked the two TenneT sources most likely to hold a split. The MVZ 2026 dataset (TenneT, 2026b, published 10 June 2026) is the 0.22 MB ZIP file that TenneT lists as "Dataset PowerBI dashboard - Monitor Voorzieningszekerheid 2026". Our copy has the same size (234,337 bytes). It has one demand line, "Datacenters", for each scenario and year, with no separate ICT line. The note explaining the differences between MVZ 2026 and ERAA 2025 (TenneT, 2026e, 14 October 2026) does not define or split the category. The label "Datacenters & ICT" comes from the Netbeheer Nederland scenario report, which uses the same values. We therefore keep the ICT share as a sweep of 0% and 25%.
 
 This difference forces a choice of comparison basis. On the **level basis**, the model's total data-centre use in a year is compared with MVZ's level in the same year. On the **growth basis**, the model's growth since 2025 is compared with MVZ's growth since its own 2025 value. The level basis mixes the definitional gap of 2.8 TWh in 2025 into every later year. The growth basis removes it, on the assumption that the definitional gap stays constant. We use the growth basis as the primary comparison and show the level basis as a check. On the growth basis we also attribute all growth in the MVZ category to data centres. That is the conservative reading for our question, because it makes MVZ's data-centre growth as large as it can be. A sweep assigns 25% of the category's growth to ICT outside data centres (Section 4.3).
 
@@ -1949,9 +1949,21 @@ Table: Expected cost of procurement policies, with the share of draws that meet 
 | Bias: MVZ high instead of the draws | 196 | 189 | 375 | 237 |
 | Segmentation: split of the same purchase | 13 | 25 | 0 | 138 |
 | Uncertainty: two-stage cost of not knowing the draw | 4 | 2 | 343 | 342 |
+| of which the price step at the end of the fleet (knife-edge) | 0 | 0 | 329 | 329 |
+| of which the remainder | 4 | 2 | 13 | 13 |
 | Saving at equal reliability | 205 | 212 | 32 | 32 |
 
-Table: The saving of the two-stage policy against buying MVZ high at T-4, in three parts, at equal reliability. Uncertainty is shown against the two-stage policy that meets the standard in every draw, and the perfect-foresight benchmark also meets it in every draw. Mothball rate 30\%. Source: own model, results/v3\_value\_of\_information.csv. \label{tab:decomp}
+Table: The saving of the two-stage policy against buying MVZ high at T-4, in three parts, at equal reliability. Uncertainty is shown against the two-stage policy that meets the standard in every draw, and the perfect-foresight benchmark also meets it in every draw. The price step is the price part of the uncertainty in draws whose own need lies below the end of the fleet (17.26 GW) while the T-4 auction under uncertainty clears above it. Mothball rate 30\%. Source: own model, results/v3\_value\_of\_information.csv. \label{tab:decomp}
+
+Table \ref{tab:voi} repeats the split for the three mothball rates under the sloped design.
+
+| Mothball rate | Coord.: bias | Coord.: segmentation | Coord.: uncertainty | Coord.: saving | Only NL: bias | Only NL: segmentation | Only NL: uncertainty (price step) | Only NL: saving |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0% | 189 | 26 | 0 | 215 | 237 | 138 | 343 (329) | 32 |
+| 30% | 189 | 25 | 2 | 212 | 237 | 138 | 342 (329) | 32 |
+| 60% | 189 | 18 | 1 | 207 | 237 | 137 | 342 (329) | 32 |
+
+Table: The three parts of the saving at equal reliability for each mothball rate, sloped design, default bid rule. EUR M a year. A higher mothball rate leaves less existing capacity for T-1, so the split is worth less. Source: own model, results/v3\_value\_of\_information.csv. \label{tab:voi}
 
 **Coordinated case.** Bias drives the saving. Buying for MVZ high instead of the draws costs EUR 189 M a year under the sloped design and EUR 196 M under stepped supply. The two-stage policy recovers almost all of it, because existing units left uncontracted at T-4 can top up at T-1. Not knowing the draw then costs close to nothing. The split itself is worth EUR 13 M under stepped supply and EUR 25 M under the sloped design. That part assumes competitive bids at T-1, which Chapter 7 tests against pivotal suppliers. With every MW paid one price, so that the split adds nothing, the saving is still EUR 195 M (stepped) and EUR 203 M (sloped). The over-forecast cost and the two-stage saving are therefore the same money. The lever is to buy for the evidence and to top up at T-1. The T-1 stage is insurance against our own demand model being too low, not a separate saving. Under the sloped design the T-1 stage is what makes the lever work: a single T-4 auction that meets the standard in every draw saves only EUR 19 M, because the slope of the demand curve pushes it into closing gas.
 
@@ -1959,7 +1971,11 @@ Table: The saving of the two-stage policy against buying MVZ high at T-4, in thr
 
 **Only-NL case.** In v2 we reported a saving of EUR 495 M. That figure is not a saving at equal reliability. The two-stage optimum that produces it meets the standard in only 71% of draws, with an expected shortfall of 16 MW, or 53 MW in the draws that fall short. The model accepts that shortfall because covering it means crossing the step to new build, which raises the price on about 17.3 GW from 34.8 to 60.2 kEUR/MW. The two-stage policy that meets the standard in every draw costs EUR 1,054 M, and a single T-4 auction that does so costs EUR 1,053 M. The saving at equal reliability is EUR 32 M under both designs.
 
-**The knife-edge.** The only-NL target sits against the end of the existing and closing fleet at 17.26 GW. Moving that step by 0.2 GW moves the share of draws in which the two-stage optimum meets the standard from 22% to 92%. With half or none of the closing gas available, the share falls to between 0% and 80%. In every variant the policies that meet the standard cost EUR 1,053 to 1,054 M. So the EUR 32 M at equal reliability does not depend on where the step lies, but any saving above it does.
+**The only-NL uncertainty part is the knife-edge.** The uncertainty part of EUR 342 M is not a general value of information. EUR 329 M of it is the price step. In 74% of draws the draw's own need lies below the end of the existing and closing fleet at 17.26 GW. With perfect foresight such a draw stays below the step and pays existing bids. Under uncertainty the T-4 auction that meets the standard in every draw must buy above the step, so net CONE sets the price on every MW. The remainder, EUR 13 M, is the usual cost of not knowing the draw. Section \ref{the-only-nl-knife-edge} shows how this depends on where the step lies.
+
+## The only-NL knife-edge
+
+The only-NL target sits against the end of the existing and closing fleet at 17.26 GW. Moving that step by 0.2 GW moves the share of draws in which the two-stage optimum meets the standard from 22% to 92%. With half or none of the closing gas available, the share falls to between 0% and 80%. In every variant the policies that meet the standard cost EUR 1,053 to 1,054 M. So the EUR 32 M at equal reliability does not depend on where the step lies, but any saving above it does.
 
 **A warning.** The two-stage optimum is optimal for the model's own distribution. If that distribution is too low, the optimum is too low. With 500 MW of extra data-centre load beyond the draws, the only-NL two-stage optimum falls 0.41 GW short in every draw. An optimum fitted to one forecast must not replace the T-1 top-up rule that protects the standard. Every policy in Table \ref{tab:policies} except the newsvendor policy tops up at T-1 to each draw's need where it can.
 

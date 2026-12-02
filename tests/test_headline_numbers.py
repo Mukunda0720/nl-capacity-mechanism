@@ -1,4 +1,5 @@
-"""Number trace: every headline number in the brief, README and dashboard Overview matches its results file.
+"""Number trace: every headline number in the brief, README and dashboard Overview (and the C1 values in the report)
+matches its results file.
 
 The registry is tests/numbers.yaml. For each entry the test reads the source, applies the filter, aggregation, scale
 and rounding, and compares with the registered value. A second test checks that each registered number appears in
@@ -21,7 +22,7 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 REGISTRY = yaml.safe_load((Path(__file__).with_name("numbers.yaml")).read_text(encoding="utf-8"))["numbers"]
-DOCS = {"brief": ROOT / "report" / "brief.md", "readme": ROOT / "README.md"}
+DOCS = {"brief": ROOT / "report" / "brief.md", "readme": ROOT / "README.md", "report": ROOT / "report" / "report.md"}
 
 
 def _round(x: float, d: int) -> float:

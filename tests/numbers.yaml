@@ -12,7 +12,7 @@
 #   scale     multiplier before rounding (100 for a share shown in %, -1 for a saving shown as a change)
 #   round     decimals (negative rounds to tens, hundreds)
 #   text      the string that must appear in each document: one string for all, or one per document
-#   docs      which documents show it: brief, readme, overview
+#   docs      which documents show it: brief, readme, overview, report
 #
 # Ranges run default bid rule first, then Belgian-calibrated, as in the documents.
 
@@ -686,3 +686,126 @@ numbers:
     round: 0
     text: "EUR 12 to 19 M"
     docs: [readme]
+
+  # ---- C1: three parts of the two-stage saving (report, Section 5 and the procurement appendix) ---------
+  - id: c1_saving_coord
+    value: 212
+    file: v3_value_of_information.csv
+    column: saving_reliable
+    filter: {case: coordinated, design: sloped, mothball: 0.3}
+    round: 0
+    text: "saves EUR 212 M a year in the coordinated case"
+    docs: [report]
+  - id: c1_segmentation_default
+    value: 25
+    file: v3_c3_reservation.csv
+    column: segmentation
+    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: default}
+    round: 0
+    text: "is worth EUR 25 to 32 M"
+    docs: [report]
+  - id: c1_segmentation_belgian
+    value: 32
+    file: v3_c3_reservation.csv
+    column: segmentation
+    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
+    round: 0
+    text: "is worth EUR 25 to 32 M"
+    docs: [report]
+  - id: c1_uncertainty_coord
+    value: 2
+    file: v3_value_of_information.csv
+    column: uncertainty_reliable
+    filter: {case: coordinated, design: sloped, mothball: 0.3}
+    round: 0
+    text: "costs EUR 2 M or less"
+    docs: [report]
+  - id: c1_uncertainty_only_nl
+    value: 342
+    file: v3_value_of_information.csv
+    column: uncertainty_reliable
+    filter: {case: only NL, design: sloped, mothball: 0.3}
+    round: 0
+    text: "not knowing the draw costs EUR 342 M"
+    docs: [report]
+  - id: c1_price_step_only_nl
+    value: 329
+    file: v3_value_of_information.csv
+    column: unc_price_step
+    filter: {case: only NL, design: sloped, mothball: 0.3}
+    round: 0
+    text: "EUR 329 M of it is the price step"
+    docs: [report]
+  - id: c1_remainder_only_nl
+    value: 13
+    file: v3_value_of_information.csv
+    column: unc_remainder
+    filter: {case: only NL, design: sloped, mothball: 0.3}
+    round: 0
+    text: "The remainder, EUR 13 M"
+    docs: [report]
+  - id: c1_share_draws_step
+    value: 74
+    file: v3_value_of_information.csv
+    column: unc_share_draws_step
+    filter: {case: only NL, design: sloped, mothball: 0.3}
+    scale: 100
+    round: 0
+    text: "In 74% of draws"
+    docs: [report]
+  - id: c1_saving_only_nl
+    value: 32
+    file: v3_value_of_information.csv
+    column: saving_reliable
+    filter: {case: only NL, design: sloped, mothball: 0.3}
+    round: 0
+    text: "the saving at equal reliability is EUR 32 M"
+    docs: [report]
+  - id: c1_saving_coord_mb0
+    value: 215
+    file: v3_value_of_information.csv
+    column: saving_reliable
+    filter: {case: coordinated, design: sloped, mothball: 0.0}
+    round: 0
+    text: "| 215 | 237 |"
+    docs: [report]
+  - id: c1_segmentation_coord_mb0
+    value: 26
+    file: v3_value_of_information.csv
+    column: segmentation
+    filter: {case: coordinated, design: sloped, mothball: 0.0}
+    round: 0
+    text: "| 26 | "
+    docs: [report]
+  - id: c1_saving_coord_mb30
+    value: 212
+    file: v3_value_of_information.csv
+    column: saving_reliable
+    filter: {case: coordinated, design: sloped, mothball: 0.3}
+    round: 0
+    text: "| 212 | 237 |"
+    docs: [report]
+  - id: c1_segmentation_coord_mb30
+    value: 25
+    file: v3_value_of_information.csv
+    column: segmentation
+    filter: {case: coordinated, design: sloped, mothball: 0.3}
+    round: 0
+    text: "| 25 | "
+    docs: [report]
+  - id: c1_saving_coord_mb60
+    value: 207
+    file: v3_value_of_information.csv
+    column: saving_reliable
+    filter: {case: coordinated, design: sloped, mothball: 0.6}
+    round: 0
+    text: "| 207 | 237 |"
+    docs: [report]
+  - id: c1_segmentation_coord_mb60
+    value: 18
+    file: v3_value_of_information.csv
+    column: segmentation
+    filter: {case: coordinated, design: sloped, mothball: 0.6}
+    round: 0
+    text: "| 18 | "
+    docs: [report]

@@ -49,22 +49,28 @@ def test_newsvendor_closed_form_matches_simulation():
     assert r["q_simulated"] == pytest.approx(r["q_closed"], abs=0.01)
 
 
+# Gap = MVZ high volume less the draw's need (GW). Coordinated: MVZ high is 14.80 GW and the existing fleet 14.40 GW,
+# so a gap above 0.4 puts the draw below the fleet, as every real draw is (gaps 0.54 to 1.21), and a gap near -2.46
+# puts it at the step to new build (17.26 GW). Only NL: MVZ high is 18.04 GW, so a gap near 0.78 straddles the step.
+# Negative gaps (draws above MVZ high) do not occur in the 10,000 draws but must not break the property.
+GAP_CASES = [("coordinated", 1.2), ("coordinated", 0.4), ("coordinated", -0.8), ("coordinated", -2.46),
+             ("only NL", 1.5), ("only NL", 0.78), ("only NL", -0.5)]
+
+
 @pytest.mark.parametrize("design", ["clear", "sloped"])
-@pytest.mark.parametrize("gap_centre", [0.1, 0.5, 0.8, 1.2])
-def test_uncertainty_part_is_never_negative(design, gap_centre):
+@pytest.mark.parametrize("case,gap_centre", GAP_CASES)
+def test_uncertainty_part_is_never_negative(design, case, gap_centre):
     """Same two-stage design (T-4 target, then T-1 top-up): not knowing the draw never lowers the expected cost.
 
     The uncertain policy picks one T-4 target for all draws. With perfect foresight each draw may pick its own, and
-    the uncertain choice is one of its options, so C_2 >= PF2 must hold, with and without the reliability condition.
-    In the only-NL case the gap centres put the draws above, across and below the step to new build (17.26 GW)."""
+    the uncertain choice is one of its options, so C_2 >= PF2 must hold, with and without the reliability condition,
+    for draws below the existing fleet, across the step to new build and above MVZ high."""
     rng = np.random.default_rng(2)
-    gaps = np.abs(gap_centre + rng.normal(0, 0.3, 2000))   # gaps to MVZ high are never negative
-    m = pr.Market(pricing=design)
-    for case in pr.CASES:
-        _, d = rv.policies(case, gaps, m)
-        assert d["cost_of_uncertainty_free"] >= -1e-9
-        assert d["cost_of_uncertainty_reliable"] >= -1e-9
-        assert d["pf2"] <= d["pf1"] + 1e-9
+    gaps = gap_centre + rng.normal(0, 0.3, 2000)
+    _, d = rv.policies(case, gaps, pr.Market(pricing=design))
+    assert d["cost_of_uncertainty_free"] >= -1e-9
+    assert d["cost_of_uncertainty_reliable"] >= -1e-9
+    assert d["pf2"] <= d["pf1"] + 1e-9
 
 
 def test_split_across_build_step_can_beat_single_auction_perfect_foresight():

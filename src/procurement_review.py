@@ -80,11 +80,31 @@ def summary(name: str, r: dict) -> dict:
                 shortfall_mw_given_short=float(un[un > 1e-6].mean() * 1000) if (un > 1e-6).any() else 0.0)
 
 
+def split_at_step(u: dict, pf: dict, v: np.ndarray, m: pr.Market) -> dict:
+    """Split the uncertainty part (policy u under uncertainty less perfect foresight pf, both meeting the standard)
+    per draw into a volume part (MW_u - MW_pf) x avg_pf and a price part MW_u x (avg_u - avg_pf), as in
+    pr.cost_split. The price-step effect is the price part in draws whose own need lies below the step to new build
+    (the end of the existing and closing fleet) while the T-4 auction under uncertainty clears above it, so that net
+    CONE sets the price on every MW. Everything else is the remainder."""
+    end = float(pr.supply_curve(m).cum_gw.iat[-1])
+    mw_u, mw_p = u["q4"] + u["y"], pf["q4"] + pf["y"]
+    c_u, c_p = u["c4"] + u["t1_cost"], pf["c4"] + pf["t1_cost"]
+    a_u, a_p = c_u / np.maximum(mw_u, TOL), c_p / np.maximum(mw_p, TOL)
+    price = mw_u * (a_u - a_p)
+    hit = (v <= end) & (u["q4"] > end + TOL)
+    total = float((u["total"] - pf["total"]).mean())
+    return dict(unc_price_step=float(np.where(hit, price, 0.0).mean()),
+                unc_remainder=total - float(np.where(hit, price, 0.0).mean()),
+                unc_share_draws_step=float(hit.mean()), fleet_end_gw=end)
+
+
 def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOTHBALL,
              t1_rule: str = "bid") -> tuple[pd.DataFrame, dict]:
     v = pr.target_volume(gaps, case, m)
     v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
-    grid = np.round(np.arange(v.min() - 1.0, v_h + 0.5, 0.01), 3)
+    # the grid reaches above the largest draw, so a target that meets the standard in every draw always exists, also
+    # when draws exceed MVZ high (negative gaps). Real draws all sit below MVZ high, so this changes no published result.
+    grid = np.round(np.arange(v.min() - 1.0, max(v_h, float(v.max())) + 0.5, 0.01), 3)
     run = lambda tgt, t1=True: two_stage(tgt, v, m, t1, mothball, t1_rule)
     r2 = [run(g) for g in grid]
     tot2 = np.array([r["total"].mean() for r in r2])
@@ -93,6 +113,7 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
     met = np.stack([r["unserved"] <= 1e-6 for r in r2])
     tot1 = np.array([run(g, False)["total"].mean() for g in grid])
     g2, g1 = float(grid[tot2.argmin()]), float(grid[tot1.argmin()])
+    assert ok2.any(), "no T-4 target on the grid meets the standard in every draw"
     g2r = float(grid[np.where(ok2, tot2, np.inf).argmin()])
     rows = {"Buy MVZ high at T-4": run(v_h),
             "MVZ high system with the MVZ low data-centre path, at T-4": run(v_h - vol.mvz_low_path_gw("DY2029-30")),
@@ -115,6 +136,7 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
     pf2_free_c = float(np.minimum(per_draw.min(axis=0), own).mean())
     out = pd.concat([out, pd.DataFrame([summary("Perfect foresight, one auction", pf1),
                                         summary("Perfect foresight, same T-4/T-1 split", pf2)])], ignore_index=True)
+    step = split_at_step(rows["Two-stage optimum meeting the standard in every draw"], pf2, v, m)
     t = out.set_index("policy").total
     c_h, c_2 = t["Buy MVZ high at T-4"], t["Two-stage optimum (T-4 then T-1)"]
     pf1_c, pf2_c = t["Perfect foresight, one auction"], t["Perfect foresight, same T-4/T-1 split"]
@@ -127,7 +149,8 @@ def policies(case: str, gaps: np.ndarray, m: pr.Market, mothball: float = pr.MOT
                segmentation=pf1_c - pf2_c, uncertainty=(c_h - c_2) - (pf1_c - pf2_c), over_forecast=c_h - pf1_c,
                cost_of_uncertainty=c_2 - pf2_c, pf2_free=pf2_free_c, cost_of_uncertainty_free=c_2 - pf2_free_c,
                cost_of_uncertainty_reliable=t["Two-stage optimum meeting the standard in every draw"] - pf2_c,
-               saving_reliable=c_h - t["Two-stage optimum meeting the standard in every draw"])
+               saving_reliable=c_h - t["Two-stage optimum meeting the standard in every draw"],
+               **step)
     return out.assign(case=case, design=m.pricing, mothball=mothball, t1_rule=t1_rule), dec
 
 
