@@ -124,7 +124,7 @@ every MW is then paid net-CONE.
 **Item 7.** Elia's site refuses scripts, so the six Elia auction PDFs must be saved by hand. The ElaadNL profiles
 are exports from its online generator. See "Rebuild the data" in `DATA_SOURCES.md`.
 
-Tests: `python -m pytest` runs 47 tests. Tests that need raw data skip when it is missing.
+Tests: `python -m pytest` runs 69 tests, including every dashboard page headless. Tests that need raw data skip when it is missing.
 
 ## Limits
 
