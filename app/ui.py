@@ -260,15 +260,29 @@ def extra_text(extra: int) -> str:
 
 
 # ------------------------------------------------------------------ data access (cached)
+# The caches are keyed on each file's modification time, so a deploy with new results files is read at once,
+# without a reboot of the running app.
+def _mtime(name: str) -> float:
+    return (RES / name).stat().st_mtime
+
+
 @st.cache_data(show_spinner=False)
-def csv(name: str) -> pd.DataFrame:
+def _csv(name: str, mtime: float) -> pd.DataFrame:
     return pd.read_csv(RES / name)
 
 
+def csv(name: str) -> pd.DataFrame:
+    return _csv(name, _mtime(name))
+
+
 @st.cache_data(show_spinner=False)
-def grid() -> pd.DataFrame:
+def _grid(mtime: float) -> pd.DataFrame:
     g = pd.read_csv(RES / "dash_policy_grid.csv.gz")
     return g.set_index(["case", "design", "cap", "ict", "policy", "extra_mw"]).sort_index()
+
+
+def grid() -> pd.DataFrame:
+    return _grid(_mtime("dash_policy_grid.csv.gz"))
 
 
 def policy(case: str, design: str, cap: str, ict: float, pol: str, extra: int) -> pd.Series:
