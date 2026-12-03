@@ -93,9 +93,10 @@ def render() -> None:
     fig.update_xaxes(title_text="Derated firm capacity (GW)", range=[max(0, q0 - 8), xs[-1]])
     fig.update_yaxes(title_text="Price (kEUR per derated MW a year)", range=[0, max(ys.max(), p1) * 1.12])
     share = p.step_on_need / p.over if p.over > 1 else None
-    ratio = p.step_on_need / (p.volume_part + p.step_on_extra) if p.over > 1 else None
     ttl = (f"{ui.pct(share)} of the over-forecast cost is a price step on MW that would be bought anyway: "
-           f"EUR {ratio:.1f} per euro of extra capacity" if share is not None
+           + (ui.step_ratio(case, design) if design != "bid" else
+              f"about {ui.ratio_txt(p.step_on_need / (p.volume_part + p.step_on_extra))} euros per euro of extra "
+              "capacity") if share is not None
            else "At this connection level there is almost no over-forecast cost")
     ui.hero(fig, ttl, "Supply curve (bids, kEUR per derated MW a year) against derated firm capacity (GW). Lines: "
                       "the P50 draw's own need and the volume bought, delivery year 2029-30. Target is the volume asked for. "
@@ -104,6 +105,7 @@ def render() -> None:
                       + (" (pay-as-bid pays each bid)." if design == "bid" else "."),
             "MVZ 2026 fleet and shortage contributions, Elia CRM fixed costs, ERAA 2025 CONE. P50 draw.", height=430)
 
+    ins = ui.csv("v3_insurance.csv")
     d = ui.csv("procurement_designs.csv")
     d = d[(d.extra_mw == 0) & (d.case == case)].set_index("market")
     rows = [(lab, float(d.loc[m, "volume_part_mean"]), float(d.loc[m, "step_on_extra_mean"]),
@@ -126,8 +128,12 @@ def render() -> None:
                  f"{ui.rng(min(tot), max(tot), 'EUR M')} a year",
             f"Over-forecast cost of buying for MVZ high ({ui.CASE_SHORT[case]}, 0 MW extra), EUR M a year, in three "
             "parts: (a) the extra MW at the old price (grey), (b) the price step on the extra MW (light blue) and "
-            "(c) the price step on MW that would be bought anyway (blue). The extra capacity costs a + b. Part c buys "
-            "no extra MW. In a single pay-as-clear auction a + b cannot be bought without c.",
+            "(c) the price step on MW that would be bought anyway (blue). The extra capacity costs a + b. In the "
+            f"coordinated case it costs {ui.rng(ins.extra_capacity.min(), ins.extra_capacity.max(), 'EUR M')} a "
+            "year and, on TenneT's LOLE response, avoids unserved energy worth "
+            f"{ui.rng(ins.eens_curve_value_meur.min(), ins.eens_upper_value_meur.max(), 'EUR M')} a year at VoLL, "
+            "so as insurance it passes clearly. Part c buys no extra MW. In a single pay-as-clear auction a + b "
+            "cannot be bought without c.",
             "This study, 10,000 draws. Belgium pays each unit its own bid (Elia Y-4 2029-30 auction report). The "
             "Dutch rule is not yet decided.", height=330)
 

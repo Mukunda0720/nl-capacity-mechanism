@@ -155,9 +155,9 @@ def render() -> None:
         f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every "
         "MW. The step rule says when that is expensive. On the reference of 100% at T-4 (not CISAF-compliant) the "
         f"price effect is {ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost at our default bid "
-        "rule. Most of it is a price step on MW that would be bought anyway, EUR "
-        f"{base_p.step_on_need / (base_p.volume_part + base_p.step_on_extra):.1f} per euro of extra capacity, and it "
-        "buys no extra MW. Under the compliant baseline a cap with the cost-based exception saves nothing.",
+        "rule. Most of it is a price step on MW that would be bought anyway, "
+        f"{ui.step_ratio()}, and it buys no extra MW. Under the compliant baseline a cap with the cost-based "
+        "exception saves nothing.",
         f"**Tariff design.** {ui.badge_md('households')} The planned windows move "
         f"{(s2['households'] - s3['households']) * 100:.1f} points of the cost from households to other small users. "
         f"Under them a home battery saves {bat} a year for the household that owns it, smart EV charging only {sev}.",

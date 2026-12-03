@@ -31,3 +31,8 @@ report/report.log
 data/raw/opsd/
 report/brief.tex
 report/brief.log
+
+# copies of built documents
+* - Copy.pdf
+* - new.pdf
+* - Copy*

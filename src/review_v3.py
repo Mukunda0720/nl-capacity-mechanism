@@ -2,7 +2,7 @@
 
   trigger      the coordinated need as an absolute CBS trigger (TWh of data-centre use), growth and level basis
   knife_edge   only-NL policy costs with less retiring gas kept and with the new-build step moved by +/- 0.2 GW
-  insurance    over-forecast cost split into volume and price parts, and the LOLE the extra volume buys
+  insurance    over-forecast cost in three parts, and the fall in EENS the extra capacity buys
   r1_nl        household lever ranking under R1 NL (top Dutch residual-load hours, no adequacy model)
   low_income   all-electric rental archetype, and the part of its bill that comes from others' flexibility
   attrition    queue attrition, expected build chance, share of queued MW connected by 2030
@@ -80,7 +80,35 @@ def lole_slope() -> float:
     return float(np.log(10.8 / 4.0) / vol.ONLY_NL_GW)
 
 
-EENS_PER_LOLE = (2.0 / 4.5, 1.9 / 2.8, 13.4 / 10.8)   # GWh per hour of LOLE: MVZ 2028 high (June, corrigendum), 2030 high
+ENS_CURVE = pr.ROOT / "data" / "raw" / "mvz2026_datasets" / "Results - ENS duration curve - High demand.csv"
+
+
+def ens_duration_2030() -> np.ndarray:
+    """TenneT's ENS duration curve, MVZ 2026 high demand, 2030 (GW short, sorted, one point per 1/360 h).
+    Its area is the published EENS (13.4 GWh) and its length the hours short. Read from the raw dataset."""
+    d = pd.read_csv(ENS_CURVE, encoding="utf-8-sig").dropna(subset=["Hour"])
+    d = d[d.Year == 2030].sort_values("Hour")
+    return d["Sum of RegionENSGW"].to_numpy(float)
+
+
+def eens_shave(dq: np.ndarray, e: np.ndarray | None = None, dt: float = 1 / 360) -> tuple[np.ndarray, float]:
+    """EENS removed (GWh) by dq GW added above the standard, on TenneT's 2030 duration curve.
+    The curve is first shaved to the standard (x0 GW, LOLE 4 h), then by dq more. Returns (removed, x0).
+    The share of the standard's hours deeper than dq is lole(x0 + dq) / 4 (see eens_depth_share)."""
+    e = ens_duration_2030() if e is None else e
+    xs = np.round(np.arange(0.0, float(e.max()) + 0.001, 0.001), 3)
+    lole = np.array([(e > x).sum() * dt for x in xs])
+    x0 = float(xs[np.argmax(lole <= pr.LOLE_STD)])
+    left = lambda x: np.clip(e[None, :] - x[:, None], 0, None).sum(axis=1) * dt
+    grid = np.round(np.arange(0.0, float(np.max(dq)) + 0.011, 0.01), 2)
+    removed = left(np.full(1, x0))[0] - left(x0 + grid)
+    return np.interp(dq, grid, removed), x0
+
+
+def eens_depth_share(dq: np.ndarray, x0: float, e: np.ndarray | None = None, dt: float = 1 / 360) -> np.ndarray:
+    """Share of the standard's 4 shortage hours that are at least dq GW deep, on TenneT's 2030 curve."""
+    e = ens_duration_2030() if e is None else e
+    return np.array([(e > x0 + q).sum() * dt for q in dq]) / pr.LOLE_STD
 
 
 def single_node_slope() -> float:
@@ -93,13 +121,20 @@ def single_node_slope() -> float:
 def insurance(gaps: np.ndarray) -> pd.DataFrame:
     """Three parts of the over-forecast cost (src.procurement.cost_split) and the reliability the extra MW buy.
     The extra capacity costs a + b (extra MW at the old price plus the price step on those MW). It is compared with
-    the value at VoLL of the LOLE reduction it buys. c, the step paid on MW bought anyway, buys no extra MW.
+    the fall in EENS it buys, valued at VoLL. c, the step paid on MW bought anyway, buys no extra MW.
 
     LOLE response: TenneT's own only-NL run for 2030 (10.8 h with no added capacity, 4.0 h with 3.7 GW added in NL,
     neighbours unchanged), fitted as LOLE(x) = 10.8 exp(-k x). This is a coupled-model response, not the single node.
-    VoLL test: a firm MW is worth about LOLE x VoLL a year (each MW short adds about LOLE hours of EENS), so extra
-    reliability passes while LOLE x VoLL > net-CONE, i.e. down to LOLE* = net-CONE / VoLL."""
+    TenneT publishes no EENS for that run, so the fall in EENS is bounded two ways:
+      upper   integral of LOLE over the added MW, 4/k (1 - exp(-k dq)). Each added MW removes at most 1 MWh in each
+              hour still short, so this is an upper bound. It is exact when every remaining shortage hour is at
+              least as deep as the added MW and the MW serve Dutch load in full.
+      curve   TenneT's published 2030 ENS duration curve, shaved to the standard and then by dq. It counts the depth
+              of each hour. It reaches the standard with less added capacity than TenneT's coupled run, so LOLE falls
+              faster on it and fewer hours remain to shave: the lower estimate.
+    The per-MW value is the total divided by the mean extra GW, so the two are consistent by construction."""
     k = lole_slope()
+    e = ens_duration_2030()
     from src.checkpoint2_v3 import BID_RULES
     rows = []
     for (rule, rr), design in [(x, d) for x in BID_RULES.items() for d in ("clear", "sloped")]:
@@ -109,23 +144,30 @@ def insurance(gaps: np.ndarray) -> pd.DataFrame:
         lole = pr.LOLE_STD * np.exp(-k * dq)                     # LOLE with the extra MW, start at the standard
         d_lole = pr.LOLE_STD - lole
         ab = float((df.volume_part + df.step_on_extra).mean())
+        gw = max(float(dq.mean()), 1e-9)
+        up = pr.LOLE_STD / k * (1 - np.exp(-k * dq))             # GWh, integral of LOLE over the added MW
+        cv, x0 = eens_shave(dq, e)
         r = dict(bid_rule=rule, design=design, over_cost=float((df.cost_h - df.cost_i).mean()),
                  volume_part=float(df.volume_part.mean()), price_part=float(df.price_part.mean()),
                  step_on_extra=float(df.step_on_extra.mean()), step_on_need=float(df.step_on_need.mean()),
                  extra_capacity=ab, inframarginal_per_extra=float(df.step_on_need.mean()) / ab,
-                 extra_capacity_keur_per_mw=ab / max(dq.mean(), 1e-9),
+                 extra_capacity_keur_per_mw=ab / gw,
                  extra_gw_mean=float(dq.mean()), lole_slope_per_gw=k, lole_with_extra_mean=float(lole.mean()),
-                 lole_reduction_mean=float(d_lole.mean()))
-        for lab, ratio in zip(("eens_low", "eens_mid", "eens_high"), sorted(EENS_PER_LOLE)):
-            gwh = d_lole * ratio
-            r[f"{lab}_gwh"] = float(gwh.mean())
-            r[f"{lab}_value_meur"] = float(gwh.mean() * pr.VOLL / 1e3)
-            r[f"{lab}_passes"] = bool(r[f"{lab}_value_meur"] >= ab)
+                 lole_reduction_mean=float(d_lole.mean()),
+                 eens_upper_gwh=float(up.mean()), eens_curve_gwh=float(cv.mean()),
+                 curve_shave_to_standard_gw=x0,
+                 curve_depth_share=float(eens_depth_share(dq, x0, e).mean()))
+        for lab in ("upper", "curve"):
+            v = r[f"eens_{lab}_gwh"] * pr.VOLL / 1e3
+            r[f"eens_{lab}_value_meur"] = v
+            r[f"eens_{lab}_value_keur_per_mw"] = v / gw
+            r[f"eens_{lab}_passes"] = bool(v >= ab)
+            r[f"eens_{lab}_value_per_cost"] = v / ab
         ks = single_node_slope()
         r.update(single_node_slope_per_gw=ks, single_node_steeper_x=ks / k,
                  lole_with_extra_single_node=float((pr.LOLE_STD * np.exp(-ks * dq)).mean()),
                  lole_star_netcone_over_voll=pr.net_cone(m) * 1e3 / pr.VOLL,
-                 volume_part_keur_per_mw=float(df.volume_part.mean() / max(dq.mean(), 1e-9)),
+                 volume_part_keur_per_mw=float(df.volume_part.mean() / gw),
                  marginal_value_keur_per_mw_at_standard=pr.LOLE_STD * pr.VOLL / 1e3,
                  marginal_value_keur_per_mw_at_lole_with_extra=float(lole.mean()) * pr.VOLL / 1e3)
         rows.append(r)

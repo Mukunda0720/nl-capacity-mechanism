@@ -38,8 +38,10 @@ bought at T-4 and a T-1 top-up, forecast error costs consumers about **EUR 31 to
 sizing the top-up to the evidence instead of MVZ high (EUR 34 to 31 M coordinated, EUR 52 M only NL). The T-1
 share already absorbs most of the error. The step rule s/(s+f) explains when forecast error is expensive. The
 reference of buying all of MVZ high at T-4, with an over-forecast cost of EUR 189 to 52 M a year, shows what the
-band protects against. Most of that cost is a price step on MW that would be bought anyway (EUR 6.0 to 0.7 per euro
-of extra capacity), which buys no extra MW. T-1 market power matters more on the compliant baseline: with the top-up sized to MVZ high
+band protects against. Most of that cost is a price step on MW that would be bought anyway (about 0.7 to 6 euros per
+euro of extra capacity, depending on the size of the price step), which buys no extra MW. The extra capacity itself,
+EUR 27 to 30 M a year, passes as insurance: on TenneT's LOLE response it avoids unserved energy worth EUR 176 to 215 M
+a year at VoLL. T-1 market power matters more on the compliant baseline: with the top-up sized to MVZ high
 an owner is pivotal in 20% to 80% of draws, sized to the evidence in at most 8%.
 
 **4. Policy options for data-centre load (Exploratory).** Own firm capacity for new data centres, as in Ireland,

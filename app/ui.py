@@ -285,6 +285,21 @@ def grid() -> pd.DataFrame:
     return _grid(_mtime("dash_policy_grid.csv.gz"))
 
 
+def ratio_txt(x: float) -> str:
+    return f"{x:.1f}" if x < 2 else f"{x:.0f}"
+
+
+def step_ratio(case: str = "coordinated", design: str = "sloped") -> str:
+    """c / (a + b) across the two bid rules, as 'about 0.7 to 6 euros per euro of extra capacity, depending on the
+    size of the price step'. Pay-as-clear only (v3_bid_rule_range.csv); pay-as-bid falls back to the sloped design."""
+    d = csv("v3_bid_rule_range.csv")
+    d = d[(d.case == case) & (d.design == ("clear" if design == "stepped" else "sloped"))].inframarginal_per_extra
+    lo, hi = ratio_txt(float(d.min())), ratio_txt(float(d.max()))
+    core = lo if lo == hi else f"{lo} to {hi}"
+    return (f"about {core} euros per euro of extra capacity"
+            + (", depending on the size of the price step" if lo != hi else ""))
+
+
 def policy(case: str, design: str, cap: str, ict: float, pol: str, extra: int) -> pd.Series:
     """Mean policy outcome over 2,000 draws, looked up from the precomputed grid."""
     return grid().loc[(case, DESIGN_KEYS[design], CAP_KEYS[cap], float(ict), pol, int(extra))]
