@@ -75,7 +75,7 @@ def render() -> None:
     if q1 > q0 + 1e-6 and p1 > p0 + 1e-6:
         fig.add_shape(type="rect", x0=0, x1=q0, y0=p0, y1=p1, fillcolor="rgba(0,114,178,0.35)", line_width=0)
         fig.add_annotation(x=(max(0, q0 - 8) + q0) / 2, y=(p0 + p1) / 2, showarrow=False,
-                           text="<b>(c) Step on MW<br>bought anyway</b>:<br>buys no extra MW", font=dict(size=13, color=ui.INK))
+                           text="<b>(c) Step on MW<br>bought anyway</b>:<br>a transfer, no extra MW", font=dict(size=13, color=ui.INK))
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(213,94,0,0.75)", line_width=0)
     if q1 > q0 + 1e-6:
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=0, y1=p0, fillcolor="rgba(213,94,0,0.45)", line_width=0)
@@ -106,6 +106,11 @@ def render() -> None:
             "MVZ 2026 fleet and shortage contributions, Elia CRM fixed costs, ERAA 2025 CONE. P50 draw.", height=430)
 
     ins = ui.csv("v3_insurance.csv")
+
+    def be(rule: str) -> str:
+        r = ins[ins.bid_rule == rule]
+        return (f"{r.breakeven_voll_consumer_upper_keur.min():.0f} to "
+                f"{r.breakeven_voll_consumer_curve_keur.max():.0f}")
     d = ui.csv("procurement_designs.csv")
     d = d[(d.extra_mw == 0) & (d.case == case)].set_index("market")
     rows = [(lab, float(d.loc[m, "volume_part_mean"]), float(d.loc[m, "step_on_extra_mean"]),
@@ -132,8 +137,12 @@ def render() -> None:
             f"coordinated case it costs {ui.rng(ins.extra_capacity.min(), ins.extra_capacity.max(), 'EUR M')} a "
             "year and, on TenneT's LOLE response, avoids unserved energy worth "
             f"{ui.rng(ins.eens_curve_value_meur.min(), ins.eens_upper_value_meur.max(), 'EUR M')} a year at VoLL, "
-            "so as insurance it passes clearly. Part c buys no extra MW. In a single pay-as-clear auction a + b "
-            "cannot be bought without c.",
+            "several times its own cost. Part c buys no extra MW. It is a transfer to plant owners, a question of who "
+            "pays rather than of reliability. In a single pay-as-clear auction a + b cannot be bought without c. "
+            "Counting c, consumers break even at a VoLL of "
+            f"{be('default')} kEUR/MWh with default bids and {be('Belgian-calibrated')} kEUR/MWh with "
+            "Belgian-calibrated bids, against the published 68.9. These multiples are arithmetic from the published "
+            "VoLL and CONE, not a view on the 4-hour standard, which the government has still to set.",
             "This study, 10,000 draws. Belgium pays each unit its own bid (Elia Y-4 2029-30 auction report). The "
             "Dutch rule is not yet decided.", height=330)
 
@@ -152,8 +161,9 @@ def render() -> None:
 
     ui.means([
         "On the reference, buying for MVZ high when demand comes in lower costs mostly through the price. One "
-        "higher clearing price is paid on every MW, also on the MW that would be bought anyway, which buys no extra "
-        "MW. The step rule says when that is expensive.",
+        "higher clearing price is paid on every MW, also on the MW that would be bought anyway. That part is a "
+        "transfer to plant owners, a question of who pays rather than of reliability. The step rule says when it "
+        "is large.",
         "On the reference, a cap on existing units, or paying each unit its bid, cuts that cost sharply. Under the "
         "compliant baseline a cap with the cost-based exception saves nothing. Truthful pay-as-bid is a "
         "lower bound, because real bidders bid up towards the expected price.",

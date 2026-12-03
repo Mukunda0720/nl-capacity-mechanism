@@ -865,7 +865,7 @@ numbers:
     column: extra_capacity
     filter: {bid_rule: default, design: sloped, case: coordinated}
     round: 0
-    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, passes as insurance"}
+    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, avoids"}
     docs: [report, readme]
   - id: extra_capacity_belgian
     value: 30
@@ -873,7 +873,7 @@ numbers:
     column: extra_capacity
     filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
     round: 0
-    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, passes as insurance"}
+    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, avoids"}
     docs: [report, readme]
   - id: part_a_default
     value: 18
@@ -1050,6 +1050,214 @@ numbers:
     filter: {bid_rule: default, design: sloped}
     round: 2
     text: "about two thirds of the standard"
+    docs: [report]
+  - id: consumer_breakeven_low_default
+    value: 63
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_upper_keur
+    filter: {bid_rule: default, design: clear}
+    round: 0
+    text: {report: "63 to 74 kEUR/MWh", readme: "63 to 74 kEUR/MWh", brief: "63 to 74 kEUR/MWh"}
+    docs: [report, readme, brief]
+  - id: consumer_breakeven_high_default
+    value: 74
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_curve_keur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: {report: "63 to 74 kEUR/MWh", readme: "63 to 74 kEUR/MWh", brief: "63 to 74 kEUR/MWh"}
+    docs: [report, readme, brief]
+  - id: consumer_breakeven_sloped_low
+    value: 67
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_upper_keur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "is 67 to 74 kEUR/MWh"
+    docs: [report]
+  - id: consumer_breakeven_stepped_high
+    value: 70
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_curve_keur
+    filter: {bid_rule: default, design: clear}
+    round: 0
+    text: "63 to 70 kEUR/MWh under stepped"
+    docs: [report]
+  - id: consumer_breakeven_low_belgian
+    value: 17
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_upper_keur
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 0
+    text: {report: "17 to 20 kEUR/MWh", readme: "17 to 20 kEUR/MWh"}
+    docs: [report, readme]
+  - id: consumer_breakeven_high_belgian
+    value: 20
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_curve_keur
+    filter: {bid_rule: Belgian-calibrated, design: clear}
+    round: 0
+    text: {report: "17 to 20 kEUR/MWh", readme: "17 to 20 kEUR/MWh"}
+    docs: [report, readme]
+  - id: consumer_breakeven_belgian_sloped_high
+    value: 19
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_curve_keur
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 0
+    text: "17 to 19 kEUR/MWh"
+    docs: [report]
+  - id: consumer_breakeven_belgian_stepped_low
+    value: 18
+    file: v3_insurance.csv
+    column: breakeven_voll_consumer_upper_keur
+    filter: {bid_rule: Belgian-calibrated, design: clear}
+    round: 0
+    text: "18 to 20 kEUR/MWh under stepped"
+    docs: [report]
+  - id: system_breakeven_low
+    value: 10
+    file: v3_insurance.csv
+    column: breakeven_voll_system_upper_keur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "about 10 to 11 kEUR/MWh"
+    docs: [report]
+  - id: system_breakeven_high
+    value: 11
+    file: v3_insurance.csv
+    column: breakeven_voll_system_curve_keur
+    filter: {bid_rule: default, design: clear}
+    round: 0
+    text: "about 10 to 11 kEUR/MWh"
+    docs: [report]
+  - id: consumer_full_cost_stepped
+    value: 196
+    file: v3_insurance.csv
+    column: over_cost
+    filter: {bid_rule: default, design: clear}
+    round: 0
+    text: "EUR 196 M under stepped supply against EUR 193 to 215 M"
+    docs: [report]
+  - id: consumer_full_cost_belgian
+    value: 52
+    file: v3_insurance.csv
+    column: over_cost
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 0
+    text: "EUR 52 M against EUR 191 to 212 M"
+    docs: [report]
+  - id: consumer_full_cost_belgian_stepped
+    value: 56
+    file: v3_insurance.csv
+    column: over_cost
+    filter: {bid_rule: Belgian-calibrated, design: clear}
+    round: 0
+    text: "EUR 56 M against EUR 193 to 215 M"
+    docs: [report]
+  - id: vollsens_def_system_ratio_lower_30
+    value: 2.8
+    file: v3_insurance_voll.csv
+    column: system_ratio_lower
+    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
+    round: 1
+    text: " 2.8 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_lower_30
+    value: 0.40
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_lower
+    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
+    round: 2
+    text: " 0.40 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_upper_30
+    value: 0.45
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_upper
+    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
+    round: 2
+    text: " 0.45 "
+    docs: [report]
+  - id: vollsens_bel_consumer_ratio_lower_30
+    value: 1.6
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_lower
+    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 30.0}
+    round: 1
+    text: " 1.6 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_upper_50
+    value: 0.74
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_upper
+    filter: {bid_rule: default, design: sloped, voll_keur: 50.0}
+    round: 2
+    text: " 0.74 "
+    docs: [report]
+  - id: vollsens_bel_system_ratio_upper_50
+    value: 5.1
+    file: v3_insurance_voll.csv
+    column: system_ratio_upper
+    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 50.0}
+    round: 1
+    text: " 5.1 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_lower_68_887
+    value: 0.93
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_lower
+    filter: {bid_rule: default, design: sloped, voll_keur: 68.887}
+    round: 2
+    text: " 0.93 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_upper_68_887
+    value: 1.02
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_upper
+    filter: {bid_rule: default, design: sloped, voll_keur: 68.887}
+    round: 2
+    text: " 1.02 "
+    docs: [report]
+  - id: vollsens_bel_consumer_ratio_lower_68_887
+    value: 3.7
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_lower
+    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 68.887}
+    round: 1
+    text: " 3.7 "
+    docs: [report]
+  - id: vollsens_bel_consumer_ratio_upper_68_887
+    value: 4.1
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_upper
+    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 68.887}
+    round: 1
+    text: " 4.1 "
+    docs: [report]
+  - id: vollsens_def_system_ratio_upper_100
+    value: 10.4
+    file: v3_insurance_voll.csv
+    column: system_ratio_upper
+    filter: {bid_rule: default, design: sloped, voll_keur: 100.0}
+    round: 1
+    text: " 10.4 "
+    docs: [report]
+  - id: vollsens_def_consumer_ratio_lower_100
+    value: 1.35
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_lower
+    filter: {bid_rule: default, design: sloped, voll_keur: 100.0}
+    round: 2
+    text: " 1.35 "
+    docs: [report]
+  - id: vollsens_bel_consumer_ratio_upper_100
+    value: 5.9
+    file: v3_insurance_voll.csv
+    column: consumer_ratio_upper
+    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 100.0}
+    round: 1
+    text: " 5.9 "
     docs: [report]
   - id: insurance_extra_gw_belgian
     value: 0.86

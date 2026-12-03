@@ -163,6 +163,9 @@ def insurance(gaps: np.ndarray) -> pd.DataFrame:
             r[f"eens_{lab}_value_keur_per_mw"] = v / gw
             r[f"eens_{lab}_passes"] = bool(v >= ab)
             r[f"eens_{lab}_value_per_cost"] = v / ab
+            r[f"eens_{lab}_value_per_full_cost"] = v / r["over_cost"]          # consumer view: a + b + c
+            r[f"breakeven_voll_system_{lab}_keur"] = ab / r[f"eens_{lab}_gwh"]  # kEUR/MWh = EUR M / GWh
+            r[f"breakeven_voll_consumer_{lab}_keur"] = r["over_cost"] / r[f"eens_{lab}_gwh"]
         ks = single_node_slope()
         r.update(single_node_slope_per_gw=ks, single_node_steeper_x=ks / k,
                  lole_with_extra_single_node=float((pr.LOLE_STD * np.exp(-ks * dq)).mean()),
@@ -171,6 +174,27 @@ def insurance(gaps: np.ndarray) -> pd.DataFrame:
                  marginal_value_keur_per_mw_at_standard=pr.LOLE_STD * pr.VOLL / 1e3,
                  marginal_value_keur_per_mw_at_lole_with_extra=float(lole.mean()) * pr.VOLL / 1e3)
         rows.append(r)
+    return pd.DataFrame(rows)
+
+
+VOLL_SENS = (30_000.0, 50_000.0, pr.VOLL, 100_000.0)   # EUR/MWh; 68,887 is the published Dutch VoLL (ACM 2022)
+
+
+def insurance_voll(ins: pd.DataFrame) -> pd.DataFrame:
+    """VoLL sensitivity of the insurance test, from v3_insurance rows.
+    System view: value of the EENS removed against a + b (c is a transfer between consumers and plant owners).
+    Consumer view in a single pay-as-clear auction: value against a + b + c, since a + b cannot be bought without c."""
+    rows = []
+    for _, r in ins.iterrows():
+        for voll in VOLL_SENS:
+            lo, hi = r.eens_curve_gwh * voll / 1e3, r.eens_upper_gwh * voll / 1e3
+            rows.append(dict(bid_rule=r.bid_rule, design=r.design, voll_keur=voll / 1e3,
+                             value_lower=lo, value_upper=hi, extra_capacity=r.extra_capacity, full_cost=r.over_cost,
+                             system_ratio_lower=lo / r.extra_capacity, system_ratio_upper=hi / r.extra_capacity,
+                             consumer_ratio_lower=lo / r.over_cost, consumer_ratio_upper=hi / r.over_cost,
+                             system_passes_lower=bool(lo >= r.extra_capacity),
+                             consumer_passes_lower=bool(lo >= r.over_cost),
+                             consumer_passes_upper=bool(hi >= r.over_cost)))
     return pd.DataFrame(rows)
 
 
@@ -322,6 +346,7 @@ def main() -> None:
     gaps = pr.load_gaps()
     t = trigger(); t.to_csv(RESULTS / "v3_cbs_trigger.csv", index=False); print(t.round(3).to_string(index=False))
     ins = insurance(gaps); ins.to_csv(RESULTS / "v3_insurance.csv", index=False); print(ins.round(3).T.to_string())
+    iv = insurance_voll(ins); iv.to_csv(RESULTS / "v3_insurance_voll.csv", index=False); print(iv.round(2).to_string())
     vi = value_of_information(gaps); vi.to_csv(RESULTS / "v3_value_of_information.csv", index=False)
     print(vi.round(1).to_string(index=False))
     a = attrition(); a.to_csv(RESULTS / "v3_attrition.csv", index=False); print(a.round(3).T.to_string())
