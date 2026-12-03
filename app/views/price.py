@@ -79,8 +79,8 @@ def render() -> None:
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(213,94,0,0.75)", line_width=0)
     if q1 > q0 + 1e-6:
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=0, y1=p0, fillcolor="rgba(213,94,0,0.45)", line_width=0)
-        fig.add_annotation(x=q1, y=p0 * 0.5, ax=70, ay=0, arrowhead=2,
-                           text="<b>Extra MW</b>: (a) at the old price, (b) the step on them",
+        fig.add_annotation(x=q1, y=p0 * 0.5, ax=90, ay=0, arrowhead=2, xanchor="left",
+                           text="<b>Extra MW</b>: a + b",
                            font=dict(size=13, color=ui.MVZ_HIGH), arrowcolor=ui.MVZ_HIGH)
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(shape="vh", color=ui.INK, width=2),
                              hovertemplate="%{x:.1f} GW: bid %{y:.1f} kEUR/MW/yr<extra></extra>"))
