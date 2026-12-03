@@ -74,8 +74,8 @@ def render() -> None:
     fig = go.Figure()
     if q1 > q0 + 1e-6 and p1 > p0 + 1e-6:
         fig.add_shape(type="rect", x0=0, x1=q0, y0=p0, y1=p1, fillcolor="rgba(0,114,178,0.35)", line_width=0)
-        fig.add_annotation(x=q0 * 0.45, y=(p0 + p1) / 2, showarrow=False,
-                           text="<b>(c) Step on MW bought anyway</b>: buys no extra MW", font=dict(size=13, color=ui.INK))
+        fig.add_annotation(x=(max(0, q0 - 8) + q0) / 2, y=(p0 + p1) / 2, showarrow=False,
+                           text="<b>(c) Step on MW<br>bought anyway</b>:<br>buys no extra MW", font=dict(size=13, color=ui.INK))
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(213,94,0,0.75)", line_width=0)
     if q1 > q0 + 1e-6:
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=0, y1=p0, fillcolor="rgba(213,94,0,0.45)", line_width=0)
