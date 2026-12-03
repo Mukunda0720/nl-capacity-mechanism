@@ -91,28 +91,36 @@ def single_node_slope() -> float:
 
 
 def insurance(gaps: np.ndarray) -> pd.DataFrame:
-    """Volume and price parts of the over-forecast cost, and the reliability the volume part buys.
+    """Three parts of the over-forecast cost (src.procurement.cost_split) and the reliability the extra MW buy.
+    The extra capacity costs a + b (extra MW at the old price plus the price step on those MW). It is compared with
+    the value at VoLL of the LOLE reduction it buys. c, the step paid on MW bought anyway, buys no extra MW.
 
     LOLE response: TenneT's own only-NL run for 2030 (10.8 h with no added capacity, 4.0 h with 3.7 GW added in NL,
     neighbours unchanged), fitted as LOLE(x) = 10.8 exp(-k x). This is a coupled-model response, not the single node.
     VoLL test: a firm MW is worth about LOLE x VoLL a year (each MW short adds about LOLE hours of EENS), so extra
     reliability passes while LOLE x VoLL > net-CONE, i.e. down to LOLE* = net-CONE / VoLL."""
     k = lole_slope()
+    from src.checkpoint2_v3 import BID_RULES
     rows = []
-    for design in ("clear", "sloped"):
-        m = pr.Market(pricing=design)
+    for (rule, rr), design in [(x, d) for x in BID_RULES.items() for d in ("clear", "sloped")]:
+        m = pr.Market(pricing=design, r_exist=rr)
         df = pr.cost_split(gaps, "coordinated", m)
         dq = (df.q_h - df.q_i).clip(lower=0).to_numpy()         # GW bought above each draw's need
         lole = pr.LOLE_STD * np.exp(-k * dq)                     # LOLE with the extra MW, start at the standard
         d_lole = pr.LOLE_STD - lole
-        r = dict(design=design, over_cost=float((df.cost_h - df.cost_i).mean()),
+        ab = float((df.volume_part + df.step_on_extra).mean())
+        r = dict(bid_rule=rule, design=design, over_cost=float((df.cost_h - df.cost_i).mean()),
                  volume_part=float(df.volume_part.mean()), price_part=float(df.price_part.mean()),
+                 step_on_extra=float(df.step_on_extra.mean()), step_on_need=float(df.step_on_need.mean()),
+                 extra_capacity=ab, inframarginal_per_extra=float(df.step_on_need.mean()) / ab,
+                 extra_capacity_keur_per_mw=ab / max(dq.mean(), 1e-9),
                  extra_gw_mean=float(dq.mean()), lole_slope_per_gw=k, lole_with_extra_mean=float(lole.mean()),
                  lole_reduction_mean=float(d_lole.mean()))
         for lab, ratio in zip(("eens_low", "eens_mid", "eens_high"), sorted(EENS_PER_LOLE)):
             gwh = d_lole * ratio
             r[f"{lab}_gwh"] = float(gwh.mean())
             r[f"{lab}_value_meur"] = float(gwh.mean() * pr.VOLL / 1e3)
+            r[f"{lab}_passes"] = bool(r[f"{lab}_value_meur"] >= ab)
         ks = single_node_slope()
         r.update(single_node_slope_per_gw=ks, single_node_steeper_x=ks / k,
                  lole_with_extra_single_node=float((pr.LOLE_STD * np.exp(-ks * dq)).mean()),

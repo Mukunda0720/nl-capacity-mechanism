@@ -71,6 +71,7 @@ def policy_eval(case: str, policy: str, extra_mw: float, ict_share: float, desig
     top_total = pr.supply_curve(m).cum_gw.iat[-1]
     return dict(volume_gw=vp, cost=float(cb.mean()), cost_own_need=float(cn.mean()), over=float((cb - cn).mean()),
                 volume_part=float(((qb - qn) * a_n).mean()), price_part=float((qb * (a_b - a_n)).mean()),
+                step_on_extra=float(((qb - qn) * (a_b - a_n)).mean()), step_on_need=float((qn * (a_b - a_n)).mean()),
                 topup_share=float((need > vp).mean()),
                 topup_needs_new_build=float(((need > vp) & (need > top_total)).mean()))
 

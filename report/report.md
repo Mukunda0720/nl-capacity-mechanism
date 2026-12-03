@@ -517,12 +517,12 @@ C = Q \times P.
 
 ### The exact split of the over-forecast cost
 
-The cost of buying for MVZ high when draw $i$ turns out to be the truth is $C_H - C_i$. We split it into a volume part and a price part. Let $Q_H$, $P_H$ be the cleared volume and average price when buying for MVZ high, and $Q_i$, $P_i$ those when buying for draw $i$'s own need. Then
+The cost of buying for MVZ high when draw $i$ turns out to be the truth is $C_H - C_i$. We split it into three parts. Let $Q_H$, $P_H$ be the cleared volume and average price when buying for MVZ high, and $Q_i$, $P_i$ those when buying for draw $i$'s own need. Then
 \begin{equation}
-C_H - C_i = Q_H P_H - Q_i P_i = \underbrace{(Q_H - Q_i)\, P_i}_{\text{volume part}} + \underbrace{Q_H\, (P_H - P_i)}_{\text{price part}}.
+C_H - C_i = Q_H P_H - Q_i P_i = \underbrace{(Q_H - Q_i)\, P_i}_{a} + \underbrace{(Q_H - Q_i)\,(P_H - P_i)}_{b} + \underbrace{Q_i\, (P_H - P_i)}_{c}.
 \label{eq:split}
 \end{equation}
-The proof is to expand the right-hand side: $Q_H P_i - Q_i P_i + Q_H P_H - Q_H P_i = Q_H P_H - Q_i P_i$. The split is exact, with no residual term. The volume part is the extra MW, paid at the price the draw's own need would have cleared at. The price part is the higher price paid on every MW bought, because the extra MW reach further up the supply curve. Under pay-as-clear the price part can be far larger than the volume part, because it applies to all 15 GW and not only to the extra MW. Figure \ref{fig:split} shows the two parts on a stylised supply curve. Chapter 5 gives their size.
+The proof is to expand the right-hand side: the terms in $Q_H P_i$ and $Q_i P_H$ cancel and leave $Q_H P_H - Q_i P_i$. The split is exact, with no residual term. Part $a$ is the extra MW at the price the draw's own need would have cleared at. Part $b$ is the price step paid on the extra MW themselves. The extra MW are the marginal units, and they need the higher price, so $a + b = (Q_H - Q_i) P_H$ is the cost of the extra capacity. Part $c$ is the price step paid on the MW that would have been bought anyway. It buys no extra MW. Parts $b$ and $c$ together are the price part, $Q_H (P_H - P_i)$, and $a$ alone is the volume part. Under pay-as-clear $c$ can be far larger than $a + b$, because it applies to all the MW of the draw's own need, about 14 GW in the coordinated case, and not only to the extra MW. Figure \ref{fig:split} shows the volume and price parts on a stylised supply curve. Chapter 5 gives the size of all three.
 
 \begin{figure}[htbp]
 \centering
@@ -747,7 +747,7 @@ The median draw's coordinated need of 13.9 GW sits inside the existing gas block
 
 ### The step rule
 
-*Tier: Range.* The over-forecast cost has two parts (Equation \ref{eq:split}). The volume part pays for the extra MW at the price of the draw's own need. The price part is the higher price paid on all MW, because the extra MW move the clearing price. Let $p_i$ be the average price at a draw's own need and $p_H$ the price at MVZ high. Let $s = (p_H - p_i)/p_i$ be the relative price step between them and $f = (q_H - q_i)/q_H$ the relative volume difference. Then Equation \ref{eq:split} gives the price share of the over-forecast cost exactly as
+*Tier: Range.* The over-forecast cost has three parts (Equation \ref{eq:split}). Part $a$ pays for the extra MW at the price of the draw's own need. Parts $b$ and $c$ together, the price part, are the higher price paid on all MW, because the extra MW move the clearing price. Let $p_i$ be the average price at a draw's own need and $p_H$ the price at MVZ high. Let $s = (p_H - p_i)/p_i$ be the relative price step between them and $f = (q_H - q_i)/q_H$ the relative volume difference. Then Equation \ref{eq:split} gives the price share of the over-forecast cost exactly as
 \begin{equation}
 \text{price share} = \frac{s}{s + f}.
 \label{eq:steprule}
@@ -767,24 +767,26 @@ One assumption of the supply curve cannot be settled from Dutch data: the share 
 
 \FloatBarrier
 
-| Design | Case | Cost for MVZ high | Mean cost of own need | Over-forecast cost | Volume part | Price part | Price share |
-|-------------|--------------|------------|---------------|-----------------|---------|---------|---------|
-| Sloped, default bids | Coordinated | 522 | 332 | 189 | 18 | 171 | 90% |
-| Sloped, Belgian-calibrated bids | Coordinated | 522 | 470 | 52 | 29 | 23 | 45% |
-| Sloped, cap 30 | Coordinated | 451 | 332 | 119 | 19 | 100 | 84% |
-| Sloped, cap 25 | Coordinated | 377 | 330 | 47 | 20 | 27 | 57% |
-| Stepped, default bids | Coordinated | 514 | 318 | 196 | 20 | 176 | 90% |
-| Stepped, Belgian-calibrated bids | Coordinated | 514 | 458 | 56 | 29 | 28 | 49% |
-| Pay-as-bid | Coordinated | 224 | 199 | 25 | 13 | 12 | 50% |
-| Sloped, either bid rule | Only NL | 1,086 | 849 | 237 | 38 | 198 | 84% |
-| Stepped, either bid rule | Only NL | 1,086 | 711 | 375 | 35 | 339 | 91% |
-| Pay-as-bid | Only NL | 357 | 307 | 50 | 16 | 34 | 69% |
+| Design | Case | Cost for MVZ high | Mean cost of own need | Over-forecast cost | (a) Extra MW, old price | (b) Step on extra MW | (c) Step on MW bought anyway | Price share | c / (a + b) |
+|-------------|--------------|------------|---------------|-----------------|---------|---------|---------|---------|---------|
+| Sloped, default bids | Coordinated | 522 | 332 | 189 | 18 | 9 | 162 | 90% | 6.0 |
+| Sloped, Belgian-calibrated bids | Coordinated | 522 | 470 | 52 | 29 | 1 | 22 | 45% | 0.7 |
+| Sloped, cap 30 | Coordinated | 451 | 332 | 119 | 19 | 6 | 95 | 84% | 3.8 |
+| Sloped, cap 25 | Coordinated | 377 | 330 | 47 | 20 | 2 | 25 | 57% | 1.2 |
+| Stepped, default bids | Coordinated | 514 | 318 | 196 | 20 | 10 | 166 | 90% | 5.5 |
+| Stepped, Belgian-calibrated bids | Coordinated | 514 | 458 | 56 | 29 | 2 | 26 | 49% | 0.9 |
+| Pay-as-bid | Coordinated | 224 | 199 | 25 | 13 | 1 | 12 | 50% | 0.9 |
+| Sloped, either bid rule | Only NL | 1,086 | 849 | 237 | 38 | 9 | 189 | 84% | 4.0 |
+| Stepped, either bid rule | Only NL | 1,086 | 711 | 375 | 35 | 17 | 322 | 91% | 6.1 |
+| Pay-as-bid | Only NL | 357 | 307 | 50 | 16 | 2 | 33 | 69% | 1.9 |
 
-Table: Cost of buying for MVZ high and its over-forecast part by pricing design and bid rule. EUR M per year, mean over draws. Default bids: existing units earn half their fixed cost in the energy market. Belgian-calibrated bids: they earn 28%. Caps apply to existing units, in kEUR/MW a year, with closing units accepting the cap (Section \ref{the-cap-and-the-closing-units} shows what happens when they do not). Pay-as-bid assumes truthful bids and is a lower bound. Source: own model, results/procurement\_designs.csv and results/v3\_bid\_rule\_range.csv. \label{tab:designs}
+Table: Cost of buying for MVZ high and its over-forecast part by pricing design and bid rule. EUR M per year, mean over draws. Default bids: existing units earn half their fixed cost in the energy market. Belgian-calibrated bids: they earn 28%. Caps apply to existing units, in kEUR/MW a year, with closing units accepting the cap (Section \ref{the-cap-and-the-closing-units} shows what happens when they do not). Pay-as-bid assumes truthful bids and is a lower bound. Parts $a$, $b$ and $c$ follow Equation \ref{eq:split}, and may not sum to the total because of rounding. Under pay-as-bid the prices are averages paid. Source: own model, results/procurement\_designs.csv and results/v3\_bid\_rule\_range.csv. \label{tab:designs}
 
 The cost of buying for MVZ high is the same at both ends of the bid rule. In the coordinated case closing gas sets the price at MVZ high, and its bid depends on the closing units' own energy rent, not on $r$. In the only-NL case new build sets it. What the bid rule moves is the cost of each draw's own need. Under the default rule existing gas bids 11 to 21 kEUR/MW a year, far below the closing-gas bid of 34.8, so the step is large. Under the Belgian-calibrated rule existing gas bids 15 to 30, and the step shrinks.
 
 In the coordinated case under the sloped design, the over-forecast cost is EUR 52 M a year at the Belgian end and EUR 189 M at the default. The price share is 45% and 90%, as Equation \ref{eq:steprule} predicts. In the only-NL case existing bids set neither price, so the over-forecast cost is the same at both ends, EUR 237 M under the sloped design and EUR 375 M under stepped supply. Over-forecasting data-centre demand costs consumers mainly through the price when the error crosses a step. How large that step is in the Dutch market is what the public data tell us least.
+
+**What the extra MW cost, and what is paid without buying any.** The extra capacity, $a + b$, costs EUR 27 M a year in the coordinated case under the sloped design on our default rule and EUR 30 M with Belgian-calibrated bids. Part $c$, the price step paid on capacity that would have been bought anyway, is EUR 162 M and EUR 22 M. It buys no extra MW. For each euro of extra capacity the auction pays EUR 6.0 to inframarginal capacity on our default rule and EUR 0.7 on the Belgian-calibrated rule, and EUR 5.5 and 0.9 under stepped supply. In the only-NL case the ratio is 4.0 under the sloped design at both ends. In a single pay-as-clear auction $a + b$ cannot be bought without $c$. That is why the T-4/T-1 split, an intermediate price cap on existing units and the CISAF band matter: each limits how far buying the extra MW lifts the price paid on all the others.
 
 Three design results follow.
 
@@ -795,7 +797,7 @@ Three design results follow.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_5_7_designs.png}
-\caption[Over-forecast cost by pricing design, split into volume and price]{Under pay-as-clear and our default bid rule, nine tenths of the over-forecast cost is a higher price on all MW, not the extra MW. With Belgian-calibrated bids the share is about half (Table \ref{tab:designs}). EUR M per year, mean over 10,000 draws, so values differ from Table \ref{tab:designs} by up to EUR 5 M. Labels give the price part as a share of the total. Source: own model.}
+\caption[Over-forecast cost by pricing design, in three parts]{Under pay-as-clear and our default bid rule, most of the over-forecast cost is the price step paid on MW that would have been bought anyway ($c$), not the cost of the extra MW ($a + b$). With Belgian-calibrated bids $c$ is smaller than $a + b$ (Table \ref{tab:designs}). EUR M per year, mean over 10,000 draws, so values differ from Table \ref{tab:designs} by up to EUR 5 M. Labels give the total and the ratio $c/(a+b)$. Source: own model.}
 \label{fig:designs}
 \end{figure}
 
@@ -987,12 +989,12 @@ The weather bootstrap tests whether the battery's lead is robust. Under R2 combi
 
 ### The over-forecast part
 
-Under the compliant baseline the over-forecast part is the cost of sizing the T-1 top-up to MVZ high rather than the evidence: 1.1 to 1.0 EUR under R3, or 1.3 to 1.2 EUR under R2 combined. Against the reference, of the 16.6 EUR, 6.0 EUR comes from over-forecast demand on our default bid rule: the data-centre demand that MVZ high expects but the draws do not. Figure \ref{fig:waterfall} shows the split. Each draw's own need costs 10.6 EUR per household. The over-forecast volume part adds 0.6 EUR and the over-forecast price part 5.4 EUR. With Belgian-calibrated bids the total stays at 16.6 EUR, but the over-forecast part falls to 1.7 EUR, because each draw's own need costs more. Under R2 combined the over-forecast part is 7.3 to 2.0 EUR. In the only-NL case it is 7.5 EUR under R3 and 9.1 EUR under R2 combined, at both ends.
+Under the compliant baseline the over-forecast part is the cost of sizing the T-1 top-up to MVZ high rather than the evidence: 1.1 to 1.0 EUR under R3, or 1.3 to 1.2 EUR under R2 combined. Against the reference, of the 16.6 EUR, 6.0 EUR comes from over-forecast demand on our default bid rule: the data-centre demand that MVZ high expects but the draws do not. Figure \ref{fig:waterfall} shows the split. Each draw's own need costs 10.6 EUR per household. Of the over-forecast part, the extra MW at the old price add 0.6 EUR ($a$), the price step on those MW 0.3 EUR ($b$) and the price step on MW that would have been bought anyway 5.1 EUR ($c$). With Belgian-calibrated bids the total stays at 16.6 EUR, but the over-forecast part falls to 1.7 EUR, because each draw's own need costs more. Under R2 combined the over-forecast part is 7.3 to 2.0 EUR. In the only-NL case it is 7.5 EUR under R3 and 9.1 EUR under R2 combined, at both ends.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_5_13_waterfall.png}
-\caption[Decomposition of the household bill into own need and over-forecast demand]{About a third of the household bill pays for data-centre demand that the draws do not show, and almost all of that third is a higher price rather than extra MW. EUR per household per year excluding VAT, coordinated case, sloped design, R3 linear weights. Source: own model.}
+\caption[Decomposition of the household bill into own need and over-forecast demand]{About a third of the household bill pays for data-centre demand that the draws do not show, and almost all of that third is the price step paid on MW that would have been bought anyway, not the extra MW. EUR per household per year excluding VAT, coordinated case, sloped design, R3 linear weights. Source: own model.}
 \label{fig:waterfall}
 \end{figure}
 
@@ -1027,7 +1029,7 @@ The code carries 47 automated tests. Five of them check results that this report
 
 1. **CBS 2025.** Every draw reproduces the CBS 2025 value of 5.664 TWh (\path{test_2025_reproduces_cbs}).
 2. **The identity.** In the single-node model, adding 1,000 MW of flat data-centre load raises the perfectly firm capacity needed for the standard by 1,000 MW, within the 25 MW tolerance of the search (\path{test_flat_load_and_firm_capacity_cancel}). In the three-zone toy model, cases A and B agree to within $10^{-13}$ under both NTC and flow-based coupling (\path{test_identity_flow_based_and_ntc}). These are numerical checks of Equation \ref{eq:identity}. The proof is in Section 4.4.
-3. **The cost split.** The volume part and the price part sum to the over-forecast cost with no residual, in every draw and every design (\path{test_cost_split_is_exact}).
+3. **The cost split.** The three parts $a$, $b$ and $c$ sum to the over-forecast cost with no residual, in every draw and every design (\path{test_cost_split_is_exact}).
 4. **The newsvendor rule.** With a constant price, the search over volumes reproduces the closed form of Equation \ref{eq:fractile}: 14.028 GW against 14.029 GW in the coordinated case, and 17.269 GW against 17.270 GW in the only-NL case (\path{test_newsvendor_closed_form_matches_simulation}).
 5. **Shares.** Every allocation rule gives shares that sum to one (\path{test_shares_sum_to_one}).
 
@@ -1149,7 +1151,7 @@ The data-centre forecast is not on this chart, because it is the subject of the 
 
 ## Over-forecast demand is a price effect
 
-The PJM debate frames over-forecasting as over-procurement: too many MW bought (Wilson, 2020). Our results add a second channel that is larger in the Dutch case. Under pay-as-clear, the extra MW are cheap, but they move the clearing price for all MW. In the default, 90% of the over-forecast cost is price, and with Belgian-calibrated bids 45%. Across 300 supply curves the price part is more than half in 87% of coordinated markets (Section \ref{how-general-the-price-effect-is}). The step rule of Equation \ref{eq:steprule} says when it is large.
+The PJM debate frames over-forecasting as over-procurement: too many MW bought (Wilson, 2020). Our results add a second channel that is larger in the Dutch case. Under pay-as-clear, the extra MW cost EUR 27 to 30 M a year, including the price step they need themselves, but they move the clearing price for all MW. In the default, 90% of the over-forecast cost is price, and with Belgian-calibrated bids 45%. Most of that price is paid on capacity that would have been bought anyway: EUR 6.0 per euro of extra capacity on our default rule and EUR 0.7 on the Belgian-calibrated rule. Across 300 supply curves the price part is more than half in 87% of coordinated markets (Section \ref{how-general-the-price-effect-is}). The step rule of Equation \ref{eq:steprule} says when it is large.
 
 This has two practical consequences. First, it matters where on the supply curve the forecast error lands. An over-forecast that stays inside a flat part of the curve costs little. One that crosses a step, as from existing gas to closing gas, costs a lot. Second, the most effective protection is in the auction design rather than in the forecast. A sloped curve of the right width or a T-1 auction for the uncertain part each limit how far a forecast error can lift the price. A cap on existing units does not, once closing units are exempt from it (Section \ref{the-cap-and-the-closing-units}).
 
@@ -1181,7 +1183,7 @@ The cost effect is small. In the only-NL case the compliant cost rises by EUR 12
 
 ## Is the over-forecast cost insurance?
 
-A system operator can fairly say that buying for MVZ high is insurance. On the reference of buying all of MVZ high at T-4, only the volume part of the over-forecast cost buys margin, EUR 18 M a year for 0.78 GW above each draw's need. On TenneT's own LOLE response that margin is fair insurance. The price part, EUR 171 to 23 M, buys no MW and no reliability. Appendix \ref{is-the-over-forecast-cost-insurance} gives the calculation. A reviewer's objections and our answers are in Appendix \ref{anticipated-objections}.
+A system operator can fairly say that buying for MVZ high is insurance. On the reference of buying all of MVZ high at T-4, the extra capacity ($a + b$ of Equation \ref{eq:split}) costs EUR 27 to 30 M a year for 0.78 to 0.86 GW above each draw's need. On TenneT's own LOLE response that margin removes unserved energy worth EUR 23 to 71 M at VoLL. It passes on the middle and high estimates and fails narrowly on the low one. The step paid on capacity that would have been bought anyway ($c$), EUR 162 to 22 M, buys no extra MW: EUR 6.0 to 0.7 for each euro of extra capacity. Appendix \ref{is-the-over-forecast-cost-insurance} gives the calculation. A reviewer's objections and our answers are in Appendix \ref{anticipated-objections}.
 
 ## What would have to be true
 
@@ -1492,7 +1494,7 @@ The over-forecast part is the over-forecast cost times the household share, per 
 \begin{equation*}
 \mathrm{EUR}_{\mathrm{over	ext{-}forecast}} = \frac{\big(C_H - \overline{C_i}\big)\, S_{\mathrm{hh}}}{N_{\mathrm{hh}}},
 \end{equation*}
-with $\overline{C_i}$ the mean over draws of the cost of each draw's own need. The price part replaces $C_H - \overline{C_i}$ by the mean price term of Equation \ref{eq:split}.
+with $\overline{C_i}$ the mean over draws of the cost of each draw's own need. Each part, $a$, $b$ or $c$, replaces $C_H - \overline{C_i}$ by the mean of its term in Equation \ref{eq:split}.
 
 # Sensitivity tables
 
@@ -1538,7 +1540,7 @@ Table: All demand sweeps. TWh per year, one input changed at a time, 10,000 draw
 
 ## Cost by design and cap
 
-| Case | Design | Cap | Cost for MVZ high | Mean own-need cost | Over-forecast cost | Price part |
+| Case | Design | Cap | Cost for MVZ high | Mean own-need cost | Over-forecast cost | Price part (b + c) |
 |----------------|---------------|-----------|--------------|---------------|-------------------|-----------|
 | Coordinated | Sloped | none | 522 | 333 | 189 | 171 |
 | Coordinated | Sloped | 30 | 451 | 332 | 119 | 100 |
@@ -2005,13 +2007,13 @@ Table: A cap on existing units with closing units exempt. Coordinated case, step
 
 # Is the over-forecast cost insurance?
 
-A system operator can fairly say that buying for MVZ high is insurance against a long cold spell with little wind. The cabinet itself calls the mechanism a "verzekeringsmaatregel", an insurance measure (Ministerie van Klimaat en Groene Groei, 2026a). This appendix works on the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, because that is where the question arises. We answer with our own split of the over-forecast cost (Section \ref{the-over-forecast-cost-at-both-ends-of-the-bid-rule}). The reliability standard already covers such spells, because TenneT's LOLE is the average over 36 weather years. What buying for MVZ high adds is margin above the standard, and only the volume part buys it.
+A system operator can fairly say that buying for MVZ high is insurance against a long cold spell with little wind. The cabinet itself calls the mechanism a "verzekeringsmaatregel", an insurance measure (Ministerie van Klimaat en Groene Groei, 2026a). This appendix works on the reference of buying all of MVZ high at T-4, which is not CISAF-compliant, because that is where the question arises. We answer with our own split of the over-forecast cost (Section \ref{the-over-forecast-cost-at-both-ends-of-the-bid-rule}). The reliability standard already covers such spells, because TenneT's LOLE is the average over 36 weather years. What buying for MVZ high adds is margin above the standard. What that margin costs is the extra capacity, parts $a$ and $b$ of Equation \ref{eq:split}: the extra MW at the old price and the price step on those MW, which they need because they are the marginal units.
 
-*Tier: Conditional.* In the coordinated default the volume part is EUR 18 M a year. It buys on average 0.78 GW of firm capacity above each draw's need. To value that margin we fit LOLE as an exponential in added Dutch firm capacity to TenneT's own only-NL run for 2030: 10.8 hours with nothing added and 4.0 hours with 3.7 GW added, with the neighbours unchanged. This is a coupled-model response, not our single-node model. We take the two points that TenneT publishes for that run, LOLE with no added Dutch capacity and with the 3.7 GW that meets the standard, and interpolate between them on a log scale, so that each extra GW cuts LOLE by the same factor. On it the extra margin lowers Dutch LOLE from 4.0 to about 3.2 hours. A straight line through the same two points, so that each extra GW cuts the same number of hours, gives a fall to about 2.6 hours instead (results/v3\_insurance\_shape.csv). We keep the exponential shape because it values the extra margin less, which is the cautious choice for the argument below. The linear shape would make the volume part worth more and would not change the conclusion. The single-node model would give a fall to about 0.8 hours, because near the standard it is about eight times too steep (Section \ref{the-single-node-model-and-what-its-failure-means}), so we do not use it here.
+*Tier: Conditional.* In the coordinated default the extra capacity costs EUR 27 M a year: EUR 18 M for the extra MW at the old price ($a$) and EUR 9 M for the price step on those MW ($b$). It buys on average 0.78 GW of firm capacity above each draw's need. To value that margin we fit LOLE as an exponential in added Dutch firm capacity to TenneT's own only-NL run for 2030: 10.8 hours with nothing added and 4.0 hours with 3.7 GW added, with the neighbours unchanged. This is a coupled-model response, not our single-node model. We take the two points that TenneT publishes for that run, LOLE with no added Dutch capacity and with the 3.7 GW that meets the standard, and interpolate between them on a log scale, so that each extra GW cuts LOLE by the same factor. On it the extra margin lowers Dutch LOLE from 4.0 to about 3.2 hours. A straight line through the same two points, so that each extra GW cuts the same number of hours, gives a fall to about 2.6 hours instead (results/v3\_insurance\_shape.csv). We keep the exponential shape because it values the extra margin less, which is the cautious choice for the argument below. The linear shape would make the extra margin worth more. The single-node model would give a fall to about 0.8 hours, because near the standard it is about eight times too steep (Section \ref{the-single-node-model-and-what-its-failure-means}), so we do not use it here.
 
-Is that margin worth EUR 18 M? A firm MW is worth about LOLE times VoLL a year, because each MW short adds about LOLE hours of unserved energy. Section \ref{the-reliability-standard} gives net CONE divided by VoLL as 0.87 hours. Above that LOLE, extra firm capacity passes a VoLL test. At 3.2 to 4.0 hours one MW is worth 220 to 276 kEUR a year, and the volume part costs 23 kEUR per MW. On TenneT's response the avoided unserved energy is 0.3 to 0.9 GWh a year, worth EUR 23 to 64 M at VoLL. So the volume part is fair insurance. It is the same finding as Section \ref{the-reliability-standard} from another side: a 4-hour standard is loose on these inputs.
+Is that margin worth EUR 27 M? A firm MW is worth about LOLE times VoLL a year, because each MW short adds about LOLE hours of unserved energy. At 3.2 to 4.0 hours one MW is worth 220 to 276 kEUR a year, and the extra capacity costs 35 kEUR per MW, the price at MVZ high. On the value of a marginal MW it passes. The avoided unserved energy gives the tighter test. On TenneT's response it is 0.3 to 0.9 GWh a year, worth EUR 23 to 65 M at VoLL. The extra capacity, EUR 27 M, passes at the middle estimate (EUR 35 M) and the high one, but not at the low one, where it costs EUR 4 M more than it is worth. With Belgian-calibrated bids it costs EUR 30 M for 0.86 GW against EUR 25 to 71 M. Under stepped supply it costs EUR 30 M for 0.88 GW against EUR 26 to 71 M at both ends of the bid rule. Each of the four fails at the low end of the value range by EUR 4 to 5 M and passes at the middle and high ends (results/v3\_insurance.csv). So the extra capacity is fair insurance on the middle and high estimates of the unserved energy it avoids, and about break-even on the low one. It does not pass at both ends of the value range.
 
-The price part is different. It is EUR 171 M a year in the coordinated default and EUR 23 M with Belgian-calibrated bids, and it is paid to units that would clear anyway, at the higher price that the extra volume sets. It buys no MW and no reliability. If more reliability is wanted, it is cheaper to raise the standard openly than to buy it through an over-forecast, because the over-forecast pays between EUR 0.8 and EUR 9 in price for every EUR 1 of extra margin.
+The step paid on capacity that would have been bought anyway ($c$) is different. It is EUR 162 M a year in the coordinated default and EUR 22 M with Belgian-calibrated bids, paid to units that would clear anyway, at the higher price that the extra volume sets. It buys no extra MW. For each euro of extra capacity it pays EUR 6.0 to inframarginal capacity on our default rule and EUR 0.7 on the Belgian-calibrated rule. In a single pay-as-clear auction $a + b$ cannot be bought without $c$, which is why the T-4/T-1 split, an intermediate price cap on existing units and the CISAF band matter.
 
 # Anticipated objections
 

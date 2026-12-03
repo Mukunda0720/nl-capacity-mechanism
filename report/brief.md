@@ -48,7 +48,7 @@ header-includes:
 | Same, if pivotal T-1 owners clear at net CONE (across plant lists) | 40 to 56 default, 38 to 55 Belgian | 53 |
 | Reference only: over-forecast cost of 100% at T-4 (not compliant) | 189 to 52 | 237 |
 
-*Why forecast error can be expensive.* Under pay-as-clear a forecast error lifts the clearing price on every MW when it crosses a step in the supply curve. The share of the cost that is price is $s/(s+f)$: the relative price step against the relative volume error. On the 100%-at-T-4 reference that is 90% to 45%. The band keeps that cost small.
+*Why forecast error can be expensive.* Under pay-as-clear a forecast error lifts the clearing price on every MW when it crosses a step in the supply curve. The share of the cost that is price is $s/(s+f)$: the relative price step against the relative volume error. On the 100%-at-T-4 reference that is 90% to 45%. Most is a step on MW bought anyway, EUR 6.0 to 0.7 per euro of extra capacity, buying no extra MW. The band keeps it small.
 
 *Market power at T-1 (Conditional).* With 24 Dutch gas plants assigned to their owners, an owner is pivotal at T-1 in 20% to 80% of coordinated draws when the top-up is sized to MVZ high, depending on which uncertain Engie plants are in service. Sized to the evidence, in at most 8%. Belgian Y-1 prices have stayed below Y-4 prices (14.0 against 18.1 to 27.3 kEUR/MW a year), partial evidence that units have not held back from Y-4 there.
 

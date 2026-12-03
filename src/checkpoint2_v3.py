@@ -60,6 +60,9 @@ def bid_range(gaps: np.ndarray) -> pd.DataFrame:
                 row = dict(bid_rule=rule, r_exist=r, design=design, case=case, cost_h=sm["cost_h_meur"],
                            p_h=sm["p_h"], need_cost_mean=sm["cost_h_meur"] - sm["over_cost_mean"],
                            over_cost=sm["over_cost_mean"], price_share=sm["price_share"], step_rule=step_rule(df),
+                           extra_at_old_price=sm["volume_part_mean"], step_on_extra=sm["step_on_extra_mean"],
+                           step_on_need=sm["step_on_need_mean"], extra_capacity=sm["extra_capacity_mean"],
+                           inframarginal_per_extra=sm["inframarginal_per_extra"],
                            saving=dec["saving"], saving_reliable=dec["saving_reliable"],
                            c_2_share_meeting=dec["c_2_share_meeting"])
                 for lab, s in (("r3", s_r3), ("r2", s_r2)):

@@ -809,3 +809,149 @@ numbers:
     round: 0
     text: "| 18 | "
     docs: [report]
+
+  # ---- Over-forecast cost in three parts: a extra MW at the old price, b step on the extra MW, c step on MW bought anyway
+  - id: inframarginal_default
+    value: 6.0
+    file: v3_bid_rule_range.csv
+    column: inframarginal_per_extra
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    text: {brief: "EUR 6.0 to 0.7 per euro of extra capacity", readme: "EUR 6.0 to 0.7 per euro of extra capacity", report: "EUR 6.0 to 0.7 for each euro of extra capacity", overview: "EUR 6.0 per euro of extra capacity"}
+    round: 1
+    docs: [brief, readme, report, overview]
+  - id: inframarginal_belgian
+    value: 0.7
+    file: v3_bid_rule_range.csv
+    column: inframarginal_per_extra
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    text: {brief: "EUR 6.0 to 0.7 per euro of extra capacity", readme: "EUR 6.0 to 0.7 per euro of extra capacity", report: "EUR 0.7 on the Belgian-calibrated rule"}
+    round: 1
+    docs: [brief, readme, report]
+  - id: inframarginal_stepped_default
+    value: 5.5
+    file: v3_bid_rule_range.csv
+    column: inframarginal_per_extra
+    filter: {bid_rule: default, design: clear, case: coordinated}
+    round: 1
+    text: "EUR 5.5 and 0.9 under stepped supply"
+    docs: [report]
+  - id: inframarginal_stepped_belgian
+    value: 0.9
+    file: v3_bid_rule_range.csv
+    column: inframarginal_per_extra
+    filter: {bid_rule: Belgian-calibrated, design: clear, case: coordinated}
+    round: 1
+    text: "EUR 5.5 and 0.9 under stepped supply"
+    docs: [report]
+  - id: inframarginal_only_nl
+    value: 4.0
+    file: v3_bid_rule_range.csv
+    column: inframarginal_per_extra
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 1
+    text: "the ratio is 4.0 under the sloped design"
+    docs: [report]
+  - id: extra_capacity_default
+    value: 27
+    file: v3_bid_rule_range.csv
+    column: extra_capacity
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "costs EUR 27 to 30 M a year"
+    docs: [report]
+  - id: extra_capacity_belgian
+    value: 30
+    file: v3_bid_rule_range.csv
+    column: extra_capacity
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 0
+    text: "costs EUR 27 to 30 M a year"
+    docs: [report]
+  - id: part_a_default
+    value: 18
+    file: v3_bid_rule_range.csv
+    column: extra_at_old_price
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "EUR 18 M for the extra MW at the old price"
+    docs: [report]
+  - id: part_b_default
+    value: 9
+    file: v3_bid_rule_range.csv
+    column: step_on_extra
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "EUR 9 M for the price step on those MW"
+    docs: [report]
+  - id: part_c_default
+    value: 162
+    file: v3_bid_rule_range.csv
+    column: step_on_need
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 0
+    text: "EUR 162 to 22 M"
+    docs: [report]
+  - id: part_c_belgian
+    value: 22
+    file: v3_bid_rule_range.csv
+    column: step_on_need
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 0
+    text: "EUR 162 to 22 M"
+    docs: [report]
+  - id: insurance_value_low
+    value: 23
+    file: v3_insurance.csv
+    column: eens_low_value_meur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "worth EUR 23 to 65 M at VoLL"
+    docs: [report]
+  - id: insurance_value_mid
+    value: 35
+    file: v3_insurance.csv
+    column: eens_mid_value_meur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "passes at the middle estimate (EUR 35 M)"
+    docs: [report]
+  - id: insurance_value_high
+    value: 65
+    file: v3_insurance.csv
+    column: eens_high_value_meur
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "worth EUR 23 to 65 M at VoLL"
+    docs: [report]
+  - id: insurance_value_low_belgian
+    value: 25
+    file: v3_insurance.csv
+    column: eens_low_value_meur
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 0
+    text: "against EUR 25 to 71 M"
+    docs: [report]
+  - id: insurance_value_high_belgian
+    value: 71
+    file: v3_insurance.csv
+    column: eens_high_value_meur
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 0
+    text: "against EUR 25 to 71 M"
+    docs: [report]
+  - id: insurance_extra_gw_belgian
+    value: 0.86
+    file: v3_insurance.csv
+    column: extra_gw_mean
+    filter: {bid_rule: Belgian-calibrated, design: sloped}
+    round: 2
+    text: "EUR 30 M for 0.86 GW"
+    docs: [report]
+  - id: insurance_keur_per_mw
+    value: 35
+    file: v3_insurance.csv
+    column: extra_capacity_keur_per_mw
+    filter: {bid_rule: default, design: sloped}
+    round: 0
+    text: "costs 35 kEUR per MW"
+    docs: [report]

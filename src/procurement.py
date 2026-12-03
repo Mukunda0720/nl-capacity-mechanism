@@ -220,8 +220,13 @@ def settle(v: np.ndarray, m: Market) -> tuple[np.ndarray, np.ndarray]:
 
 
 def cost_split(gap: np.ndarray, case: str, m: Market) -> pd.DataFrame:
-    """Per draw: cost if TenneT buys for MVZ high (H) versus the draw's own need (i). Exact split of the difference:
-    volume part (q_H - q_i) x avg_i and price part q_H x (avg_H - avg_i), avg = cost / cleared volume."""
+    """Per draw: cost if TenneT buys for MVZ high (H) versus the draw's own need (i), avg = cost / cleared volume.
+
+    Exact three-part split of the difference:
+      a  volume_part    (q_H - q_i) x avg_i            extra MW at the price the draw's own need clears at
+      b  step_on_extra  (q_H - q_i) x (avg_H - avg_i)  the price step paid on the extra MW themselves
+      c  step_on_need   q_i x (avg_H - avg_i)          the price step paid on MW that would be bought anyway
+    a + b is the cost of the extra capacity. c buys no extra MW. price_part = b + c (the former two-part split)."""
     v_h = target_volume(np.zeros(1), case, m)[0]
     q_h, c_h = settle(np.array([v_h]), m)
     v_i = target_volume(gap, case, m)
@@ -231,7 +236,8 @@ def cost_split(gap: np.ndarray, case: str, m: Market) -> pd.DataFrame:
     _, marg_i = clear(v_i, m)
     return pd.DataFrame(dict(gap_gw=gap, v_i=v_i, q_i=q_i, p_i=a_i, marginal_i=marg_i, cost_i=c_i,
                              v_h=v_h, q_h=q_h[0], p_h=a_h, marginal_h=marg_h[0], cost_h=c_h[0],
-                             volume_part=(q_h[0] - q_i) * a_i, price_part=q_h[0] * (a_h - a_i)))
+                             volume_part=(q_h[0] - q_i) * a_i, price_part=q_h[0] * (a_h - a_i),
+                             step_on_extra=(q_h[0] - q_i) * (a_h - a_i), step_on_need=q_i * (a_h - a_i)))
 
 
 def summarise(df: pd.DataFrame, case: str, label: str = "base") -> dict:
@@ -240,7 +246,10 @@ def summarise(df: pd.DataFrame, case: str, label: str = "base") -> dict:
                 cost_h_meur=df.cost_h.iat[0], v_i_p50=q("v_i", 50), p_i_p50=q("p_i", 50),
                 cost_i_p10=q("cost_i", 10), cost_i_p50=q("cost_i", 50), cost_i_p90=q("cost_i", 90),
                 over_cost_mean=float((df.cost_h - df.cost_i).mean()), volume_part_mean=float(df.volume_part.mean()),
-                price_part_mean=float(df.price_part.mean()),
+                price_part_mean=float(df.price_part.mean()), step_on_extra_mean=float(df.step_on_extra.mean()),
+                step_on_need_mean=float(df.step_on_need.mean()),
+                extra_capacity_mean=float((df.volume_part + df.step_on_extra).mean()),
+                inframarginal_per_extra=float(df.step_on_need.mean() / max((df.volume_part + df.step_on_extra).mean(), 1e-9)),
                 price_share=float(df.price_part.mean() / (df.cost_h - df.cost_i).mean()),
                 share_draws_tipped=float((df.marginal_i != df.marginal_h).mean()),
                 share_draws_new_build=float((df.marginal_i == "New OCGT").mean()))

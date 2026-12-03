@@ -495,10 +495,13 @@ def fig_designs() -> None:
     for ax, case in zip(axes, ("coordinated", "only NL")):
         sub = d[d.case == case].set_index("market").loc[order]
         x = np.arange(len(order))
-        ax.bar(x, sub.volume_part_mean, color=SKY, width=0.6, label="Volume part")
-        ax.bar(x, sub.price_part_mean, bottom=sub.volume_part_mean, color=ORANGE, width=0.6, label="Price part")
-        for i, (t, sh) in enumerate(zip(sub.over_cost_mean, sub.price_share)):
-            ax.text(i, t + 8, f"{t:,.0f}\n({sh:.0%})", ha="center", fontsize=7.5)
+        ax.bar(x, sub.volume_part_mean, color=SKY, width=0.6, label="(a) extra MW at the old price")
+        ax.bar(x, sub.step_on_extra_mean, bottom=sub.volume_part_mean, color=BLUE, width=0.6,
+               label="(b) price step on the extra MW")
+        ax.bar(x, sub.step_on_need_mean, bottom=sub.volume_part_mean + sub.step_on_extra_mean, color=ORANGE, width=0.6,
+               label="(c) price step on MW bought anyway")
+        for i, (t, r) in enumerate(zip(sub.over_cost_mean, sub.inframarginal_per_extra)):
+            ax.text(i, t + 8, f"{t:,.0f}\n(c/(a+b) {r:.1f})", ha="center", fontsize=7)
         ax.set_xticks(x)
         ax.set_xticklabels(labs, fontsize=7.5)
         ax.set_title("Coordinated" if case == "coordinated" else "Only NL", fontsize=9.5, loc="left")
@@ -642,17 +645,18 @@ def fig_waterfall() -> None:
     e = dm.policy_eval("coordinated", dm.POLICIES[0], 0.0, 0.0, "Pay-as-clear, sloped demand (default)", "No cap")
     k = dm.shares("R3", dm.dc_twh(0))["households"] * 1e6 / dm.HOUSEHOLDS
     parts = [("Cost of each draw's\nown need", e["cost_own_need"] * k, GREEN),
-             ("Over-forecast:\nvolume part", e["volume_part"] * k, SKY),
-             ("Over-forecast:\nprice part", e["price_part"] * k, ORANGE)]
+             ("Over-forecast (a):\nextra MW,\nold price", e["volume_part"] * k, SKY),
+             ("Over-forecast (b):\nstep on\nextra MW", e["step_on_extra"] * k, BLUE),
+             ("Over-forecast (c):\nstep on MW\nbought anyway", e["step_on_need"] * k, ORANGE)]
     fig, ax = plt.subplots(figsize=(6.8, 3.4))
     base = 0.0
     for i, (lab, v, col) in enumerate(parts):
         ax.bar(i, v, bottom=base, color=col, width=0.55)
         ax.text(i, base + v + 0.25, f"{v:.1f}", ha="center", fontsize=9)
         base += v
-    ax.bar(3, base, color=BLUE, width=0.55)
-    ax.text(3, base + 0.25, f"{base:.1f}", ha="center", fontsize=9, weight="bold")
-    ax.set_xticks(range(4))
+    ax.bar(4, base, color=INK, width=0.55)
+    ax.text(4, base + 0.25, f"{base:.1f}", ha="center", fontsize=9, weight="bold")
+    ax.set_xticks(range(5))
     ax.set_xticklabels([p[0] for p in parts] + ["Average household\n(buy for MVZ high)"], fontsize=8)
     ax.set_ylabel("EUR per household per year")
     ax.set_ylim(0, 20)

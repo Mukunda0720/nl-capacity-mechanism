@@ -73,12 +73,14 @@ def render() -> None:
     q0, p0, q1, p1 = sp["q_own"], sp["p_own"], sp["q_b"], sp["p_b"]
     fig = go.Figure()
     if q1 > q0 + 1e-6 and p1 > p0 + 1e-6:
-        fig.add_shape(type="rect", x0=0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(0,114,178,0.35)", line_width=0)
+        fig.add_shape(type="rect", x0=0, x1=q0, y0=p0, y1=p1, fillcolor="rgba(0,114,178,0.35)", line_width=0)
         fig.add_annotation(x=q0 * 0.45, y=(p0 + p1) / 2, showarrow=False,
-                           text="<b>Price effect</b>: every MW pays the higher price", font=dict(size=13, color=ui.INK))
+                           text="<b>(c) Step on MW bought anyway</b>: buys no extra MW", font=dict(size=13, color=ui.INK))
+        fig.add_shape(type="rect", x0=q0, x1=q1, y0=p0, y1=p1, fillcolor="rgba(213,94,0,0.75)", line_width=0)
     if q1 > q0 + 1e-6:
         fig.add_shape(type="rect", x0=q0, x1=q1, y0=0, y1=p0, fillcolor="rgba(213,94,0,0.45)", line_width=0)
-        fig.add_annotation(x=q1, y=p0 * 0.5, ax=70, ay=0, arrowhead=2, text="<b>Volume effect</b>",
+        fig.add_annotation(x=q1, y=p0 * 0.5, ax=70, ay=0, arrowhead=2,
+                           text="<b>Extra MW</b>: (a) at the old price, (b) the step on them",
                            font=dict(size=13, color=ui.MVZ_HIGH), arrowcolor=ui.MVZ_HIGH)
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(shape="vh", color=ui.INK, width=2),
                              hovertemplate="%{x:.1f} GW: bid %{y:.1f} kEUR/MW/yr<extra></extra>"))
@@ -90,8 +92,10 @@ def render() -> None:
                        font=dict(color=ui.MVZ_HIGH, size=13))
     fig.update_xaxes(title_text="Derated firm capacity (GW)", range=[max(0, q0 - 8), xs[-1]])
     fig.update_yaxes(title_text="Price (kEUR per derated MW a year)", range=[0, max(ys.max(), p1) * 1.12])
-    share = p.price_part / p.over if p.over > 1 else None
-    ttl = (f"The price effect is {ui.pct(share)} of the over-forecast cost" if share is not None
+    share = p.step_on_need / p.over if p.over > 1 else None
+    ratio = p.step_on_need / (p.volume_part + p.step_on_extra) if p.over > 1 else None
+    ttl = (f"{ui.pct(share)} of the over-forecast cost is a price step on MW that would be bought anyway: "
+           f"EUR {ratio:.1f} per euro of extra capacity" if share is not None
            else "At this connection level there is almost no over-forecast cost")
     ui.hero(fig, ttl, "Supply curve (bids, kEUR per derated MW a year) against derated firm capacity (GW). Lines: "
                       "the P50 draw's own need and the volume bought, delivery year 2029-30. Target is the volume asked for. "
@@ -102,23 +106,28 @@ def render() -> None:
 
     d = ui.csv("procurement_designs.csv")
     d = d[(d.extra_mw == 0) & (d.case == case)].set_index("market")
-    rows = [(lab, float(d.loc[m, "volume_part_mean"]), float(d.loc[m, "price_part_mean"])) for m, lab in DESIGN_ROWS]
-    tot = [v + q for _, v, q in rows]
+    rows = [(lab, float(d.loc[m, "volume_part_mean"]), float(d.loc[m, "step_on_extra_mean"]),
+             float(d.loc[m, "step_on_need_mean"])) for m, lab in DESIGN_ROWS]
+    tot = [a + b + c for _, a, b, c in rows]
     fig = go.Figure()
-    fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[2] for r in rows], orientation="h", marker_color=ui.BLUE,
-                         name="Price part", hovertemplate="%{y}: price part EUR %{x:,.0f} M<extra></extra>"))
+    fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[3] for r in rows], orientation="h", marker_color=ui.BLUE,
+                         name="(c) Step on MW bought anyway",
+                         hovertemplate="%{y}: step on MW bought anyway EUR %{x:,.0f} M<extra></extra>"))
+    fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[2] for r in rows], orientation="h", marker_color=ui.SKY,
+                         name="(b) Step on the extra MW",
+                         hovertemplate="%{y}: step on the extra MW EUR %{x:,.0f} M<extra></extra>"))
     fig.add_trace(go.Bar(y=[r[0] for r in rows], x=[r[1] for r in rows], orientation="h", marker_color=ui.LIGHT_GREY,
-                         name="Volume part", text=[ui.meur(t) for t in tot], textposition="outside",
-                         hovertemplate="%{y}: volume part EUR %{x:,.0f} M<extra></extra>"))
+                         name="(a) Extra MW at the old price", text=[ui.meur(t) for t in tot], textposition="outside",
+                         hovertemplate="%{y}: extra MW at the old price EUR %{x:,.0f} M<extra></extra>"))
     fig.update_layout(barmode="stack")
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(title_text="Over-forecast cost (EUR M a year)", range=[0, max(tot) * 1.25])
-    fig.add_annotation(x=rows[0][2] / 2, y=rows[0][0], text="Price part", showarrow=False,
-                       font=dict(color="white", size=13))
     ui.hero(fig, f"On the reference, the auction design puts the over-forecast cost at "
                  f"{ui.rng(min(tot), max(tot), 'EUR M')} a year",
-            f"Over-forecast cost of buying for MVZ high ({ui.CASE_SHORT[case]}, 0 MW extra), split into a price part "
-            "(blue) and a volume part (grey), EUR M a year.",
+            f"Over-forecast cost of buying for MVZ high ({ui.CASE_SHORT[case]}, 0 MW extra), EUR M a year, in three "
+            "parts: (a) the extra MW at the old price (grey), (b) the price step on the extra MW (light blue) and "
+            "(c) the price step on MW that would be bought anyway (blue). The extra capacity costs a + b. Part c buys "
+            "no extra MW. In a single pay-as-clear auction a + b cannot be bought without c.",
             "This study, 10,000 draws. Belgium pays each unit its own bid (Elia Y-4 2029-30 auction report). The "
             "Dutch rule is not yet decided.", height=330)
 
@@ -137,7 +146,8 @@ def render() -> None:
 
     ui.means([
         "On the reference, buying for MVZ high when demand comes in lower costs mostly through the price. One "
-        "higher clearing price is paid on every MW. The step rule says when that is expensive.",
+        "higher clearing price is paid on every MW, also on the MW that would be bought anyway, which buys no extra "
+        "MW. The step rule says when that is expensive.",
         "On the reference, a cap on existing units, or paying each unit its bid, cuts that cost sharply. Under the "
         "compliant baseline a cap with the cost-based exception saves nothing. Truthful pay-as-bid is a "
         "lower bound, because real bidders bid up towards the expected price.",
@@ -150,7 +160,8 @@ def render() -> None:
         r = ui.policy(case, design, cap, s["ict"], pp, extra)
         rows_p.append({"Policy": ui.POLICY_SHORT[pp].capitalize(), "Volume (GW)": r.volume_gw, "Cost (EUR M)": r.cost,
                        "Own need (EUR M)": r.cost_own_need, "Over-forecast (EUR M)": r.over,
-                       "Price effect (EUR M)": r.price_part, "Top-up draws (%)": r.topup_share * 100,
+                       "Extra capacity, a + b (EUR M)": r.volume_part + r.step_on_extra,
+                       "Step on MW bought anyway, c (EUR M)": r.step_on_need, "Top-up draws (%)": r.topup_share * 100,
                        "Over-forecast per household (EUR)": calc.hh_eur(r.over, s["rule"])})
     t1 = pd.DataFrame(rows_p)
     t2 = pd.DataFrame({"Design": [lab for _, lab in DESIGN_ROWS],
@@ -179,7 +190,8 @@ def render() -> None:
 
     ui.numbers([("Volume policies that meet the 4-hour standard (2,000 draws)", t1,
                  {"Volume (GW)": "%.2f", "Cost (EUR M)": "%.0f", "Own need (EUR M)": "%.0f",
-                  "Over-forecast (EUR M)": "%.0f", "Price effect (EUR M)": "%.0f", "Top-up draws (%)": "%.0f%%",
+                  "Over-forecast (EUR M)": "%.0f", "Extra capacity, a + b (EUR M)": "%.0f",
+                  "Step on MW bought anyway, c (EUR M)": "%.0f", "Top-up draws (%)": "%.0f%%",
                   "Over-forecast per household (EUR)": "%.1f"}),
                 ("Over-forecast cost by design (10,000 draws, 0 MW extra)", t2,
                  {"Cost at MVZ high (EUR M)": "%.0f", "Over-forecast (EUR M)": "%.0f", "Price share (%)": "%.0f%%"}),
