@@ -71,6 +71,10 @@ def render() -> None:
     sz_c = z[z.case == "coordinated"].set_index("bid_rule").saving_sizing
     nc = calc.need_curves("DY2029-30", 0.0)
     ddc, ddn = ui.dd_costs("coordinated"), ui.dd_costs("only NL")
+    clc, cln = ui.dd_costs("coordinated", cleared=True), ui.dd_costs("only NL", cleared=True)
+    stk = clc.set_index(["bid_rule"]).cost_mvz_high.reindex(ddc.bid_rule).to_numpy() - ddc.cost_mvz_high.to_numpy()
+    shd = ddc[ddc.bids == "shaded"]
+    stk_s = clc.set_index("bid_rule").cost_mvz_high.reindex(shd.bid_rule).to_numpy() - shd.cost_mvz_high.to_numpy()
     hh = ui.dd_household()
     hw = ui.dd_household(rule=ui.ACM_WINDOWS)
     shp = ui.csv("dd_household_shares.csv").set_index("rule").household_share
@@ -89,15 +93,20 @@ def render() -> None:
         if st.button("See why", key="why_b"):
             st.switch_page(ui.PAGES["threshold"])
     with c2, st.container(border=True, height="stretch"):
-        st.markdown("**c. Forecast error under the design direction, 2029-30**")
+        st.markdown("**c. The pricing rule for 2029-30, like for like**")
         st.markdown(ui.badge_md("price"))
-        st.metric("Saving from sizing the Y-1 volume to the evidence",
-                  ui.rng(float(ddc.over_cost.min()), float(ddc.over_cost.max()), "EUR M"),
-                  help="Coordinated case, a year, pay-as-bid with an IPC of 30 kEUR/MW, from cost-based to raised "
-                       "bids.")
-        st.caption(f"Only NL: {ui.meur(float(ddn.over_cost.mean()))}. The whole volume is bought at Y-1. Bought "
-                   f"for MVZ high it costs {ui.rng(float(ddc.cost_mvz_high.min()), float(ddc.cost_mvz_high.max()), 'EUR M')}. "
-                   "The largest owner is pivotal in every draw, and the IPC bounds its mark-up.")
+        m1, m2 = st.columns(2)
+        m1.metric("Pay-as-bid", ui.rng(float(ddc.cost_mvz_high.min()), float(ddc.cost_mvz_high.max()), "EUR M"),
+                  help="The published design direction (TenneT, 6 July 2026). Coordinated case, bought for MVZ high, "
+                       "a year, from cost-based to shaded bids.")
+        m2.metric("Pay-as-cleared", ui.meur(float(clc.cost_mvz_high.mean())),
+                  help="The CISAF fast-track design and the position argued by Energie-Nederland. Same volumes, "
+                       "IPC of 30 kEUR/MW and exemption.")
+        st.caption(f"The stake in the pricing decision is {ui.rng(float(stk.min()), float(stk.max()), 'EUR M')} a "
+                   f"year, {ui.rng(float(stk_s.min()), float(stk_s.max()), 'EUR M')} with fully shaded bids, so "
+                   "with full shading the two cost about the same. Only NL: pay-as-bid "
+                   f"{ui.rng(float(ddn.cost_mvz_high.min()), float(ddn.cost_mvz_high.max()), 'EUR M')}, "
+                   f"pay-as-cleared {ui.meur(float(cln.cost_mvz_high.mean()))}. Still in the design phase.")
         if st.button("See why", key="why_c"):
             st.switch_page(ui.PAGES["policy"])
     with c3, st.container(border=True, height="stretch"):
@@ -141,28 +150,26 @@ def render() -> None:
         ("2. Capacity volume", f"{vol:.1f} GW", "Derated firm capacity bought at Y-1 for MVZ high, the whole "
                                                 "volume of the first delivery year."),
         ("3. Auction price", price, "Average paid per derated MW a year, pay-as-bid with an IPC of 30, from "
-                                    "cost-based to raised bids."),
+                                    "cost-based to shaded bids."),
         ("4. Household bill", f"{bill_c} a year", "Average household, planned rule, excluding VAT."),
     ])
-    st.caption("Steps 2 to 4 use the design direction for 2029-30 for the case in the sidebar. Raised bids move "
-               "towards the expected marginal price, so buying more lifts what most MW are paid. The allocation "
-               "rule then decides the household's share.")
+    st.caption("Steps 2 to 4 use pay-as-bid, the published design direction for 2029-30, for the case in the "
+               "sidebar. Shaded bids move towards the expected clearing price, so buying more lifts what most MW are "
+               "paid. The allocation rule then decides the household's share.")
 
-    base_p = ui.policy("coordinated", "sloped", "none", 0.0, dm.POLICIES[0], 0)
     d25 = ui.dd_costs("coordinated", 25.0)
     ui.means([
         f"**Volume setting.** {ui.badge_md('price')} For 2029-30 the whole volume is bought at Y-1. Sizing it to "
         "the evidence instead of MVZ high saves "
         f"{ui.rng(float(ddc.over_cost.min()), float(ddc.over_cost.max()), 'EUR M')} a year in the coordinated "
-        "case. For later delivery years, with 90% at Y-4, sizing the top-up to the evidence saves "
+        f"case under pay-as-bid and {ui.rng(float(clc.over_cost.min()), float(clc.over_cost.max()), 'EUR M')} "
+        "under pay-as-cleared. For later delivery years, with 90% at Y-4, sizing the top-up to the evidence saves "
         f"{ui.bid(float(sz_c['default']), float(sz_c['Belgian-calibrated']), 'EUR M')}.",
-        f"**Auction design.** {ui.badge_md('price')} Pay-as-bid with cost-based bids removes most of the price "
-        "effect. Raised bids bring part of it back, because closing gas that is exempt from the IPC sets the price "
-        f"others bid towards. An IPC of 25 instead of 30 cuts the upper end from "
-        f"{ui.meur(float(ddc.over_cost.max()))} to {ui.meur(float(d25.over_cost.max()))}. On the pay-as-clear "
-        f"reference of 100% at T-4 the price effect is {ui.pct(base_p.price_part / base_p.over)} of the "
-        "over-forecast cost at our default bid rule, mostly a transfer to MW that would be bought anyway, "
-        f"{ui.step_ratio()}.",
+        f"**Pricing rule.** {ui.badge_md('price')} Most of the pay-as-bid range is the bid-shading assumption. "
+        "With cost-based bids pay-as-bid costs far less than pay-as-cleared. With full shading the two cost about "
+        "the same, and what is left is the IPC holding shaded bids below the price that exempt closing gas sets. "
+        f"An IPC of 25 instead of 30 cuts the upper end of the pay-as-bid saving from sizing from "
+        f"{ui.meur(float(ddc.over_cost.max()))} to {ui.meur(float(d25.over_cost.max()))}.",
         f"**Tariff design.** {ui.badge_md('households')} Under the planned rule a home battery saves {bat} a year "
         f"for the household that owns it and smart EV charging {sev}. If small users pay through the ACM windows "
         f"instead, smart charging earns {sev_w}.",

@@ -82,18 +82,22 @@ BID_NOTE = ("Euro ranges run from our default bid rule (first) to the Belgian-ca
             "can fall.")
 
 
-DD_NOTE = ("Costs follow the design direction of TenneT, the ministry and ACM for 2029-30: pay-as-bid with an IPC "
-           "of 30 kEUR/MW a year and the whole volume at Y-1. Its ranges run from the lowest to the highest "
-           "combination of bid rule and bidding (cost-based or raised). Pay-as-clear reference ranges run from our "
-           "default bid rule (first) to the Belgian-calibrated rule (second), so they can fall.")
+DD_NOTE = ("Costs are for 2029-30 with the whole volume at Y-1, an IPC of 30 kEUR/MW a year and the same exemption "
+           "for closing units. Pay-as-bid, the published design direction (TenneT, 6 July 2026), runs from the lowest "
+           "to the highest combination of bid rule and bidding (cost-based or shaded towards the expected clearing "
+           "price). Pay-as-cleared, the CISAF fast-track design and the position argued by Energie-Nederland, uses "
+           "the same volumes. The pricing rule is still in the design phase. Pay-as-clear reference ranges for later "
+           "years run from our default bid rule (first) to the Belgian-calibrated rule (second), so they can fall.")
 PLANNED = "Planned: 90% on R2 combined, 10% per kWh"
 ACM_WINDOWS = "R3 ACM windows (sensitivity)"
 
 
-def dd_costs(case: str = "coordinated", ipc: float = 30.0) -> pd.DataFrame:
-    """Design direction for 2029-30 (src/design_direction.py), the four bid-rule and bidding combinations."""
+def dd_costs(case: str = "coordinated", ipc: float = 30.0, cleared: bool = False) -> pd.DataFrame:
+    """2029-30 at Y-1 (src/design_direction.py). Pay-as-bid: the four bid-rule and bidding combinations. With
+    cleared=True: pay-as-cleared on the same volumes, IPC and exemption, one row per bid rule."""
     d = csv("dd_costs.csv")
-    return d[(d.case == case) & (d.ipc == ipc)]
+    d = d[(d.case == case) & (d.ipc == ipc)]
+    return d[d.bids == "clear"] if cleared else d[d.bids != "clear"]
 
 
 def dd_household(case: str = "coordinated", rule: str = PLANNED, sized: str = "MVZ high") -> pd.DataFrame:

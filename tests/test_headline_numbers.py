@@ -40,7 +40,9 @@ def _select(df: pd.DataFrame, flt: dict) -> pd.DataFrame:
     mask = np.ones(len(df), bool)
     for col, want in flt.items():
         s = df[col]
-        if isinstance(want, bool):
+        if isinstance(want, list):
+            mask &= s.astype(str).isin([str(w) for w in want])
+        elif isinstance(want, bool):
             mask &= s.astype(str).str.lower() == str(want).lower()
         elif isinstance(want, (int, float)) and pd.api.types.is_numeric_dtype(s):
             mask &= np.isclose(s.to_numpy(float), float(want))

@@ -6,7 +6,8 @@
 #   value     the number as the documents show it (after scale and rounding)
 #   file      results file (in results/), or python: "module:ATTR" for a sourced constant
 #   column    column of that file
-#   filter    column: value pairs that select the rows (strings compared as text, numbers with a tolerance)
+#   filter    column: value pairs that select the rows (strings compared as text, numbers with a tolerance,
+#             a list matches any of its values)
 #   agg       only (default, exactly one row), min, max or mean over the selected rows
 #   minus     optional second filter on the same file and column. Its value is subtracted (a difference)
 #   scale     multiplier before rounding (100 for a share shown in %, -1 for a saving shown as a change)
@@ -22,25 +23,25 @@ numbers:
     value: 224
     file: dd_costs.csv
     column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: min
     round: 0
-    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
-    docs: [brief, readme, report]
+    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", overview: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
+    docs: [brief, readme, overview, report]
   - id: dd_cost_mvz_high_high
     value: 450
     file: dd_costs.csv
     column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 0
-    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
-    docs: [brief, readme, report]
+    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", overview: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
+    docs: [brief, readme, overview, report]
   - id: dd_cost_only_nl_low
     value: 357
     file: dd_costs.csv
     column: cost_mvz_high
-    filter: {case: "only NL", ipc: 30.0}
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
     agg: min
     round: 0
     text: "357 to 583"
@@ -49,7 +50,7 @@ numbers:
     value: 583
     file: dd_costs.csv
     column: cost_mvz_high
-    filter: {case: "only NL", ipc: 30.0}
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 0
     text: "357 to 583"
@@ -58,43 +59,43 @@ numbers:
     value: 25
     file: dd_costs.csv
     column: over_cost
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: min
     round: 0
     text: {brief: "25 to 128", readme: "EUR 25 to 128 M", overview: "EUR 25 to 128 M", report: "EUR 25 to 128 M"}
-    docs: [brief, readme, overview, report]
+    docs: [brief, overview, report]
   - id: dd_over_high
     value: 128
     file: dd_costs.csv
     column: over_cost
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 0
     text: {brief: "25 to 128", readme: "EUR 25 to 128 M", overview: "EUR 25 to 128 M", report: "EUR 25 to 128 M"}
-    docs: [brief, readme, overview, report]
+    docs: [brief, overview, report]
   - id: dd_over_only_nl
     value: 50
     file: dd_costs.csv
     column: over_cost
-    filter: {case: "only NL", ipc: 30.0}
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 0
-    text: {brief: "**50**", readme: "(EUR 50 M only NL)", overview: "Only NL: EUR 50 M", report: "EUR 50 M in the only-NL case"}
-    docs: [brief, readme, overview, report]
+    text: "EUR 50 M and EUR 375 M in the only-NL case"
+    docs: [report]
   - id: dd_over_ipc25_high
     value: 56
     file: dd_costs.csv
     column: over_cost
-    filter: {case: coordinated, ipc: 25.0}
+    filter: {case: coordinated, ipc: 25.0, bids: [cost, shaded]}
     agg: max
     round: 0
-    text: {brief: "25 to 56", readme: "cuts it to EUR 56 M", report: "cuts it to EUR 56 M"}
-    docs: [brief, readme, report]
+    text: {overview: "to EUR 56 M", report: "cuts the shaded case on our default rule to EUR 56 M"}
+    docs: [overview, report]
   - id: dd_c_per_ab_high
     value: 3.8
     file: dd_costs.csv
     column: c_per_ab
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 1
     text: "0.1 to 3.8 euros per euro"
@@ -103,7 +104,7 @@ numbers:
     value: 0.1
     file: dd_costs.csv
     column: c_per_ab
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: min
     round: 1
     text: "0.1 to 3.8 euros per euro"
@@ -112,11 +113,183 @@ numbers:
     value: 0.78
     file: dd_costs.csv
     column: new_gw_mvz_high
-    filter: {case: "only NL", ipc: 30.0}
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 2
     text: "0.78 GW of new short-lead resources"
     docs: [report]
+  # ---- The pricing rule for 2029-30, like for like (results/dd_pricing.csv) ----------------------
+  - id: pc_cost_coordinated
+    value: 514
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: clear}
+    agg: max
+    round: 0
+    text: {brief: "| 224 to 450 | 514 |", readme: "| 224 to 450 | 514 |", overview: "EUR 514 M", report: "EUR 514 M under pay-as-cleared"}
+    docs: [brief, readme, overview, report]
+  - id: pc_cost_only_nl
+    value: 1086
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: "only NL", ipc: 30.0, bids: clear}
+    agg: max
+    round: 0
+    text: {brief: "| 357 to 583 | 1,086 |", readme: "| 357 to 583 | 1,086 |", overview: "pay-as-cleared EUR 1,086 M", report: "EUR 357 to 583 M and EUR 1,086 M"}
+    docs: [brief, readme, overview, report]
+  - id: pc_stake_low
+    value: 64
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
+    agg: min
+    round: 0
+    text: {readme: "| 64 to 290 |", overview: "EUR 64 to 290 M", report: "| 64 to 290 |"}
+    docs: [readme, overview, report]
+  - id: pc_stake_high
+    value: 290
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
+    agg: max
+    round: 0
+    text: {readme: "| 64 to 290 |", overview: "EUR 64 to 290 M", report: "| 64 to 290 |"}
+    docs: [readme, overview, report]
+  - id: pc_stake_cost_low
+    value: 198
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: cost}
+    agg: min
+    round: 0
+    text: "EUR 198 to 290 M"
+    docs: [brief, readme, report]
+  - id: pc_stake_shaded_low
+    value: 64
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: shaded}
+    agg: min
+    round: 0
+    text: {brief: "EUR 64 to 69 M", readme: "EUR 64 to 69 M", overview: "EUR 64 to 69 M", report: "EUR 64 to 69 M"}
+    docs: [brief, readme, overview, report]
+  - id: pc_stake_shaded_high
+    value: 69
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: shaded}
+    agg: max
+    round: 0
+    text: {brief: "EUR 64 to 69 M", readme: "EUR 64 to 69 M", overview: "EUR 64 to 69 M", report: "EUR 64 to 69 M"}
+    docs: [brief, readme, overview, report]
+  - id: pc_stake_only_nl_low
+    value: 503
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
+    agg: min
+    round: 0
+    text: {readme: "| 503 to 729 |", report: "| 503 to 729 |"}
+    docs: [readme, report]
+  - id: pc_stake_only_nl_high
+    value: 729
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: "only NL", ipc: 30.0, bids: [cost, shaded]}
+    agg: max
+    round: 0
+    text: {readme: "| 503 to 729 |", report: "| 503 to 729 |"}
+    docs: [readme, report]
+  - id: pc_stake_shaded_ipc25_low
+    value: 114
+    file: dd_pricing.csv
+    column: stake_mvz_high
+    filter: {case: coordinated, ipc: 25.0, bids: shaded}
+    agg: min
+    round: 0
+    text: "EUR 114 to 141 M"
+    docs: [report]
+  - id: pc_shading_default
+    value: 222
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bid_rule: default, bids: shaded}
+    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
+    round: 0
+    text: "EUR 134 to 222 M"
+    docs: [brief, readme, report]
+  - id: pc_shading_belgian
+    value: 134
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: shaded}
+    minus: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: cost}
+    round: 0
+    text: "EUR 134 to 222 M"
+    docs: [brief, readme, report]
+  - id: pc_bidrule_cost
+    value: 92
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: cost}
+    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
+    round: 0
+    text: "EUR 5 to 92 M"
+    docs: [brief, readme, report]
+  - id: pc_bidrule_shaded
+    value: 5
+    file: dd_pricing.csv
+    column: cost_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: shaded}
+    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: shaded}
+    round: 0
+    text: "EUR 5 to 92 M"
+    docs: [brief, readme, report]
+  - id: pc_over_low
+    value: 56
+    file: dd_pricing.csv
+    column: over_cost
+    filter: {case: coordinated, ipc: 30.0, bids: clear}
+    agg: min
+    round: 0
+    text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
+    docs: [brief, readme, overview, report]
+  - id: pc_over_high
+    value: 196
+    file: dd_pricing.csv
+    column: over_cost
+    filter: {case: coordinated, ipc: 30.0, bids: clear}
+    agg: max
+    round: 0
+    text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
+    docs: [brief, readme, overview, report]
+  - id: pc_over_only_nl
+    value: 375
+    file: dd_pricing.csv
+    column: over_cost
+    filter: {case: "only NL", ipc: 30.0, bids: clear}
+    agg: max
+    round: 0
+    text: "EUR 50 M and EUR 375 M"
+    docs: [report]
+  - id: pc_bill
+    value: 19.2
+    file: dd_pricing.csv
+    column: eur_hh_mvz_high
+    filter: {case: coordinated, ipc: 30.0, bids: clear}
+    agg: max
+    round: 1
+    text: {brief: "EUR 19.2 under pay-as-cleared", readme: "EUR 19.2 under pay-as-cleared", report: "19.2 EUR under pay-as-cleared"}
+    docs: [brief, readme, report]
+  - id: pc_bill_only_nl
+    value: 40.5
+    file: dd_pricing.csv
+    column: eur_hh_mvz_high
+    filter: {case: "only NL", ipc: 30.0, bids: clear}
+    agg: max
+    round: 1
+    text: {brief: "40.5 in the only-NL case", readme: "40.5 only NL", report: "40.5 EUR under pay-as-cleared"}
+    docs: [brief, readme, report]
   - id: dd_uplift_ipc_low
     value: 16
     file: dd_market_power.csv
@@ -151,7 +324,7 @@ numbers:
     filter: {ipc: 30.0}
     agg: min
     round: 0
-    text: {brief: "(91 to 186)", readme: "EUR 91 to 209 M", report: "EUR 91 to 209 M"}
+    text: {brief: "(91 to 209 without it)", readme: "EUR 91 to 209 M", report: "EUR 91 to 209 M"}
     docs: [brief, readme, report]
   - id: dd_uplift_no_ipc_high
     value: 209
@@ -160,7 +333,7 @@ numbers:
     filter: {ipc: 30.0}
     agg: max
     round: 0
-    text: {brief: "(113 to 209)", readme: "EUR 91 to 209 M", report: "EUR 91 to 209 M"}
+    text: {brief: "(91 to 209 without it)", readme: "EUR 91 to 209 M", report: "EUR 91 to 209 M"}
     docs: [brief, readme, report]
   - id: dd_pivotal_share_min
     value: 1.0
@@ -179,7 +352,7 @@ numbers:
     agg: min
     round: 0
     text: "201 to 249"
-    docs: [brief, readme, report]
+    docs: [report]
   - id: dd_payback_high
     value: 249
     file: dd_payback.csv
@@ -188,7 +361,7 @@ numbers:
     agg: max
     round: 0
     text: "201 to 249"
-    docs: [brief, readme, report]
+    docs: [report]
   - id: dd_payback_net_fixed_high
     value: 201
     file: dd_payback.csv
@@ -391,7 +564,7 @@ numbers:
     value: 0.9
     file: dd_costs.csv
     column: eur_hh_over
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: min
     round: 1
     text: "0.9 to 4.8"
@@ -400,7 +573,7 @@ numbers:
     value: 4.8
     file: dd_costs.csv
     column: eur_hh_over
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 1
     text: "0.9 to 4.8"
@@ -409,7 +582,7 @@ numbers:
     value: 4.1
     file: dd_costs.csv
     column: eur_hh_over_r3
-    filter: {case: coordinated, ipc: 30.0}
+    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
     agg: max
     round: 1
     text: "0.8 to 4.1"
@@ -418,7 +591,7 @@ numbers:
     value: 2.7
     file: dd_costs.csv
     column: ipc25_saving_eur_hh
-    filter: {case: coordinated, ipc: 25.0}
+    filter: {case: coordinated, ipc: 25.0, bids: [cost, shaded]}
     agg: max
     round: 1
     text: "0.0 to 2.7"
@@ -523,49 +696,6 @@ numbers:
     round: 0
     text: "34 to 31"
     docs: [overview]
-  - id: over_forecast_default
-    value: 189
-    file: v3_bid_rule_range.csv
-    column: over_cost
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "189 to 52"
-    docs: [brief, readme]
-  - id: over_forecast_belgian
-    value: 52
-    file: v3_bid_rule_range.csv
-    column: over_cost
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 0
-    text: "189 to 52"
-    docs: [brief, readme]
-  - id: over_forecast_only_nl
-    value: 237
-    file: v3_bid_rule_range.csv
-    column: over_cost
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 0
-    text: "| 237 |"
-    docs: [brief]
-  - id: price_share_default
-    value: 90
-    file: v3_bid_rule_range.csv
-    column: price_share
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    scale: 100
-    round: 0
-    text: "90% to 45%"
-    docs: [brief]
-  - id: price_share_belgian
-    value: 45
-    file: v3_bid_rule_range.csv
-    column: price_share
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    scale: 100
-    round: 0
-    text: "90% to 45%"
-    docs: [brief]
-  # ---- 4. Policy options for data-centre load ----------------------------------------------------
   - id: own_firm_consumer_default
     value: 40
     file: v3_c2_firmness.csv
@@ -701,22 +831,6 @@ numbers:
     scale: 100
     round: 1
     text: "27.0%"
-    docs: [readme]
-  - id: reference_cost
-    value: 522
-    file: v3_bid_rule_range.csv
-    column: cost_h
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "total EUR 522 M"
-    docs: [readme]
-  - id: reference_household_r3
-    value: 16.6
-    file: v3_bid_rule_range.csv
-    column: hh_total_r3
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "| 16.6 |"
     docs: [readme]
   - id: sizing_household_default
     value: 1.1
@@ -897,17 +1011,9 @@ numbers:
     file: v3_bid_rule_range.csv
     column: inframarginal_per_extra
     filter: {bid_rule: default, design: sloped, case: coordinated}
-    text: "EUR 6.0 to 0.7 for each euro of extra capacity"
+    text: "transfers EUR 6.0 to inframarginal capacity"
     round: 1
     docs: [report]
-  - id: inframarginal_default_range
-    value: 6
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    text: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step"
-    round: 0
-    docs: [readme, overview]
   - id: inframarginal_belgian
     value: 0.7
     file: v3_bid_rule_range.csv
@@ -915,7 +1021,7 @@ numbers:
     filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
     text: {brief: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", readme: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", overview: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", report: "EUR 0.7 on the Belgian-calibrated rule"}
     round: 1
-    docs: [readme, overview, report]
+    docs: [report]
   - id: inframarginal_stepped_default
     value: 5.5
     file: v3_bid_rule_range.csv
@@ -946,16 +1052,16 @@ numbers:
     column: extra_capacity
     filter: {bid_rule: default, design: sloped, case: coordinated}
     round: 0
-    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, avoids"}
-    docs: [report, readme]
+    text: "the extra capacity costs EUR 27 M a year"
+    docs: [report]
   - id: extra_capacity_belgian
     value: 30
     file: v3_bid_rule_range.csv
     column: extra_capacity
     filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
     round: 0
-    text: {report: "costs EUR 27 to 30 M a year", readme: "EUR 27 to 30 M a year, avoids"}
-    docs: [report, readme]
+    text: "it costs EUR 30 M for 0.86 GW"
+    docs: [report]
   - id: part_a_default
     value: 18
     file: v3_bid_rule_range.csv
@@ -978,7 +1084,7 @@ numbers:
     column: step_on_need
     filter: {bid_rule: default, design: sloped, case: coordinated}
     round: 0
-    text: "EUR 162 to 22 M"
+    text: "EUR 162 M a year in the coordinated default"
     docs: [report]
   - id: part_c_belgian
     value: 22
@@ -986,7 +1092,7 @@ numbers:
     column: step_on_need
     filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
     round: 0
-    text: "EUR 162 to 22 M"
+    text: "EUR 22 M with Belgian-calibrated bids"
     docs: [report]
   - id: insurance_value_curve
     value: 176
@@ -995,7 +1101,7 @@ numbers:
     filter: {bid_rule: default, design: sloped}
     round: 0
     text: {report: "worth EUR 176 to 194 M at VoLL", readme: "worth EUR 176 to 215 M"}
-    docs: [report, readme]
+    docs: [report]
   - id: insurance_value_upper
     value: 194
     file: v3_insurance.csv
@@ -1010,8 +1116,8 @@ numbers:
     column: eens_upper_value_meur
     filter: {bid_rule: default, design: clear}
     round: 0
-    text: {report: "EUR 176 to 215 M a year at VoLL", readme: "worth EUR 176 to 215 M"}
-    docs: [report, readme]
+    text: "against EUR 193 to 215 M"
+    docs: [report]
   - id: insurance_value_curve_belgian
     value: 191
     file: v3_insurance.csv
@@ -1107,7 +1213,7 @@ numbers:
     filter: {bid_rule: default, design: sloped}
     round: 0
     text: {report: "six to seven times", brief: "six to seven times their cost"}
-    docs: [report, brief]
+    docs: [report]
   - id: insurance_value_per_cost_high
     value: 7
     file: v3_insurance.csv
@@ -1115,7 +1221,7 @@ numbers:
     filter: {bid_rule: default, design: sloped}
     round: 0
     text: {report: "six to seven times", brief: "six to seven times their cost"}
-    docs: [report, brief]
+    docs: [report]
   - id: insurance_curve_shave_gw
     value: 1.2
     file: v3_insurance.csv
@@ -1138,16 +1244,16 @@ numbers:
     column: breakeven_voll_consumer_upper_keur
     filter: {bid_rule: default, design: clear}
     round: 0
-    text: {report: "63 to 74 kEUR/MWh", readme: "63 to 74 kEUR/MWh", brief: "63 to 74 kEUR/MWh"}
-    docs: [report, readme]
+    text: "63 to 70 kEUR/MWh"
+    docs: [report]
   - id: consumer_breakeven_high_default
     value: 74
     file: v3_insurance.csv
     column: breakeven_voll_consumer_curve_keur
     filter: {bid_rule: default, design: sloped}
     round: 0
-    text: {report: "63 to 74 kEUR/MWh", readme: "63 to 74 kEUR/MWh", brief: "63 to 74 kEUR/MWh"}
-    docs: [report, readme]
+    text: "67 to 74 kEUR/MWh"
+    docs: [report]
   - id: consumer_breakeven_sloped_low
     value: 67
     file: v3_insurance.csv
@@ -1170,16 +1276,16 @@ numbers:
     column: breakeven_voll_consumer_upper_keur
     filter: {bid_rule: Belgian-calibrated, design: sloped}
     round: 0
-    text: {report: "17 to 20 kEUR/MWh", readme: "17 to 20 kEUR/MWh"}
-    docs: [report, readme]
+    text: "17 to 19 kEUR/MWh"
+    docs: [report]
   - id: consumer_breakeven_high_belgian
     value: 20
     file: v3_insurance.csv
     column: breakeven_voll_consumer_curve_keur
     filter: {bid_rule: Belgian-calibrated, design: clear}
     round: 0
-    text: {report: "17 to 20 kEUR/MWh", readme: "17 to 20 kEUR/MWh"}
-    docs: [report, readme]
+    text: "18 to 20 kEUR/MWh"
+    docs: [report]
   - id: consumer_breakeven_belgian_sloped_high
     value: 19
     file: v3_insurance.csv

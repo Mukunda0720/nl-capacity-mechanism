@@ -65,7 +65,9 @@ def stack(m: pr.Market, ipc: float) -> pd.DataFrame:
 
 
 def auction(v: np.ndarray, m: pr.Market, ipc: float, bids: str) -> dict[str, np.ndarray]:
-    """Pay-as-bid cost (EUR M) for volumes v (GW derated), with the accepted MW and bid of every block."""
+    """Cost (EUR M) for volumes v (GW derated), with the accepted MW and the price of every block. bids: "cost"
+    (pay-as-bid, cost-based), "shaded" (pay-as-bid, raised towards the expected clearing price, capped by the IPC)
+    or "clear" (pay-as-cleared on the same volumes, IPC and exemption)."""
     s = stack(m, ipc)
     nc = pr.net_cone(m)
     assert nc <= min(CAP_FACTORS) * nc + 1e-9
@@ -79,6 +81,10 @@ def auction(v: np.ndarray, m: pr.Market, ipc: float, bids: str) -> dict[str, np.
     p_star = np.where(new > 0, nc, cost[last])                         # expected marginal bid
     if bids == "cost":
         bid = np.broadcast_to(cost, taken.shape)
+    elif bids == "clear":
+        # pay-as-cleared: every accepted MW is paid the marginal bid. Bids are cost-based, capped at the IPC for
+        # units that are not exempt (cost <= IPC for those by construction), so the marginal bid is p_star.
+        bid = np.broadcast_to(p_star[:, None], taken.shape)
     else:
         bid = np.minimum(np.maximum(cost[None, :], p_star[:, None]), cap[None, :])
     total = (taken * bid).sum(1) + new * nc
@@ -108,20 +114,43 @@ def costs(gaps: np.ndarray) -> pd.DataFrame:
             v = pr.target_volume(gaps, case, m)
             v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
             for ipc in IPC_SWEEP:
-                for bids in ("cost", "shaded"):
+                for bids in ("cost", "shaded", "clear"):
                     rows.append(dict(bid_rule=rule, case=case, ipc=ipc, bids=bids, v_h=v_h,
                                      **split(v_h, v, m, ipc, bids)))
     df = pd.DataFrame(rows)
-    # reference: pay-as-clear on the same Y-1 volumes, no cap (what the earlier default would pay)
+    # appendix reference only: pay-as-clear as in the earlier default (T-4 supply curve, no IPC)
     for rule, r in c2.BID_RULES.items():
         m = pr.Market(r_exist=r, pricing="clear")
         for case in pr.CASES:
             v = pr.target_volume(gaps, case, m)
             v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
             ch, ci = v_h * pr.clear(np.array([v_h]), m)[0][0], v * pr.clear(v, m)[0]
-            df.loc[(df.bid_rule == rule) & (df.case == case), "paycl_cost_mvz_high"] = ch
-            df.loc[(df.bid_rule == rule) & (df.case == case), "paycl_over_cost"] = float((ch - ci).mean())
+            df.loc[(df.bid_rule == rule) & (df.case == case), "ref_t4_paycl_cost_mvz_high"] = ch
+            df.loc[(df.bid_rule == rule) & (df.case == case), "ref_t4_paycl_over_cost"] = float((ch - ci).mean())
     return df
+
+
+PRICING = {"cost": "a. pay-as-bid, cost-based bids", "shaded": "b. pay-as-bid, shaded bids",
+           "clear": "c. pay-as-cleared"}
+
+
+def pricing(c: pd.DataFrame) -> pd.DataFrame:
+    """Like-for-like pricing comparison for 2029-30 under the design direction (100% at Y-1, same volumes, same IPC
+    and exemption, vertical demand). The stake in the pricing decision is pay-as-cleared less each pay-as-bid case."""
+    rows = []
+    for (rule, case, ipc), g in c.groupby(["bid_rule", "case", "ipc"], sort=False):
+        g = g.set_index("bids")
+        cl = g.loc["clear"]
+        for bids, lab in PRICING.items():
+            r = g.loc[bids]
+            rows.append(dict(bid_rule=rule, case=case, ipc=ipc, design=lab, bids=bids,
+                             cost_mvz_high=r.cost_mvz_high, cost_evidence=r.cost_evidence, over_cost=r.over_cost,
+                             c_per_ab=r.c_per_ab, eur_hh_mvz_high=r.eur_hh_mvz_high,
+                             stake_mvz_high=cl.cost_mvz_high - r.cost_mvz_high,
+                             stake_evidence=cl.cost_evidence - r.cost_evidence,
+                             stake_over=cl.over_cost - r.over_cost,
+                             stake_eur_hh=cl.eur_hh_mvz_high - r.eur_hh_mvz_high))
+    return pd.DataFrame(rows)
 
 
 def market_power(gaps: np.ndarray) -> pd.DataFrame:
@@ -266,6 +295,7 @@ def main() -> None:
         for r in c.itertuples()]
     c["ipc25_saving_eur_hh_r3"] = c.ipc25_saving_eur_hh * share_r3 / share
     c.to_csv(RESULTS / "dd_costs.csv", index=False)
+    pricing(c).to_csv(RESULTS / "dd_pricing.csv", index=False)
     print(c.round(2).to_string(index=False))
     mp = market_power(gaps)
     mp.to_csv(RESULTS / "dd_market_power.csv", index=False)

@@ -10,17 +10,19 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full report:** report/report.pdf, 133 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full report:** report/report.pdf, 136 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
-Costs follow the design direction that TenneT, the ministry and ACM published in July 2026 (TenneT, "High-level
-design CRM", https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-07/High-level%20design%20CRM%20-%20Final.pdf):
-pay-as-bid with an intermediate price cap (IPC) for existing units and an exemption above it, and for 2029-30 the
-whole volume bought one year ahead (Y-1). Design-direction ranges run from the lowest to the highest combination of
-bid rule (our default or one calibrated to Belgian bids) and bidding (cost-based or raised towards the expected
-marginal price). Pay-as-clear results are a reference and run from our default bid rule to the Belgian-calibrated
-rule. Each finding carries a robustness tier (Robust, Conditional, Range, Exploratory).
+Costs are for delivery year 2029-30 with the whole volume bought one year ahead (Y-1), as in the design direction
+that TenneT, the ministry and ACM published in July 2026 (TenneT, "High-level design CRM",
+https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-07/High-level%20design%20CRM%20-%20Final.pdf).
+The pricing rule is still contested, so we compare it like for like: pay-as-bid, the published design direction,
+against pay-as-cleared, the CISAF fast-track design and the position argued by Energie-Nederland, with the same
+volumes, the same intermediate price cap (IPC) for existing units and the same exemption above it. Pay-as-bid ranges
+run from the lowest to the highest combination of bid rule (our default or one calibrated to Belgian bids) and
+bidding (cost-based or shaded towards the expected clearing price). Pay-as-clear results for later delivery years
+are a reference and run from our default bid rule to the Belgian-calibrated rule. Each finding carries a robustness tier (Robust, Conditional, Range, Exploratory).
 
 ## Five findings
 
@@ -36,23 +38,26 @@ that category decides it. If a split of this category is published, it would set
 capacity in TenneT's model, under transfer limits and under flow-based coupling. It turns TenneT's two published
 runs into a capacity need for any demand level.
 
-**3. The design direction for 2029-30 (Range).** With an IPC of 30 kEUR/MW a year (a working value, swept at 25),
-the first delivery year costs **EUR 224 to 450 M** a year bought for MVZ high in the coordinated case, from
-cost-based to raised bids, and EUR 357 to 583 M only NL. Sizing the Y-1 volume to the evidence instead saves
-**EUR 25 to 128 M** (EUR 50 M only NL). The upper end comes from raised bids on our default rule, where closing gas
-that is exempt from the IPC sets the price others bid towards. An IPC of 25 cuts it to EUR 56 M. The step rule
-s/(s+f) explains when forecast error is expensive. On the pay-as-clear reference of buying all of MVZ high at T-4,
-which the design does not use, the over-forecast cost is EUR 189 to 52 M a year. Most of that cost is a transfer to
-capacity that would be bought anyway (about 0.7 to 6 euros per euro of extra capacity, depending on the size of the
-price step), a question of who pays rather than of reliability. At the published VoLL the extra capacity itself,
-EUR 27 to 30 M a year, avoids unserved energy worth EUR 176 to 215 M a year on TenneT's LOLE response. Counting the
-transfer, which a single pay-as-clear auction cannot avoid, it roughly breaks even with default bids (break-even
-VoLL 63 to 74 kEUR/MWh, against 68.9) and passes clearly with Belgian-calibrated bids (17 to 20 kEUR/MWh). These
-multiples are arithmetic from the published VoLL and CONE, not a view on the 4-hour standard, which the government
-has still to set. With the whole volume at Y-1 the largest owner is pivotal in every draw. The IPC bounds its
-mark-up to EUR 16 to 53 M above cost-based bids, against EUR 91 to 209 M without it. A payback obligation on
-generation would return EUR 201 to 249 M with bids held fixed, but bidders would add it to their bids.
-Cross-border participation is out of scope, because the design direction plans a derogation.
+**3. The pricing rule for 2029-30, like for like (Range).** With an IPC of 30 kEUR/MW a year (a working value,
+swept at 25), bought for MVZ high:
+
+| EUR M a year | Pay-as-bid (published design direction, TenneT, 6 July 2026) | Pay-as-cleared (CISAF fast track, Energie-Nederland) | Stake in the pricing decision |
+|---|---|---|---|
+| Coordinated | 224 to 450 | 514 | 64 to 290 |
+| Only NL | 357 to 583 | 1,086 | 503 to 729 |
+| Saving from sizing the Y-1 volume to the evidence, coordinated | **25 to 128** | **56 to 196** | |
+
+The stake is EUR 198 to 290 M a year with cost-based bids and EUR 64 to 69 M with fully shaded bids in the
+coordinated case. Most of the pay-as-bid range is the shading assumption: shading moves the cost by EUR 134 to
+222 M, the bid rule by EUR 5 to 92 M. With full shading the two designs cost about the same, and what is left is
+the IPC holding shaded bids below the price that exempt closing gas sets. In the only-NL case the stake stays above
+EUR 500 M, because new resources set the clearing price at net CONE while the IPC holds existing bids at 30. The
+rule is still in the design phase: Energie-Nederland held a pay-as-cleared workshop at TenneT's technical sounding
+board of 18 November 2026, and design notes are planned for 31 March 2027. The step rule s/(s+f) explains when
+forecast error is expensive. With the whole volume at Y-1 the largest owner is pivotal in every draw. Under
+pay-as-bid the IPC bounds its mark-up to EUR 16 to 53 M above cost-based bids, against EUR 91 to 209 M without it.
+Cross-border participation is out of scope. The earlier pay-as-clear reference of 100% at T-4, and whether its
+over-forecast cost is insurance, are in Appendix M of the report.
 
 **4. Policy options for data-centre load (Exploratory).** On the design for later delivery years (75% to 90% at
 Y-4, from 2032-33), own firm capacity for new data centres, as in Ireland, lowers consumer cost by EUR 40 to 47 M
@@ -65,29 +70,29 @@ exist in the Netherlands today. A queue charge cleans the queue but barely chang
 
 **5. Who pays (Range).** The planned rule puts at least 90% of the cost on the scarcest 1% to 5% of hours. With
 no price series for 2029-30 we use R2 combined as the closest proxy. Households use **23%** of electricity and would
-pay **32%**, or 27% if small users pay through ACM's tariff windows. Under the design direction the average
-household pays **EUR 8.4 to 16.8** a year excluding VAT (EUR 13.3 to 21.7 only NL). The rule moves an all-electric
+pay **32%**, or 27% if small users pay through ACM's tariff windows. The average household pays **EUR 8.4 to
+16.8** a year excluding VAT under pay-as-bid and EUR 19.2 under pay-as-cleared (EUR 13.3 to 21.7 and 40.5 only NL). The rule moves an all-electric
 renter's bill by EUR 4.4 to 8.8 against a charge per kWh. A home battery saves its owner EUR 3.1 to 6.3 a year and
 smart EV charging EUR 2.3 to 4.6, so the planned rule rewards household flexibility. Under the ACM windows smart
 charging would earn EUR 0.1 to 0.2.
 
-The design direction already protects consumers well. The study shows where the remaining choices lie.
+The study shows where the remaining choices lie.
 
 ## Headline: euros per household per year
 
-Coordinated case unless stated, delivery year 2029-30, no extra connections. Design direction: pay-as-bid with an
-IPC of 30 kEUR/MW a year, 100% at Y-1, from cost-based bids on our default rule to raised bids on the
-Belgian-calibrated rule.
+Coordinated case unless stated, delivery year 2029-30, no extra connections, IPC of 30 kEUR/MW a year, 100% at
+Y-1. Pay-as-bid runs from cost-based bids on our default rule to shaded bids on the Belgian-calibrated rule.
 
 | | Planned rule (90% on scarcest hours) | R3, ACM windows |
 |---|---|---|
-| **Design direction**, bought for MVZ high, total EUR 224 to 450 M | **8.4 to 16.8** | 7.1 to 14.3 |
-| Saving from sizing the Y-1 volume to the evidence | 0.9 to 4.8 | 0.8 to 4.1 |
-| Only NL, design direction, total EUR 357 to 583 M | 13.3 to 21.7 | |
-| Reference only: pay-as-clear, 100% at T-4, total EUR 522 M | | 16.6 |
+| **Pay-as-bid**, bought for MVZ high, total EUR 224 to 450 M | **8.4 to 16.8** | 7.1 to 14.3 |
+| **Pay-as-cleared**, bought for MVZ high, total EUR 514 M | 19.2 | |
+| Saving from sizing the Y-1 volume to the evidence, pay-as-bid | 0.9 to 4.8 | 0.8 to 4.1 |
+| Only NL, pay-as-bid, total EUR 357 to 583 M | 13.3 to 21.7 | |
+| Only NL, pay-as-cleared, total EUR 1,086 M | 40.5 | |
 | Households' share of cost | 31.6% | 27.0% |
 
-Levers per household a year under the design direction, planned rule / R3: home battery 3.1 to 6.3 / 1.9 to 3.8
+Levers per household a year under pay-as-bid, planned rule / R3: home battery 3.1 to 6.3 / 1.9 to 3.8
 (for the household that owns it), smart EV charging 2.3 to 4.6 / 0.1 to 0.2, sizing the Y-1 volume to the
 evidence 0.9 to 4.8 / 0.8 to 4.1 (for every household). For later delivery years, on the compliant baseline (90% at
 Y-4), sizing the top-up to the evidence saves 1.1 to 1.0 under R3, and a cap with the cost-based exception saves
@@ -113,8 +118,9 @@ The study runs as one pipeline (`src/pipeline.py`).
    shedding (0.8 GW installed in 2030). MVZ's demand shifting (EVs, heat pumps, horticulture and data
    centres, 1.3 GW in 2030 and 2.0 GW in 2035, MVZ 2026 Figure B3-3) is already netted in MVZ's demand and so in
    TenneT's need, and is left out of the curve. We call it implicit demand response for that reason. Default design: the design direction for 2029-30
-   (`src/design_direction.py`), pay-as-bid with an IPC and exemption, 100% at Y-1, bids from cost-based to raised,
-   market power on the whole volume and a payback sensitivity. References: pay-as-clear with stepped supply or a
+   (`src/design_direction.py`), pay-as-bid with an IPC and exemption, 100% at Y-1, bids from cost-based to shaded,
+   compared like for like with pay-as-cleared on the same volumes, IPC and exemption, market power on the whole
+   volume and a payback sensitivity. References: pay-as-clear with stepped supply or a
    sloped demand curve, an optional cap for existing units at 25 or 30 kEUR/MW, and newsvendor and T-4/T-1 policies
    for later delivery years.
 5. **Allocation (`src/allocation.py`).** Rules R0 (per kWh), R1 (top 100 hours), R2 (scarcity weights) and R3 (ACM
