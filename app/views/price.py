@@ -20,6 +20,13 @@ DESIGN_ROWS = [("pay-as-clear, stepped supply", "Pay-as-clear, vertical demand")
 def render() -> None:
     ui.headline("Over-forecasting costs most through the price, and the auction design decides how much",
                 robust="price")
+    ddc = ui.dd_costs("coordinated")
+    st.info("**Default of the study: the design direction for 2029-30.** Pay-as-bid with an IPC of 30 kEUR/MW a year "
+            "and the whole volume at Y-1. Bought for MVZ high the coordinated case costs "
+            f"{ui.rng(float(ddc.cost_mvz_high.min()), float(ddc.cost_mvz_high.max()), 'EUR M')} a year, from "
+            "cost-based to raised bids, and sizing the Y-1 volume to the evidence saves "
+            f"{ui.rng(float(ddc.over_cost.min()), float(ddc.over_cost.max()), 'EUR M')}. This page shows the price "
+            "effect on the pay-as-clear reference, where it is clearest, with pay-as-bid at cost-based bids beside it.")
     c = st.columns([2, 3, 2.6, 2.6, 3])
     with c[0]:
         case = ui.control("seg", "case", "Case", list(ui.CASE_SHORT),

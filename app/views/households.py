@@ -9,7 +9,7 @@ import calc
 import ui
 from src import dashboard_model as dm
 
-RULES = [("Energy share", "R0 per kWh"), ("Planned tariff windows", "R3"),
+RULES = [("Energy share", "R0 per kWh"), ("ACM tariff windows", "R3"),
          ("Cost-reflective scarcity", "R2 combined"), ("Sensitivity, timing from the single-node model (unreliable)", "R2 NL single node")]
 
 
@@ -40,13 +40,25 @@ def render() -> None:
     c = st.columns([3, 2, 1])
     with c[0]:
         rule = ui.control("seg", "rule", "Household rule", ["R3", "R2 combined"],
-                          fmt=lambda v: "Planned tariff windows" if v == "R3" else "Cost-reflective scarcity")
+                          fmt=lambda v: "ACM tariff windows" if v == "R3" else "Cost-reflective scarcity")
     with c[1]:
         vat = ui.control("toggle", "vat", "Include 21% VAT")
         st.segmented_control("Cost basis", ["compliant", "reference"], default="compliant", key="hh_basis",
                              format_func=lambda v: "CISAF-compliant" if v == "compliant" else "Reference (all at T-4)")
     with c[2]:
         ui.terms("R2", "R3", "Over-forecast cost", "Compliant baseline", "Bid rule")
+    hh, hw = ui.dd_household(), ui.dd_household(rule=ui.ACM_WINDOWS)
+    shp = ui.csv("dd_household_shares.csv").set_index("rule").household_share
+    st.info(f"**Default of the study: the planned rule.** The design direction of TenneT, the ministry and ACM puts "
+            "at least 90% of the cost on the scarcest 1% to 5% of hours. With R2 combined as the proxy for those "
+            f"hours, households pay {ui.pct(float(shp[ui.PLANNED]))} of the cost. Under the design direction for "
+            f"2029-30 the average household pays "
+            f"{ui.rng(float(hh.eur_per_household.min()), float(hh.eur_per_household.max()), 'EUR')} a year, a home "
+            f"battery saves {ui.rng(float(hh.battery_saving.min()), float(hh.battery_saving.max()), 'EUR')} and smart "
+            f"EV charging {ui.rng(float(hh.smart_ev_saving.min()), float(hh.smart_ev_saving.max()), 'EUR')}, "
+            f"against {ui.rng(float(hw.smart_ev_saving.min()), float(hw.smart_ev_saving.max()), 'EUR')} for smart "
+            "charging under the ACM windows. The planned rule sits close to cost-reflective scarcity below. This page "
+            "compares the ACM windows and cost-reflective scarcity on the pay-as-clear cost bases.")
     s = calc.state()
     p = calc.current()
     costs, basis = compliant_costs(s, p)
@@ -80,13 +92,13 @@ def render() -> None:
     fig.update_layout(barmode="stack", bargap=0.3)
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(tickformat=".0%", range=[0, 1.12], title_text="Share of total capacity cost (%)")
-    for (lab_a, a), (lab_b, b) in ((("Energy share", e), ("Planned tariff windows", s3)),
-                                   (("Planned tariff windows", s3), ("Cost-reflective scarcity", s2))):
+    for (lab_a, a), (lab_b, b) in ((("Energy share", e), ("ACM tariff windows", s3)),
+                                   (("ACM tariff windows", s3), ("Cost-reflective scarcity", s2))):
         fig.add_annotation(x=1.01, y=lab_b, xanchor="left", showarrow=False, font=dict(color=ui.BLUE, size=13),
                            text=f"<b>{(b - a) * 100:+.1f} points</b>")
     moved = s2 - s3
     to = max(("other small users", "industry", "data centres"), key=lambda g: sh["R3"][g] - sh["R2 combined"][g])
-    ui.hero(fig, f"The planned windows move {moved * 100:.1f} points of the cost from households to {to}",
+    ui.hero(fig, f"The ACM windows move {moved * 100:.1f} points of the cost from households to {to}",
             "Share of total capacity cost per group under each allocation rule (%). Point changes are for "
             "households, against the bar above.",
             "This study: ERAA 2025 demand and 36 weather years, MFFBAS profiles, ElaadNL, ACM tariff windows, "
@@ -113,7 +125,7 @@ def render() -> None:
             st.markdown(f"**Under {ui.RULE_SHORT[rule]}, {best[0].lower() + best[1:]} saves the most**")
             st.plotly_chart(ui.style(fig, 220), config=ui.PLOTLY_CONFIG, width="stretch")
     l3 = [calc.lever_savings(c, "R3", vat) for c in costs]
-    st.markdown(f"Under the planned windows a home battery saves about "
+    st.markdown(f"Under the ACM windows a home battery saves about "
                 f"{two(lambda x: x, [l['Home battery (with PV)'] for l in l3])} a year, smart EV charging only "
                 f"{two(lambda x: x, [l['Smart EV charging'] for l in l3])}.")
     bt = ui.csv("allocation_bootstrap_ranking.csv").set_index("rule")
@@ -126,7 +138,7 @@ def render() -> None:
     ui.means([
         f"Households use {ui.pct(e)} of electricity but carry {ui.rng(s3, s2, '%')} of the cost, because they use "
         "more power in the winter evening peak.",
-        "The planned windows shift part of that to other small users. They also blunt the reward for smart EV "
+        "The ACM windows shift part of that to other small users. They also blunt the reward for smart EV "
         "charging, which already avoids 17 to 23 h.",
         "A home battery pays under either rule. How much depends on the rule.",
     ])
@@ -141,8 +153,8 @@ def render() -> None:
     ui.caveats([
         "The compliant baseline buys 90% of MVZ high at T-4 and tops up to MVZ high at T-1. The reference buys all "
         "of it at T-4, which the Commission's band does not allow, but it isolates the over-forecast cost.",
-        "ACM's window weights are not yet public. The planned-windows rule uses linear weights 1 to 5.",
-        "Large users stay on cost-reflective scarcity under the planned windows.",
+        "ACM's window weights are not yet public. The ACM-windows rule uses linear weights 1 to 5.",
+        "Large users stay on cost-reflective scarcity under the ACM windows.",
         "Costs are means over 2,000 data-centre draws for the view in the Showing line.",
         "Over-forecast cost per household is shown at 0 MW extra connections (the floor). It is close to zero above "
         "about 500 MW.",

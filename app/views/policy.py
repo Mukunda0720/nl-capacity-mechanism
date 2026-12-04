@@ -76,6 +76,10 @@ def _dumbbell(rows: list[tuple[str, float, float, bool]], xlab: str, base_x: flo
 
 def render() -> None:
     ui.headline("Under the Commission's band, the choice is what the T-1 top-up is sized to", robust="price")
+    st.info("**Design for later delivery years.** Under the design direction of TenneT, the ministry and ACM the first "
+            "three delivery years buy 100% at Y-1, and the 75% to 90% band at Y-4 applies from 2032-33. This page "
+            "shows that later design on the 2029-30 system, with pay-as-clear. The Overview gives the design "
+            "direction for 2029-30.")
     st.caption("The Commission's target model sets the main auction, four to six years ahead, at 75% to 90% of the "
                "target demand (CISAF, C/2025/3602, Annex I, criterion 10). A T-1 auction is therefore part of any "
                "compliant design. Every euro figure is shown at both ends of the bid rule: our default and a rule "
@@ -127,7 +131,7 @@ def _volume(case: str, design: str, new_t1: bool) -> None:
          "90% of MVZ high at T-4, top-up to MVZ high at T-1. Default bid rule to Belgian-calibrated."),
         ("System saving: size the top-up to the evidence", _r(*sav, "EUR M") + " a year",
          "Same T-4 share (90%), same reliability. This is a saving in resource cost, not a transfer."),
-        ("Per household, planned windows", _r(*hh, "EUR") + " a year", "Excluding VAT, R3 rule."),
+        ("Per household, ACM windows", _r(*hh, "EUR") + " a year", "Excluding VAT, R3 rule."),
         ("Draws meeting the standard", _r(*meet, "%"), "Shortfall measured against each draw's own need."),
     ])
     rows = []

@@ -60,21 +60,23 @@ def cbs_gauge() -> None:
 def render() -> None:
     s = calc.state()
     ui.headline("Five findings in two minutes", ui.SCOPE)
-    st.caption(ui.BID_NOTE)
+    st.caption(ui.DD_NOTE)
     st.markdown("#### a. The trigger to watch")
     cbs_gauge()
 
     dc0 = dm.dc_twh(0)
     e0 = dm.energy_shares(dc0)
-    s3, s2 = dm.shares("R3", dc0), dm.shares("R2 combined", dc0)
-    cb = calc.compliant_baseline()
     z = ui.csv("v3_cisaf_sizing.csv")
     z = z[(z.design == "sloped") & z.t1_new & (z.t4_share == 0.9)]
     sz_c = z[z.case == "coordinated"].set_index("bid_rule").saving_sizing
-    sz_n = z[z.case == "only NL"].set_index("bid_rule").saving_sizing
     nc = calc.need_curves("DY2029-30", 0.0)
-    levs = [calc.lever_savings(c, "R3") for c in cb]
-    bat = calc.eur_range([x["Home battery (with PV)"] for x in levs])
+    ddc, ddn = ui.dd_costs("coordinated"), ui.dd_costs("only NL")
+    hh = ui.dd_household()
+    hw = ui.dd_household(rule=ui.ACM_WINDOWS)
+    shp = ui.csv("dd_household_shares.csv").set_index("rule").household_share
+    bat = ui.rng(float(hh.battery_saving.min()), float(hh.battery_saving.max()), "EUR")
+    sev = ui.rng(float(hh.smart_ev_saving.min()), float(hh.smart_ev_saving.max()), "EUR")
+    sev_w = ui.rng(float(hw.smart_ev_saving.min()), float(hw.smart_ev_saving.max()), "EUR")
 
     c1, c2, c3, c4 = st.columns(4)
     with c1, st.container(border=True, height="stretch"):
@@ -87,14 +89,15 @@ def render() -> None:
         if st.button("See why", key="why_b"):
             st.switch_page(ui.PAGES["threshold"])
     with c2, st.container(border=True, height="stretch"):
-        st.markdown("**c. Forecast error under a CISAF-compliant auction**")
+        st.markdown("**c. Forecast error under the design direction, 2029-30**")
         st.markdown(ui.badge_md("price"))
-        st.metric("Saving from sizing the T-1 top-up to the evidence",
-                  ui.bid(float(sz_c["default"]), float(sz_c["Belgian-calibrated"]), "EUR M"),
-                  help="Coordinated case, a year, at equal reliability.")
-        st.caption(f"Only NL: {ui.meur(float(sz_n['default']))}. At most 90% of the target is bought at T-4, so the "
-                   "T-1 share already absorbs most of the forecast error. The 100%-at-T-4 reference shows what the "
-                   "band protects against.")
+        st.metric("Saving from sizing the Y-1 volume to the evidence",
+                  ui.rng(float(ddc.over_cost.min()), float(ddc.over_cost.max()), "EUR M"),
+                  help="Coordinated case, a year, pay-as-bid with an IPC of 30 kEUR/MW, from cost-based to raised "
+                       "bids.")
+        st.caption(f"Only NL: {ui.meur(float(ddn.over_cost.mean()))}. The whole volume is bought at Y-1. Bought "
+                   f"for MVZ high it costs {ui.rng(float(ddc.cost_mvz_high.min()), float(ddc.cost_mvz_high.max()), 'EUR M')}. "
+                   "The largest owner is pivotal in every draw, and the IPC bounds its mark-up.")
         if st.button("See why", key="why_c"):
             st.switch_page(ui.PAGES["policy"])
     with c3, st.container(border=True, height="stretch"):
@@ -113,59 +116,61 @@ def render() -> None:
     with c4, st.container(border=True, height="stretch"):
         st.markdown("**e. Who pays**")
         st.markdown(ui.badge_md("households"))
-        st.metric("Households' share of cost", ui.rng(s3["households"], s2["households"], "%"),
-                  help=f"Against {ui.pct(e0['households'])} of electricity use.")
-        st.caption(f"Households use {ui.pct(e0['households'])} of electricity. The scarcity rule moves an "
-                   "all-electric renter's bill more than anyone's battery does. A home battery saves its owner "
-                   f"{bat} a year under the planned windows.")
+        st.metric("Households' share of cost, planned rule", ui.pct(float(shp[ui.PLANNED])),
+                  help=f"Against {ui.pct(e0['households'])} of electricity use. At least 90% of the cost on the "
+                       "scarcest hours, with R2 combined as the proxy.")
+        st.caption(f"Households use {ui.pct(e0['households'])} of electricity. A home battery saves its owner "
+                   f"{bat} a year and smart EV charging {sev} under the planned rule, against {sev_w} for smart "
+                   "charging under the ACM windows.")
         if st.button("See why", key="why_e"):
             st.switch_page(ui.PAGES["households"])
 
-    ui.showing(ui.CASE_SHORT[s["case"]], ui.DESIGN_SHORT[s["design"]], ui.RULE_SHORT[s["rule"]],
-               ui.extra_text(s["extra"]), "CISAF-compliant baseline")
+    ui.showing(ui.CASE_SHORT[s["case"]], "design direction for 2029-30", "planned rule",
+               ui.extra_text(s["extra"]))
     case = s["case"]
-    design = "stepped" if s["design"] == "stepped" else "sloped"
-    cbc = calc.compliant_baseline(case, design)
-    vol_c = calc.compliant_volume(case, design)
+    dcase = ui.dd_costs(case)
+    hcase = ui.dd_household(case)
     gap = calc.gap_p50(s["extra"], s["ict"])
-    price = [c / v for c, v in zip(cbc, vol_c)]
-    bill_c = calc.eur_range([calc.hh_eur(c, s["rule"]) for c in cbc])
+    vol = float(dcase.v_h.iat[0])
+    price = f"{float(dcase.avg_price_mvz_high.min()):.0f} to {float(dcase.avg_price_mvz_high.max()):.0f} kEUR/MW/yr"
+    bill_c = ui.rng(float(hcase.eur_per_household.min()), float(hcase.eur_per_household.max()), "EUR")
     st.subheader("From a data-centre forecast to a household bill")
     ui.chain([
         ("1. Data-centre forecast", f"{gap:.2f} GW", "P50 data-centre demand in 2029-30 sits this far below MVZ "
                                                      "high, as flat load."),
-        ("2. Capacity volume", f"{vol_c[0]:.1f} GW", "Derated firm capacity bought by the compliant baseline: 90% "
-                                                     "of MVZ high at T-4 and a T-1 top-up to MVZ high."),
-        ("3. Auction price", ui.bid(price[0], price[1], "kEUR"), "Average paid per derated MW a year, compliant "
-                                                                  "baseline."),
-        ("4. Household bill", f"{bill_c} a year", f"Average household, {ui.RULE_SHORT[s['rule']]}, excluding VAT."),
+        ("2. Capacity volume", f"{vol:.1f} GW", "Derated firm capacity bought at Y-1 for MVZ high, the whole "
+                                                "volume of the first delivery year."),
+        ("3. Auction price", price, "Average paid per derated MW a year, pay-as-bid with an IPC of 30, from "
+                                    "cost-based to raised bids."),
+        ("4. Household bill", f"{bill_c} a year", "Average household, planned rule, excluding VAT."),
     ])
-    st.caption("Steps 2 to 4 use the CISAF-compliant baseline for the case and design in the sidebar"
-               + (" (pay-as-bid has no compliant run, so the sloped design is shown)" if s["design"] == "bid" else "")
-               + ". Buying more lifts the clearing price on every MW. The allocation rule then decides the "
-               "household's share.")
+    st.caption("Steps 2 to 4 use the design direction for 2029-30 for the case in the sidebar. Raised bids move "
+               "towards the expected marginal price, so buying more lifts what most MW are paid. The allocation "
+               "rule then decides the household's share.")
 
     base_p = ui.policy("coordinated", "sloped", "none", 0.0, dm.POLICIES[0], 0)
-    sev = calc.eur_range([x["Smart EV charging"] for x in levs])
+    d25 = ui.dd_costs("coordinated", 25.0)
     ui.means([
-        f"**Volume setting.** {ui.badge_md('price')} Under the Commission's band a T-1 auction is mandatory. Sizing "
-        "the T-1 top-up to the evidence instead of MVZ high saves "
-        f"{ui.bid(float(sz_c['default']), float(sz_c['Belgian-calibrated']), 'EUR M')} a year in the coordinated "
-        "case. See the procurement policy page.",
-        f"**Auction design.** {ui.badge_md('price')} Under pay-as-clear, a forecast error lifts the price on every "
-        "MW. The step rule says when that is expensive. On the reference of 100% at T-4 (not CISAF-compliant) the "
-        f"price effect is {ui.pct(base_p.price_part / base_p.over)} of the over-forecast cost at our default bid "
-        "rule. Most of it is a transfer to MW that would be bought anyway, "
-        f"{ui.step_ratio()}, a question of who pays rather than of reliability. Under the compliant baseline a cap "
-        "with the cost-based exception saves nothing.",
-        f"**Tariff design.** {ui.badge_md('households')} The planned windows move "
-        f"{(s2['households'] - s3['households']) * 100:.1f} points of the cost from households to other small users. "
-        f"Under them a home battery saves {bat} a year for the household that owns it, smart EV charging only {sev}.",
+        f"**Volume setting.** {ui.badge_md('price')} For 2029-30 the whole volume is bought at Y-1. Sizing it to "
+        "the evidence instead of MVZ high saves "
+        f"{ui.rng(float(ddc.over_cost.min()), float(ddc.over_cost.max()), 'EUR M')} a year in the coordinated "
+        "case. For later delivery years, with 90% at Y-4, sizing the top-up to the evidence saves "
+        f"{ui.bid(float(sz_c['default']), float(sz_c['Belgian-calibrated']), 'EUR M')}.",
+        f"**Auction design.** {ui.badge_md('price')} Pay-as-bid with cost-based bids removes most of the price "
+        "effect. Raised bids bring part of it back, because closing gas that is exempt from the IPC sets the price "
+        f"others bid towards. An IPC of 25 instead of 30 cuts the upper end from "
+        f"{ui.meur(float(ddc.over_cost.max()))} to {ui.meur(float(d25.over_cost.max()))}. On the pay-as-clear "
+        f"reference of 100% at T-4 the price effect is {ui.pct(base_p.price_part / base_p.over)} of the "
+        "over-forecast cost at our default bid rule, mostly a transfer to MW that would be bought anyway, "
+        f"{ui.step_ratio()}.",
+        f"**Tariff design.** {ui.badge_md('households')} Under the planned rule a home battery saves {bat} a year "
+        f"for the household that owns it and smart EV charging {sev}. If small users pay through the ACM windows "
+        f"instead, smart charging earns {sev_w}.",
     ])
     ui.caveats([
-        "The finding cards use the default view (coordinated, pay-as-clear with sloped demand, no cap, "
-        "0 MW extra connections). The chain above follows the sidebar.",
+        "The finding cards use the default view (coordinated, design direction for 2029-30, planned rule, "
+        "0 MW extra connections). The chain above follows the case in the sidebar.",
         "Euros exclude VAT. Costs are means over the data-centre draws (Monte Carlo draws of data-centre demand).",
-        ui.BID_NOTE,
+        ui.DD_NOTE,
     ])
     ui.about()

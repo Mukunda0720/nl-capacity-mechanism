@@ -10,13 +10,17 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full report:** report/report.pdf, 124 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full report:** report/report.pdf, 133 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
-Every euro figure runs from our default bid rule to a rule calibrated to Belgian bids. Costs are the
-CISAF-compliant baseline unless labelled as the reference of buying all of MVZ high at T-4, which is not
-CISAF-compliant. Each finding carries a robustness tier (Robust, Conditional, Range, Exploratory).
+Costs follow the design direction that TenneT, the ministry and ACM published in July 2026 (TenneT, "High-level
+design CRM", https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-07/High-level%20design%20CRM%20-%20Final.pdf):
+pay-as-bid with an intermediate price cap (IPC) for existing units and an exemption above it, and for 2029-30 the
+whole volume bought one year ahead (Y-1). Design-direction ranges run from the lowest to the highest combination of
+bid rule (our default or one calibrated to Belgian bids) and bidding (cost-based or raised towards the expected
+marginal price). Pay-as-clear results are a reference and run from our default bid rule to the Belgian-calibrated
+rule. Each finding carries a robustness tier (Robust, Conditional, Range, Exploratory).
 
 ## Five findings
 
@@ -32,54 +36,62 @@ that category decides it. If a split of this category is published, it would set
 capacity in TenneT's model, under transfer limits and under flow-based coupling. It turns TenneT's two published
 runs into a capacity need for any demand level.
 
-**3. Forecast error under a CISAF-compliant auction (Range).** The Commission's target model sets the main
-auction at 75% to 90% of the target demand, so a T-1 auction is part of any compliant design. With 90% of MVZ high
-bought at T-4 and a T-1 top-up, forecast error costs consumers about **EUR 31 to 52 M** a year: the saving from
-sizing the top-up to the evidence instead of MVZ high (EUR 34 to 31 M coordinated, EUR 52 M only NL). The T-1
-share already absorbs most of the error. The step rule s/(s+f) explains when forecast error is expensive. The
-reference of buying all of MVZ high at T-4, with an over-forecast cost of EUR 189 to 52 M a year, shows what the
-band protects against. Most of that cost is a transfer to capacity that would be bought anyway (about 0.7 to 6 euros
-per euro of extra capacity, depending on the size of the price step), a question of who pays rather than of
-reliability. At the published VoLL the extra capacity itself, EUR 27 to 30 M a year, avoids unserved energy worth
-EUR 176 to 215 M a year on TenneT's LOLE response. Counting the transfer, which a single pay-as-clear auction cannot
-avoid, it roughly breaks even with default bids (break-even VoLL 63 to 74 kEUR/MWh, against 68.9) and passes clearly
-with Belgian-calibrated bids (17 to 20 kEUR/MWh). These multiples are arithmetic from the published VoLL and CONE, not
-a view on the 4-hour standard, which the government has still to set. T-1 market power matters more on the compliant baseline: with the top-up sized to MVZ high
-an owner is pivotal in 20% to 80% of draws, sized to the evidence in at most 8%.
+**3. The design direction for 2029-30 (Range).** With an IPC of 30 kEUR/MW a year (a working value, swept at 25),
+the first delivery year costs **EUR 224 to 450 M** a year bought for MVZ high in the coordinated case, from
+cost-based to raised bids, and EUR 357 to 583 M only NL. Sizing the Y-1 volume to the evidence instead saves
+**EUR 25 to 128 M** (EUR 50 M only NL). The upper end comes from raised bids on our default rule, where closing gas
+that is exempt from the IPC sets the price others bid towards. An IPC of 25 cuts it to EUR 56 M. The step rule
+s/(s+f) explains when forecast error is expensive. On the pay-as-clear reference of buying all of MVZ high at T-4,
+which the design does not use, the over-forecast cost is EUR 189 to 52 M a year. Most of that cost is a transfer to
+capacity that would be bought anyway (about 0.7 to 6 euros per euro of extra capacity, depending on the size of the
+price step), a question of who pays rather than of reliability. At the published VoLL the extra capacity itself,
+EUR 27 to 30 M a year, avoids unserved energy worth EUR 176 to 215 M a year on TenneT's LOLE response. Counting the
+transfer, which a single pay-as-clear auction cannot avoid, it roughly breaks even with default bids (break-even
+VoLL 63 to 74 kEUR/MWh, against 68.9) and passes clearly with Belgian-calibrated bids (17 to 20 kEUR/MWh). These
+multiples are arithmetic from the published VoLL and CONE, not a view on the 4-hour standard, which the government
+has still to set. With the whole volume at Y-1 the largest owner is pivotal in every draw. The IPC bounds its
+mark-up to EUR 16 to 53 M above cost-based bids, against EUR 91 to 209 M without it. A payback obligation on
+generation would return EUR 201 to 249 M with bids held fixed, but bidders would add it to their bids.
+Cross-border participation is out of scope, because the design direction plans a derogation.
 
-**4. Policy options for data-centre load (Exploratory).** Own firm capacity for new data centres, as in Ireland,
-lowers consumer cost by EUR 40 to 47 M against the compliant baseline, mostly because TenneT stops buying for
+**4. Policy options for data-centre load (Exploratory).** On the design for later delivery years (75% to 90% at
+Y-4, from 2032-33), own firm capacity for new data centres, as in Ireland, lowers consumer cost by EUR 40 to 47 M
+against the compliant baseline, mostly because TenneT stops buying for
 forecast load. Against a top-up already sized to the evidence it saves only EUR 2 to 12 M of system cost, because
 the coordinated need is zero on our model up to the trigger. If the need returns, it roughly breaks even. The
 existing non-firm transport right is no adequacy product (break-even EUR 46/MWh of lost computing). An
 adequacy-only interruptible contract is the missing product (break-even EUR 13,800 to 14,700/MWh). It does not
 exist in the Netherlands today. A queue charge cleans the queue but barely changes the over-forecast cost.
 
-**5. Who pays (Range).** Households use **23%** of electricity and would pay **27% to 33%**. On the compliant
-baseline the average household pays **EUR 11.0 to 15.3** a year excluding VAT (EUR 20.8 only NL). The scarcity
-rule changes an all-electric renter's bill (EUR 7.5 to 10.4) more than anyone's battery does. A home battery saves
-its owner EUR 2.9 to 4.1 a year under the planned windows, smart EV charging EUR 0.2, so on its own the capacity
-charge is a weak signal for household flexibility. Under the cost-reflective rule smart charging earns EUR 3.9 to 5.4.
+**5. Who pays (Range).** The planned rule puts at least 90% of the cost on the scarcest 1% to 5% of hours. With
+no price series for 2029-30 we use R2 combined as the closest proxy. Households use **23%** of electricity and would
+pay **32%**, or 27% if small users pay through ACM's tariff windows. Under the design direction the average
+household pays **EUR 8.4 to 16.8** a year excluding VAT (EUR 13.3 to 21.7 only NL). The rule moves an all-electric
+renter's bill by EUR 4.4 to 8.8 against a charge per kWh. A home battery saves its owner EUR 3.1 to 6.3 a year and
+smart EV charging EUR 2.3 to 4.6, so the planned rule rewards household flexibility. Under the ACM windows smart
+charging would earn EUR 0.1 to 0.2.
 
-The design already protects consumers well. The study shows where the remaining choices lie.
+The design direction already protects consumers well. The study shows where the remaining choices lie.
 
 ## Headline: euros per household per year
 
-Coordinated case unless stated, delivery year 2029-30, pay-as-clear with sloped demand, no extra connections.
-Ranges run from our default bid rule (first) to the Belgian-calibrated rule (second), so a range can fall.
+Coordinated case unless stated, delivery year 2029-30, no extra connections. Design direction: pay-as-bid with an
+IPC of 30 kEUR/MW a year, 100% at Y-1, from cost-based bids on our default rule to raised bids on the
+Belgian-calibrated rule.
 
-| | R3 planned windows | R2 combined |
+| | Planned rule (90% on scarcest hours) | R3, ACM windows |
 |---|---|---|
-| **Compliant baseline** (90% of MVZ high at T-4, top-up to MVZ high), total EUR 346 to 481 M | **11.0 to 15.3** | **13.3 to 18.5** |
-| Saving from sizing the top-up to the evidence | 1.1 to 1.0 | 1.3 to 1.2 |
-| Only NL, compliant baseline, total EUR 653 M | 20.8 | 25.1 |
-| Reference only: 100% at T-4, not CISAF-compliant, total EUR 522 M | 16.6 | 20.0 |
-| Households' share of cost | 27.0% | 32.5% |
+| **Design direction**, bought for MVZ high, total EUR 224 to 450 M | **8.4 to 16.8** | 7.1 to 14.3 |
+| Saving from sizing the Y-1 volume to the evidence | 0.9 to 4.8 | 0.8 to 4.1 |
+| Only NL, design direction, total EUR 357 to 583 M | 13.3 to 21.7 | |
+| Reference only: pay-as-clear, 100% at T-4, total EUR 522 M | | 16.6 |
+| Households' share of cost | 31.6% | 27.0% |
 
-Levers per household a year on the compliant baseline, R3 / R2 combined: home battery 2.9 to 4.1 / 5.1 to 7.1
-(for the household that owns it), smart EV charging 0.2 / 3.9 to 5.4, sizing the top-up to the evidence
-1.1 to 1.0 / 1.3 to 1.2 (for every household). A cap on existing units with the cost-based exception that CISAF
-requires saves nothing.
+Levers per household a year under the design direction, planned rule / R3: home battery 3.1 to 6.3 / 1.9 to 3.8
+(for the household that owns it), smart EV charging 2.3 to 4.6 / 0.1 to 0.2, sizing the Y-1 volume to the
+evidence 0.9 to 4.8 / 0.8 to 4.1 (for every household). For later delivery years, on the compliant baseline (90% at
+Y-4), sizing the top-up to the evidence saves 1.1 to 1.0 under R3, and a cap with the cost-based exception saves
+nothing under pay-as-clear.
 
 ## Methods
 
@@ -100,11 +112,14 @@ The study runs as one pipeline (`src/pipeline.py`).
    CRM fixed costs and ERAA 2025 CONE (net-CONE 60.2 kEUR/MW). The demand-response block holds only MVZ's demand
    shedding (0.8 GW installed in 2030). MVZ's demand shifting (EVs, heat pumps, horticulture and data
    centres, 1.3 GW in 2030 and 2.0 GW in 2035, MVZ 2026 Figure B3-3) is already netted in MVZ's demand and so in
-   TenneT's need, and is left out of the curve. We call it implicit demand response for that reason. Three pricing designs: pay-as-clear with stepped
-   supply, pay-as-clear with a sloped demand curve (default), and truthful pay-as-bid. An optional cap for existing
-   units at 25 or 30 kEUR/MW. Newsvendor and T-4/T-1 policies.
+   TenneT's need, and is left out of the curve. We call it implicit demand response for that reason. Default design: the design direction for 2029-30
+   (`src/design_direction.py`), pay-as-bid with an IPC and exemption, 100% at Y-1, bids from cost-based to raised,
+   market power on the whole volume and a payback sensitivity. References: pay-as-clear with stepped supply or a
+   sloped demand curve, an optional cap for existing units at 25 or 30 kEUR/MW, and newsvendor and T-4/T-1 policies
+   for later delivery years.
 5. **Allocation (`src/allocation.py`).** Rules R0 (per kWh), R1 (top 100 hours), R2 (scarcity weights) and R3 (ACM
-   tariff windows for small users, large users on R2 combined). Household archetypes from MFFBAS profiles and
+   tariff windows for small users, large users on R2 combined). The planned rule, the default, puts 90% on R2
+   combined and 10% per kWh. Household archetypes from MFFBAS profiles and
    ElaadNL charging profiles.
 6. **Headline (`src/headline.py`).** Euros per household, over-forecast demand, price effect and levers.
 
@@ -118,7 +133,7 @@ draw's need where that is higher.
 | 1 | Data-centre demand 2025 reproduces CBS 5,664 GWh | 5,664 GWh in every draw (`test_2025_reproduces_cbs`) | Pass |
 | 2 | Adequacy model reproduces MVZ 2026 LOLE and EENS | MVZ high fits within 1 standard error in 2030, 2033 and 2035. MVZ low fails by 5 to 7 standard errors, and 2028 fails. MLZ 2025 was not re-run, because the model already fails for MVZ low. | Explained below |
 | 3 | Added capacity 2030 near Joost Greunsven's 400 MW | 400 MW is TenneT's coordinated run. Only NL needs 3.7 GW. The study uses both. | Explained |
-| 4 | Total cost in or near EUR 300 to 600 M | Coordinated EUR 333 to 522 M is inside. Only NL EUR 850 to 1,086 M is above. | Coordinated passes, only NL explained |
+| 4 | Total cost in or near EUR 300 to 600 M | Design direction: coordinated EUR 224 to 450 M, only NL EUR 357 to 583 M, mostly inside. Pay-as-clear reference: coordinated EUR 333 to 522 M inside, only NL EUR 850 to 1,086 M above. | Coordinated passes, only NL explained |
 | 5 | LOLE falls monotonically, newsvendor closed form matches simulation | Monotone. Closed form 14.028 GW against simulated 14.029 GW. | Pass |
 | 6 | Allocation sums to 100% under every rule | Tested for every rule and for the dashboard shares | Pass |
 | 7 | Fixed seeds, pinned environment, one-command pipeline | Seeds fixed, `requirements.txt` pinned, `python -m src.pipeline`. Some raw inputs must be saved by hand first. | Pass with manual steps |

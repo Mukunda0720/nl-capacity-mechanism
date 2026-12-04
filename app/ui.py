@@ -82,6 +82,26 @@ BID_NOTE = ("Euro ranges run from our default bid rule (first) to the Belgian-ca
             "can fall.")
 
 
+DD_NOTE = ("Costs follow the design direction of TenneT, the ministry and ACM for 2029-30: pay-as-bid with an IPC "
+           "of 30 kEUR/MW a year and the whole volume at Y-1. Its ranges run from the lowest to the highest "
+           "combination of bid rule and bidding (cost-based or raised). Pay-as-clear reference ranges run from our "
+           "default bid rule (first) to the Belgian-calibrated rule (second), so they can fall.")
+PLANNED = "Planned: 90% on R2 combined, 10% per kWh"
+ACM_WINDOWS = "R3 ACM windows (sensitivity)"
+
+
+def dd_costs(case: str = "coordinated", ipc: float = 30.0) -> pd.DataFrame:
+    """Design direction for 2029-30 (src/design_direction.py), the four bid-rule and bidding combinations."""
+    d = csv("dd_costs.csv")
+    return d[(d.case == case) & (d.ipc == ipc)]
+
+
+def dd_household(case: str = "coordinated", rule: str = PLANNED, sized: str = "MVZ high") -> pd.DataFrame:
+    """EUR per household and device savings under the design direction, low and high end."""
+    d = csv("dd_household.csv")
+    return d[(d.case == case) & (d.rule == rule) & (d.sized == sized)].set_index("end")
+
+
 def bid(default: float, belgian: float, unit: str) -> str:
     """A bid-rule range in fixed order, default first, Belgian-calibrated second. One value if both round the same."""
     f = {"EUR M": lambda x: f"{x:,.0f}", "EUR": lambda x: f"{x:,.1f}", "%": lambda x: f"{x * 100:.0f}%",
@@ -110,7 +130,7 @@ GLOSSARY = {
     "Over-forecast cost": "What buying for MVZ high costs above buying for the demand that actually comes. Shown at "
                     "0 MW extra connections (the floor). It is close to zero above about 500 MW.",
     "R2": "Cost-reflective scarcity. Each hour is weighted by the chance of a shortage across NL, BE, DE, GB and DK.",
-    "R3": "Planned tariff windows. Small users pay by ACM's time-of-use windows. Large users stay on R2.",
+    "R3": "ACM tariff windows, a sensitivity. Small users pay by ACM's time-of-use windows. Large users stay on R2.",
     "Threshold X": "Extra new data-centre load by 2030 that the coordinated run can absorb before the Dutch 400 MW "
                    "comes back.",
     "CISAF band": "The Commission's target model sets the main auction, four to six years ahead, at 75% to 90% of "
@@ -150,7 +170,7 @@ DESIGN_SHORT = {"sloped": "pay-as-clear with sloped demand", "stepped": "pay-as-
 CAP_KEYS = {"none": "No cap", "25": "Existing units capped at 25 kEUR/MW", "30": "Existing units capped at 30 kEUR/MW"}
 CAP_SHORT = {"none": "no cap", "25": "existing units capped at 25 kEUR/MW", "30": "existing units capped at 30 kEUR/MW"}
 CASE_SHORT = {"coordinated": "coordinated case", "only NL": "Netherlands alone (upper bound)"}
-RULE_SHORT = {"R3": "planned tariff windows", "R2 combined": "cost-reflective scarcity"}
+RULE_SHORT = {"R3": "ACM tariff windows", "R2 combined": "cost-reflective scarcity"}
 POLICY_SHORT = {dm.POLICIES[0]: "buy for MVZ high", dm.POLICIES[1]: "MVZ high system, MVZ low data-centre path"}
 
 DEFAULTS: dict[str, object] = dict(preset="tennet", case="coordinated", design="sloped", cap="none", rule="R3",
