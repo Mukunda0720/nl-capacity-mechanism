@@ -307,7 +307,7 @@ numbers:
     agg: max
     round: 1
     text: {brief: "EUR 19.2 under pay-as-cleared", readme: "EUR 19.2 under pay-as-cleared", report: "19.2 EUR under pay-as-cleared"}
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_bill_only_nl
     value: 55.2
     file: dd_pricing.csv
@@ -316,7 +316,7 @@ numbers:
     agg: max
     round: 1
     text: "55.2"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_uplift_ipc_low
     value: 16
     file: dd_market_power.csv
@@ -640,7 +640,7 @@ numbers:
     agg: min
     round: 1
     text: "8.4 to 16.8"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_bill_high
     value: 16.8
     file: dd_household.csv
@@ -649,7 +649,7 @@ numbers:
     agg: max
     round: 1
     text: "8.4 to 16.8"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_bill_only_nl_low
     value: 10.4
     file: dd_household.csv
@@ -658,7 +658,7 @@ numbers:
     agg: min
     round: 1
     text: "10.4 to 18.9"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_bill_only_nl_high
     value: 18.9
     file: dd_household.csv
@@ -667,7 +667,7 @@ numbers:
     agg: max
     round: 1
     text: "10.4 to 18.9"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_bill_evidence_low
     value: 7.4
     file: dd_household.csv
@@ -694,7 +694,7 @@ numbers:
     agg: min
     round: 1
     text: "3.1 to 6.3"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_battery_high
     value: 6.3
     file: dd_household.csv
@@ -703,7 +703,7 @@ numbers:
     agg: max
     round: 1
     text: "3.1 to 6.3"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_smart_ev_low
     value: 2.3
     file: dd_household.csv
@@ -712,7 +712,7 @@ numbers:
     agg: min
     round: 1
     text: "2.3 to 4.6"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_smart_ev_high
     value: 4.6
     file: dd_household.csv
@@ -721,7 +721,7 @@ numbers:
     agg: max
     round: 1
     text: "2.3 to 4.6"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_smart_ev_r3_low
     value: 0.1
     file: dd_household.csv
@@ -730,7 +730,7 @@ numbers:
     agg: min
     round: 1
     text: "0.1 to 0.2"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_smart_ev_r3_high
     value: 0.2
     file: dd_household.csv
@@ -739,7 +739,7 @@ numbers:
     agg: max
     round: 1
     text: "0.1 to 0.2"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_battery_r3_high
     value: 3.8
     file: dd_household.csv
@@ -766,7 +766,7 @@ numbers:
     agg: min
     round: 1
     text: "4.4 to 8.8"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_renter_shift_high
     value: 8.8
     file: dd_household.csv
@@ -775,7 +775,7 @@ numbers:
     agg: max
     round: 1
     text: "4.4 to 8.8"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_over_hh_low
     value: 0.9
     file: dd_costs.csv

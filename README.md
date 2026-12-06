@@ -10,7 +10,7 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full report:** report/report.pdf, 142 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full technical documentation and appendices:** report/report.pdf, 142 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
@@ -88,7 +88,7 @@ The study shows where the remaining choices lie.
 
 ## Systemic stakes (EUR M a year)
 
-Before translating capacity-market costs into household bills (where dividing by 8.47 million households shrinks major auction-design stakes to single-digit euros against `+20%` (`~EUR 140/yr`) 2027 network-tariff increases), five systemic metrics anchor the design choices for 2029-30 and beyond:
+Before translating capacity-market costs into household bills (where dividing by 8.47 million households shrinks major auction-design stakes to single-digit euros against `+20%` (`~EUR 89/yr` electricity, `~EUR 140/yr` combined with gas) 2027 network-tariff increases), five systemic metrics anchor the design choices for 2029-30 and beyond:
 
 1. **Inframarginal rent containment (`5.98:1` transfer ratio):** Under `coordinated` pay-as-clear (`default`), `85.7%` (`EUR 162 M` of `EUR 189 M/yr`) of over-forecast cost is pure inframarginal transfer (`part c`), or `EUR 6.0` of windfall rent per `EUR 1` of extra firm capacity (`a + b = EUR 27 M`). The pricing-rule, shading, and IPC stake (`EUR 64 to 290 M/yr` coordinated, `EUR 975 to 1,201 M/yr` only NL) dwarfs pure demand uncertainty (`EUR 1.8 M/yr`).
 2. **Actuarial insurance fairness and the VoLL reset trap:** On physical resource cost (`a + b`), buying for MVZ high delivers `6.5x to 7.1x` reliability value at ACM's `68.9 kEUR/MWh` VoLL. Counting consumer transfers (`a + b + c`), the ratio collapses to `0.93x to 1.02x` and falls underwater (`0.40x to 0.45x`) at peer-EU VoLL (`30 kEUR/MWh`), a critical sensitivity now that ACM has commissioned a fresh external VoLL study (Kamerbrief, 3 November 2026).
