@@ -73,7 +73,7 @@ def render() -> None:
                             "connection routes give. This is the floor.",
                 "This study, 10,000 draws. MVZ 2026 'Datacenters & ICT' growth, CBS StatLine 2025 base.", height=320)
     with right:
-        pool_chart()
+        pool_chart(ict)
 
     # second chart: the fan
     fan_all = ui.csv("dash_dc_fan.csv")
@@ -221,7 +221,7 @@ def fill_text(ps: pd.DataFrame) -> str:
     return " ".join(parts)
 
 
-def pool_chart() -> None:
+def pool_chart(ict: float = 0.0) -> None:
     """The contracted-pool sweep, beside the visible-routes floor."""
     ps = calc.pool_sweep()
     labels = ["Base pool", "2.1 GW pool", "3.0 GW pool"]
@@ -233,19 +233,20 @@ def pool_chart() -> None:
         insidetextanchor="middle", constraintext="none", textfont=dict(size=12),
         customdata=np.c_[ps.growth_2030_mw_p10, ps.growth_2030_mw_p90],
         hovertemplate="%{y}: P50 %{x:,.0f} MW (P10 %{customdata[0]:,.0f}, P90 %{customdata[1]:,.0f})<extra></extra>"))
+    low_target = float(ps.mvz_low_growth_mw.iat[0]) * (1 - ict)
     for s, col in (("low", ui.MVZ_LOW), ("high", ui.MVZ_HIGH)):
-        v = float(ps[f"mvz_{s}_growth_mw"].iat[0])
+        v = float(ps[f"mvz_{s}_growth_mw"].iat[0]) * (1 - ict)
         fig.add_vline(x=v, line=dict(color=col, width=2, dash="dot"))
         fig.add_annotation(x=v, y=1.02, yref="paper", text=f"MVZ {s}", showarrow=False, yanchor="bottom",
                            xanchor="right", font=dict(color=col, size=13))
-    reach = float(ps.share_draws_reach_mvz_low_visible.max())
+    reach = float((ps.growth_2030_mw_p90 >= low_target).max())
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(title_text="Growth 2025 to 2030 (average MW)", range=[0, 1400])
-    title = ("No pool size reaches MVZ low by 2030 at the CBS pace" if reach == 0 else
-             "A bigger contracted pool adds little by 2030 at the CBS pace")
+    title = ("No pool size reaches MVZ low by 2030 at the CBS pace" if not reach else
+             "A bigger contracted pool still falls short of MVZ high at the CBS pace")
     ui.hero(fig, title,
             "Data-centre load growth from 2025 to 2030 with visible routes only, by size of the contracted but unused "
             "pool: base 0.5 to 1.2 GW, 2.1 GW (TenneT Noord-Holland study), 3.0 GW (national). Average MW, P50, "
-            "whiskers P10 to P90, ICT share 0%. Dotted: growth each MVZ path needs.",
+            f"whiskers P10 to P90, ICT share {ict:.0%}. Dotted: growth each MVZ path needs.",
             "This study, 10,000 draws per pool. 2.1 GW: TenneT congestion study Noord-Holland 2025. "
             "3.0 GW: working assumption.", height=320)

@@ -29,7 +29,6 @@ Run: python -m src.dc_demand
 """
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -38,9 +37,6 @@ import pandas as pd
 from scipy import optimize, stats
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-import screening_params as sp  # noqa: E402  (assumption register of the earlier screening study)
-
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
 YEARS = np.arange(2025, 2036)
@@ -54,20 +50,42 @@ L25_MW = CBS_2025_TWH * 1e6 / H_PER_YR          # 647 MW average load in 2025
 EMBER_UTIL = 0.44             # SOURCED: Ember 2025, EU data centres used 44% of rated power in 2024
 NH_CONTRACTED_UNUSED_MW = 2100.0  # SOURCED: TenneT congestieonderzoek Noord-Holland afname 2025, p.1
 
+# Queue, clean-up and time-bound headroom constants (previously in screening_params.py)
+# Netbeheer Nederland, Stand van de Uitvoering H1 2026 (5 Oct 2026), p.17: TenneT demand (afname) queue, (requests, GW)
+TENNET_AFNAME_QUEUE = {2022: (107, 26.4), 2023: (237, 57.8), 2024: (279, 65.8), 2025: (210, 35.0), 2026.5: (205, 34.2)}
+DSO_AFNAME_QUEUE_GW_2026H1 = 9.986                # Netbeheer NL H1 2026, p.15 (15,498 requests)
+DC_QUEUE_GW_NL = 15.0                             # SOURCED: NOS / Nieuwsuur, 15 Oct 2026
+DC_SHARE = DC_QUEUE_GW_NL / (TENNET_AFNAME_QUEUE[2026.5][1] + DSO_AFNAME_QUEUE_GW_2026H1)   # 0.339, DERIVED
+CONCENTRATION = 2.0                               # WORKING: spread of seriousness (Beta a+b)
+NL_CLEANUP_REMOVED_GW = 37.0                      # SOURCED: TenneT Nov 2025 clean-up (Solar Magazine 7 Nov 2025)
+NL_CLEANUP_REMAINING_GW = TENNET_AFNAME_QUEUE[2025][1]  # 35.0 GW left at end-2025
+NL_EXIT_SHARE = NL_CLEANUP_REMOVED_GW / (NL_CLEANUP_REMOVED_GW + NL_CLEANUP_REMAINING_GW)   # 0.514, SOURCED
+NL_EXIT_SHARE_V2 = 37.0 / (37.0 + 38.0)           # 0.493, v2 base (38 GW read as left), swept
+NL_EXIT_SHARE_ALT = NL_CLEANUP_REMOVED_GW / TENNET_AFNAME_QUEUE[2024][1]                    # 0.562 (end-2024 base)
+QUEUE_TOTAL_MW = 1000 * DC_SHARE * TENNET_AFNAME_QUEUE[2026.5][1]                           # ~11.6 GW, DERIVED
+T_FLEX = 2                                        # WORKING: yr before time-bound headroom opens (2028)
+# TenneT TDTR round April 2025 (afname, >=85% availability, <=~1,314 h curtailed), 110/150 kV, MW
+TDTR_2025_MW = {"Noord-Holland": 400, "Noordelijk Zuid-Holland": 600, "Flevopolder, Utrecht en Gelderland": 100,
+                "Zeeland": 700, "Noord-Brabant": 300, "Limburg": 300, "Enschede": 0}
+TDTR_2025_TOTAL_MW = 9_100                        # all regions + 4,000 MW at 220/380 kV
+TDTR_2025_BATTERY_MW = 6_000                      # SOURCED (press, Nov 2025): ~6 GW of 9.1 GW went to batteries
+BATTERY_TAKE = TDTR_2025_BATTERY_MW / TDTR_2025_TOTAL_MW                                    # 0.66, DERIVED
+H_1314 = float(sum(TDTR_2025_MW.values()))        # 2,400 MW: TDTR-sized round in the 7 congested areas
+
 # Netbeheer Nederland, Stand van de Uitvoering: TenneT demand queue, GW at year end (2026.5 = mid-year)
-_Q = sp.TENNET_AFNAME_QUEUE
+_Q = TENNET_AFNAME_QUEUE
 _SPAN = 2026.5 - 2022
-NET_INFLOW_MW_YR = 1000 * sp.DC_SHARE * (_Q[2026.5][1] - _Q[2022][1]) / _SPAN                   # ~760, DERIVED
-GROSS_INFLOW_MW_YR = 1000 * sp.DC_SHARE * (_Q[2026.5][1] - _Q[2022][1] + sp.NL_CLEANUP_REMOVED_GW) / _SPAN  # ~4,340
+NET_INFLOW_MW_YR = 1000 * DC_SHARE * (_Q[2026.5][1] - _Q[2022][1]) / _SPAN                   # ~760, DERIVED
+GROSS_INFLOW_MW_YR = 1000 * DC_SHARE * (_Q[2026.5][1] - _Q[2022][1] + NL_CLEANUP_REMOVED_GW) / _SPAN  # ~4,340
 
 
 @dataclass(frozen=True)
 class Params:
     """Every input of the data-centre model. Status in ASSUMPTIONS below."""
-    queue_mw: float = 1000 * sp.DC_QUEUE_GW_NL          # 15 GW national data-centre queue
-    dc_share: float = sp.DC_SHARE                       # data centres' share of each congested area's queue
-    conc: float = sp.CONCENTRATION                      # Beta a+b
-    exit_target: float = sp.NL_EXIT_SHARE               # 0.514 of queued MW not realistic (TenneT 2025 clean-up)
+    queue_mw: float = 1000 * DC_QUEUE_GW_NL             # 15 GW national data-centre queue
+    dc_share: float = DC_SHARE                          # data centres' share of each congested area's queue
+    conc: float = CONCENTRATION                         # Beta a+b
+    exit_target: float = NL_EXIT_SHARE                  # 0.514 of queued MW not realistic (TenneT 2025 clean-up)
     p_star: tuple[float, float] = (0.15, 0.35)          # realistic-chance cut, drawn uniformly per draw
     util: tuple[float, float] = (0.44, 0.80)            # utilisation of contracted MW, drawn per draw
     decay: tuple[float, float] = (0.04, 0.12)           # yearly fall in build chance while waiting
@@ -76,10 +94,10 @@ class Params:
     lead_spread: float = 2.0                            # +/- spread across blocks
     outside_cap_mw_yr: float | None = None              # sweep only: most contracted MW connecting per year outside
                                                         # the 7 areas (grid and build limit). None = no limit
-    congested_dc_share: float = sp.DC_SHARE             # data-centre share of the 7 congested areas' demand queue
+    congested_dc_share: float = DC_SHARE                # data-centre share of the 7 congested areas' demand queue
     nh_max_share: float = 0.9                           # most of Noord-Holland's queue that can be data centres
-    nonfirm_year: int = SNAPSHOT_YEAR + sp.T_FLEX        # 2028: earliest time-bound connection
-    battery_take: float = sp.BATTERY_TAKE               # share of time-bound headroom that goes to batteries
+    nonfirm_year: int = SNAPSHOT_YEAR + T_FLEX          # 2028: earliest time-bound connection
+    battery_take: float = BATTERY_TAKE                  # share of time-bound headroom that goes to batteries
     nh_cap_mw: float | None = 550.0                     # Noord-Holland permit cap
     hyperscale_blocked: float = 0.0                     # share of uncongested queue MW blocked by the hyperscale rule
     ramp_yr: int = 3
@@ -99,7 +117,7 @@ ASSUMPTIONS = pd.DataFrame([
      "Mukunda's earlier study 0.5-1.2 GW. Check: 647 MW / Ember 44% = 1.47 GW contracted, 0.82 GW unused", "2.1 GW (TenneT NH study) / 3.0 GW (national, working)"),
     ("Existing-fleet growth 2025 to 2026", "12%", "CALIBRATED", "CBS: +12% in 2025, from sites already connected", "6% (slow) / 20% (fast)"),
     ("National data-centre queue", "15 GW", "SOURCED", "NOS / Nieuwsuur, 15 Oct 2026, figures from the grid operators", "11.6 GW (TenneT only)"),
-    ("Data-centre share of congested-area queue", f"{sp.DC_SHARE:.3f}", "DERIVED", "15 / (34.2 TenneT + 10.0 DSO) GW", ""),
+    ("Data-centre share of congested-area queue", f"{DC_SHARE:.3f}", "DERIVED", "15 / (34.2 TenneT + 10.0 DSO) GW", ""),
     ("Congested-area queues and relief years", "7 areas, 7.9 GW, 2034-36", "SOURCED", "TenneT capacity map, 20 Nov 2026", "relief +2 yr"),
     ("Build chance", "Beta, a+b = 2, mean fitted", "CALIBRATED", "TenneT 2025 clean-up: 37 GW removed (Nov 2025, as reported by Solar Magazine 7 Nov 2025) / (37 + 35.0 GW left at end-2025, Netbeheer NL Stand van de Uitvoering H1 2026 p.17) = 51.4% of demand MW. Queue on 1 Sep 2025: 38.0 GW (Netbeheer NL, Sep 2025)", "a+b = 1 / 8; target 49.3% (v2) / 56.2%"),
     ("Realistic-chance cut", "U(0.15, 0.35) per draw", "WORKING", "screening model base 0.25", "fixed 0.15 / 0.35"),
@@ -107,7 +125,7 @@ ASSUMPTIONS = pd.DataFrame([
     ("Utilisation of contracted MW", "U(0.44, 0.80) per draw", "WORKING", "Ember 44% (2024 EU average) as floor", "fixed 0.44 / 0.80"),
     ("Data-centre share of the 7 congested areas' queue", "34% (national share)", "WORKING", "Noord-Holland: 28 requests averaging 107 MW (Mukunda's earlier study), data-centre sized", "50% / 70%, raised through Noord-Holland first (max 90% there)"),
     ("Queue outside the 7 areas", "no connection date assumed", "WORKING", "mostly regional DSO queues, also congested (Netbeheer NL: 15,498 requests, 10.0 GW waiting, H1 2026). Eemshaven: only sourced projects count; none with MW and date found yet (RVO: Oostpolder 380 kV in development, no date)", "connects after 2-6 yr"),
-    ("Time-bound headroom for data centres", f"{sp.H_1314 * (1 - sp.BATTERY_TAKE):,.0f} MW from 2028", "DERIVED", "TenneT TDTR 2025 in 7 areas (2.4 GW) x (1 - 66% batteries)", "0% / 100% batteries"),
+    ("Time-bound headroom for data centres", f"{H_1314 * (1 - BATTERY_TAKE):,.0f} MW from 2028", "DERIVED", "TenneT TDTR 2025 in 7 areas (2.4 GW) x (1 - 66% batteries)", "0% / 100% batteries"),
     ("Noord-Holland permit cap", "550 MW", "SOURCED", "Netbeheer NL BR-2026-2283", "no cap"),
     ("Hyperscale location rule", "0% of queue blocked", "WORKING", "rule dates from 2022, queue is 2026, so most requests already comply", "25%"),
     ("Ramp of new sites to full use", "3 yr linear", "WORKING", "no public figure", "2 / 5 yr"),
@@ -122,11 +140,8 @@ EEMSHAVEN_PROJECTS: list[tuple[str, float, int, str]] = []
 
 
 # ------------------------------------------------------------------ calibration
-def fit_beta_mean(p_star: float, target: float = sp.NL_EXIT_SHARE, conc: float = sp.CONCENTRATION) -> float:
-    """Beta mean m such that P(build chance < p_star) = target, with a = m*conc, b = (1-m)*conc.
-
-    Same rule as `calibrate` in screening_model.py (calib='NL'), solved with brentq instead of bisection.
-    """
+def fit_beta_mean(p_star: float, target: float = NL_EXIT_SHARE, conc: float = CONCENTRATION) -> float:
+    """Beta mean m such that P(build chance < p_star) = target, with a = m*conc, b = (1-m)*conc."""
     f = lambda m: stats.beta.cdf(p_star, m * conc, (1 - m) * conc) - target
     return float(optimize.brentq(f, 1e-4, 1 - 1e-4))
 
@@ -161,7 +176,7 @@ def queue_blocks(p: Params) -> pd.DataFrame:
     shares = congested_shares(snap, p)
     areas = [dict(area=a.area, mw=a.demand_queue_mw * shares[a.area], congested=True, hub=False,
                   relief=int(a.demand_alleviation_year) + p.relief_shift,
-                  nonfirm_mw=sp.TDTR_2025_MW.get(a.area, 0) * (1 - p.battery_take)) for _, a in snap.iterrows()]
+                  nonfirm_mw=TDTR_2025_MW.get(a.area, 0) * (1 - p.battery_take)) for _, a in snap.iterrows()]
     cong = sum(r["mw"] for r in areas)
     rest = max(p.queue_mw - cong, 0.0)
     areas.append(dict(area="Outside the 7 areas", mw=rest, congested=False, hub=False, relief=0, nonfirm_mw=0.0))
@@ -187,7 +202,7 @@ def congested_shares(snap: pd.DataFrame, p: Params) -> dict[str, float]:
     Every area starts at the national share. Any extra goes to Noord-Holland first (up to `nh_max_share`),
     then to the other areas in proportion to their queues.
     """
-    base = sp.DC_SHARE
+    base = DC_SHARE
     q = snap.set_index("area").demand_queue_mw
     target = p.congested_dc_share * q.sum()
     shares = {a: base for a in q.index}
@@ -356,7 +371,7 @@ def compare_mvz(sim: dict[str, np.ndarray]) -> pd.DataFrame:
     return pd.DataFrame(rows).assign(note=GROWTH_NOTE)
 
 
-def implied_build_rate(queue_mw: float = 1000 * sp.DC_QUEUE_GW_NL) -> pd.DataFrame:
+def implied_build_rate(queue_mw: float = 1000 * DC_QUEUE_GW_NL) -> pd.DataFrame:
     """Share of the 15 GW queue that must be built and running to give the MVZ growth from 2025.
 
     MW needed = growth (TWh) / (8.76 x utilisation). Growth basis, see GROWTH_NOTE. This ignores growth of the
@@ -416,7 +431,7 @@ def breakeven_lead(scan: pd.DataFrame, target_twh: float, col: str = "p50_2030")
     return float(x[i] + (y[i] - target_twh) * (x[i + 1] - x[i]) / (y[i] - y[i + 1]))
 
 
-def share_lead_grid(base: Params, shares=(sp.DC_SHARE, 0.5, 0.7), leads=np.arange(2.0, 6.01, 0.5),
+def share_lead_grid(base: Params, shares=(DC_SHARE, 0.5, 0.7), leads=np.arange(2.0, 6.01, 0.5),
                     n_draws: int = 3000) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Joint condition: data-centre share of the congested queue x lead time outside congestion.
 
@@ -464,11 +479,11 @@ SWEEPS: list[tuple[str, dict]] = [
     ("Decay fixed 12%/yr", dict(decay=(0.12, 0.12))),
     ("Utilisation fixed 0.44", dict(util=(0.44, 0.44))),
     ("Utilisation fixed 0.80", dict(util=(0.80, 0.80))),
-    ("Queue 11.6 GW (TenneT only)", dict(queue_mw=sp.QUEUE_TOTAL_MW)),
+    ("Queue 11.6 GW (TenneT only)", dict(queue_mw=QUEUE_TOTAL_MW)),
     ("Seriousness spread a+b = 1", dict(conc=1.0)),
     ("Seriousness spread a+b = 8", dict(conc=8.0)),
-    ("Clean-up target 56% (end-2024 base)", dict(exit_target=sp.NL_EXIT_SHARE_ALT)),
-    ("Clean-up target 49% (v2 base, 38 GW read as left)", dict(exit_target=sp.NL_EXIT_SHARE_V2)),
+    ("Clean-up target 56% (end-2024 base)", dict(exit_target=NL_EXIT_SHARE_ALT)),
+    ("Clean-up target 49% (v2 base, 38 GW read as left)", dict(exit_target=NL_EXIT_SHARE_V2)),
     ("Relief years +2", dict(relief_shift=2)),
     ("No time-bound headroom for DCs", dict(battery_take=1.0)),
     ("All time-bound headroom to DCs", dict(battery_take=0.0)),

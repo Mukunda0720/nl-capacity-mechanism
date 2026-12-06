@@ -1,6 +1,7 @@
 """Page 2. The Dutch 400 MW and threshold X."""
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -18,35 +19,54 @@ def render() -> None:
     st.caption("The trigger rests only on TenneT's two runs and the identity below. CBS measured 5.7 TWh in 2025. "
                "The lower end applies if a quarter of MVZ's 'Datacenters & ICT' growth is ICT, the upper end if none "
                "is. If a split of this category is published, it would settle the question.")
-    overview.cbs_gauge()
+    overview.cbs_gauge(extra=int(st.session_state["extra"]))
 
     st.subheader("Room left on our model")
     st.markdown(ui.badge_md("x") + " Threshold X is how much extra new data-centre load, beyond a draw of our "
                 "demand model, fits before the coordinated need returns. It is measured from our median draw, so it "
                 "is only as good as that model.")
-    c = st.columns([2, 3, 1])
+    c = st.columns([2, 2.8, 2, 2.4, 1])
     with c[0]:
-        ict = ui.control("seg", "ict", "Share of MVZ growth that is ICT", [0.0, 0.25], fmt=lambda v: f"{v:.0%}")
+        case = ui.control("seg", "case", "Case", list(ui.CASE_SHORT),
+                          fmt=lambda v: "Coordinated" if v == "coordinated" else "Only NL")
     with c[1]:
+        extra = ui.control("slider", "extra", "Extra DC load, 2030 (MW)", min_value=0, max_value=1000, step=50)
+    with c[2]:
+        ict = ui.control("seg", "ict", "ICT share of MVZ growth", [0.0, 0.25], fmt=lambda v: f"{v:.0%}")
+    with c[3]:
         year = ui.control("seg", "year", "Year", ["2030", "DY2029-30"],
                           fmt=lambda v: "Delivery year 2029-30" if v == "DY2029-30" else "Calendar 2030")
-    with c[2]:
+    with c[4]:
         ui.terms("Coordinated case", "Only-NL case", "Threshold X", "Identity", "Firm capacity")
     ylab = "delivery year 2029-30" if year == "DY2029-30" else "calendar 2030"
-    ui.showing(ylab, f"ICT share {ict:.0%}", "P50 of 10,000 draws")
+    ui.showing(ui.CASE_SHORT[case], ylab, f"ICT share {ict:.0%}", ui.extra_text(extra), "P50 of 10,000 draws")
 
     xr = calc.x_row(year, ict)
     xa, xb = calc.x_range(year)
     nc = calc.need_curves(year, ict)
     xc = calc.corrected_x(year, ict)
     share_c = calc.corrected_need_share(year, ict)
+    coord_at = float(np.interp(extra, nc.extra_mw, nc.coordinated))
+    only_nl_at = float(np.interp(extra, nc.extra_mw, nc.only_nl))
+    if case == "coordinated":
+        active_metric = (
+            "Active case (Coordinated): Dutch need at P50",
+            ui.gw(coord_at, 2),
+            f"At {ui.extra_text(extra)} (Only NL: {ui.gw(only_nl_at, 2)}).",
+        )
+    else:
+        active_metric = (
+            "Active case (Only NL): Dutch need at P50",
+            ui.gw(only_nl_at, 2),
+            f"At {ui.extra_text(extra)} (Coordinated: {ui.gw(coord_at, 2)}). At 0 MW extra: {ui.gw(float(nc.only_nl.iat[0]), 1)}.",
+        )
     ui.metrics([
         ("Room left, model as published (X, P50)", ui.mw(float(xr.x_p50)),
          f"At ICT share {ict:.0%}. Across ICT shares 25% and 0%: {ui.rng(xa, xb, 'MW')}. " + ui.tip("Threshold X")),
         ("Room left, back-test-corrected median", ui.mw(xc) if xc > 0 else "none: the need returns",
          f"Draws scaled by the mean back-test error against CBS, ICT share {ict:.0%}. The coordinated need returns "
          f"in {share_c:.0%} of corrected draws."),
-        ("Only NL: Dutch need at P50", ui.gw(float(nc.only_nl.iat[0]), 1), "At 0 MW extra connections."),
+        active_metric,
     ])
 
     zero_end = float(nc[nc.coordinated <= 1e-9].extra_mw.max()) if (nc.coordinated <= 1e-9).any() else 0.0
@@ -56,11 +76,33 @@ def render() -> None:
                        font=dict(color=ui.GREEN, size=13))
     fig.add_vrect(x0=xr.x_p10, x1=min(xr.x_p90, 1000), fillcolor="rgba(0,114,178,0.10)", line_width=0, layer="below")
     fig.add_vline(x=xr.x_p50, line=dict(color=ui.BLUE, width=1.5, dash="dash"))
-    fig.add_trace(go.Scatter(x=nc.extra_mw, y=nc.only_nl, mode="lines", line=dict(color=ui.GREY, width=2.5),
-                             hovertemplate="%{x:,.0f} MW extra: only NL needs %{y:.2f} GW<extra></extra>"))
-    fig.add_trace(go.Scatter(x=nc.extra_mw, y=nc.coordinated, mode="lines", line=dict(color=ui.BLUE, width=3.5),
-                             hovertemplate="%{x:,.0f} MW extra: coordinated needs %{y:.2f} GW<extra></extra>"))
-    ui.end_label(fig, 1000, float(nc.only_nl.iat[-1]), "Only NL", ui.GREY)
+    fig.add_trace(go.Scatter(
+        x=nc.extra_mw, y=nc.only_nl, mode="lines",
+        line=dict(color=ui.VERMILLION if case == "only NL" else ui.GREY, width=4.0 if case == "only NL" else 2.5),
+        hovertemplate="%{x:,.0f} MW extra: only NL needs %{y:.2f} GW<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=nc.extra_mw, y=nc.coordinated, mode="lines",
+        line=dict(color=ui.BLUE, width=4.0 if case == "coordinated" else 2.5),
+        hovertemplate="%{x:,.0f} MW extra: coordinated needs %{y:.2f} GW<extra></extra>",
+    ))
+    fig.add_vline(x=extra, line=dict(color=ui.INK, width=1.2, dash="dot"))
+    fig.add_trace(go.Scatter(
+        x=[extra, extra], y=[coord_at, only_nl_at], mode="markers",
+        marker=dict(
+            size=[13 if case == "coordinated" else 9, 13 if case == "only NL" else 9],
+            color=[ui.BLUE, ui.VERMILLION if case == "only NL" else ui.GREY],
+            line=dict(color=ui.INK, width=2),
+        ),
+        hovertemplate=f"Active ({extra:,} MW): %{{y:.2f}} GW<extra></extra>",
+    ))
+    act_y = coord_at if case == "coordinated" else only_nl_at
+    fig.add_annotation(
+        x=extra, y=act_y, ax=55 if extra < 750 else -80, ay=-35, arrowhead=2, arrowcolor=ui.INK,
+        text=f"<b>Active ({extra:,} MW)</b><br>Coord: {coord_at:.2f} GW · Only NL: {only_nl_at:.2f} GW",
+        font=dict(color=ui.INK, size=12), bgcolor="rgba(255,255,255,0.85)",
+    )
+    ui.end_label(fig, 1000, float(nc.only_nl.iat[-1]), "Only NL", ui.VERMILLION if case == "only NL" else ui.GREY)
     ui.end_label(fig, 1000, float(nc.coordinated.iat[-1]), "Coordinated", ui.BLUE)
     fig.add_annotation(x=xr.x_p50, y=0.4, ax=60, ay=-60, arrowhead=2, arrowcolor=ui.BLUE,
                        text=f"Model as published: {ui.mw(xr.x_p50)}<br>(band P10 to P90)",

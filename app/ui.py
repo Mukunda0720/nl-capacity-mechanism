@@ -1,10 +1,11 @@
-"""Shared rules for the v2 dashboard: colours, Plotly template, number formats, glossary, state and page layout.
+"""Shared rules for the v3 dashboard: colours, Plotly template, number formats, glossary, state and page layout.
 
 Every page imports this module, so every page follows the same rules.
 """
 from __future__ import annotations
 
 import io
+import math
 import sys
 import zipfile
 from pathlib import Path
@@ -82,28 +83,113 @@ BID_NOTE = ("Euro ranges run from our default bid rule (first) to the Belgian-ca
             "can fall.")
 
 
-DD_NOTE = ("Costs are for 2029-30 with the whole volume at Y-1, an IPC of 30 kEUR/MW a year and the same exemption "
-           "for closing units. Pay-as-bid, the published design direction (TenneT, 6 July 2026), runs from the lowest "
-           "to the highest combination of bid rule and bidding (cost-based or shaded towards the expected clearing "
-           "price). Pay-as-cleared, the CISAF fast-track design and the position argued by Energie-Nederland, uses "
-           "the same volumes. The pricing rule is still in the design phase. Pay-as-clear reference ranges for later "
-           "years run from our default bid rule (first) to the Belgian-calibrated rule (second), so they can fall.")
+DD_NOTE = ("Costs are for 2029-30 with the whole volume at Y-1, symmetric 30% mothballing on closing gas, a 1-year "
+           "non-bankable Y-1 contract (no new build in 12 months, leaving 1.64 GW unserved in the only-NL case "
+           "without multi-year contracts or cross-border entry), an IPC of 30 kEUR/MW a year, and the July 2026 "
+           "cost-based exemption for units above the IPC. Pay-as-bid, the published design direction (TenneT, "
+           "6 July 2026), runs from cost-based to shaded bids across both bid rules. Pay-as-cleared, the CISAF "
+           "fast-track design and the position argued by Energie-Nederland, uses the same volumes. TenneT's "
+           "18 November 2026 Sounding Board shift adds explicit Y-1 cross-border entry up to MEC and reserves 25% "
+           "for Y-1 in later Y-4/Y-1 years. Pay-as-clear reference ranges for later years run from our default "
+           "bid rule (first) to the Belgian-calibrated rule (second), so they can fall.")
 PLANNED = "Planned: 90% on R2 combined, 10% per kWh"
 ACM_WINDOWS = "R3 ACM windows (sensitivity)"
 
 
-def dd_costs(case: str = "coordinated", ipc: float = 30.0, cleared: bool = False) -> pd.DataFrame:
+def dd_costs(
+    case: str = "coordinated",
+    ipc: float = 30.0,
+    cleared: bool = False,
+    y1_regime: str = "1yr_non_bankable",
+    mothball: float = 0.3,
+) -> pd.DataFrame:
     """2029-30 at Y-1 (src/design_direction.py). Pay-as-bid: the four bid-rule and bidding combinations. With
     cleared=True: pay-as-cleared on the same volumes, IPC and exemption, one row per bid rule."""
     d = csv("dd_costs.csv")
+    if "y1_regime" in d.columns:
+        d = d[d.y1_regime == y1_regime]
+    if "mothball" in d.columns:
+        d = d[d.mothball == mothball]
     d = d[(d.case == case) & (d.ipc == ipc)]
     return d[d.bids == "clear"] if cleared else d[d.bids != "clear"]
 
 
-def dd_household(case: str = "coordinated", rule: str = PLANNED, sized: str = "MVZ high") -> pd.DataFrame:
-    """EUR per household and device savings under the design direction, low and high end."""
-    d = csv("dd_household.csv")
-    return d[(d.case == case) & (d.rule == rule) & (d.sized == sized)].set_index("end")
+def dd_market_power(
+    case: str = "coordinated",
+    ipc: float = 30.0,
+    mothball: float = 0.3,
+    sized: str | None = None,
+) -> pd.DataFrame:
+    """Pivotal supplier exposure and uplift under symmetric mothballing (default 30%)."""
+    d = csv("dd_market_power.csv")
+    if "mothball" in d.columns:
+        d = d[d.mothball == mothball]
+    d = d[(d.case == case) & (d.ipc == ipc)]
+    return d[d.sized == sized] if sized is not None else d
+
+
+def dd_payback(
+    case: str = "coordinated",
+    sized: str = "MVZ high",
+    strike: float | None = 500.0,
+    ro_mode: str | None = None,
+    h_infra: float | None = None,
+) -> pd.DataFrame:
+    """Reliability Option payback and endogenous bid pass-through (results/dd_payback.csv)."""
+    d = csv("dd_payback.csv")
+    d = d[(d.case == case) & (d.sized == sized)]
+    if strike is not None:
+        d = d[d.strike == strike]
+    if ro_mode is not None and "ro_mode" in d.columns:
+        d = d[d.ro_mode == ro_mode]
+    if h_infra is not None and "h_infra" in d.columns:
+        d = d[d.h_infra == h_infra]
+    return d
+
+
+def dd_cross_border(
+    ipc: float = 30.0,
+    bid_rule: str | None = None,
+    bids: str | None = None,
+) -> pd.DataFrame:
+    """DY 2029-30 explicit Y-1 cross-border participation regimes (results/dd_cross_border.csv)."""
+    d = csv("dd_cross_border.csv")
+    d = d[d.ipc == ipc]
+    if bid_rule is not None:
+        d = d[d.bid_rule == bid_rule]
+    if bids is not None:
+        d = d[d.bids == bids]
+    return d
+
+
+def dd_regulatory(
+    case: str | None = None,
+    ipc: float = 30.0,
+    bid_rule: str | None = None,
+) -> pd.DataFrame:
+    """Operational and regulatory sensitivities for 2029-30 (results/dd_regulatory.csv)."""
+    d = csv("dd_regulatory.csv")
+    d = d[d.ipc == ipc]
+    if case is not None:
+        d = d[d.case == case]
+    if bid_rule is not None:
+        d = d[d.bid_rule == bid_rule]
+    return d
+
+
+def v3_cisaf_xb(
+    case: str | None = None,
+    design: str = "sloped",
+    bid_rule: str | None = None,
+) -> pd.DataFrame:
+    """Later delivery years Y-4/Y-1 reservation under CISAF Annex I fn. 6 and Art. 26 (results/v3_cisaf_xb.csv)."""
+    d = csv("v3_cisaf_xb.csv")
+    d = d[d.design == design]
+    if case is not None:
+        d = d[d.case == case]
+    if bid_rule is not None:
+        d = d[d.bid_rule == bid_rule]
+    return d
 
 
 def bid(default: float, belgian: float, unit: str) -> str:
@@ -124,13 +210,32 @@ GLOSSARY = {
     "Derating": "The share of a unit's capacity that counts as firm. A gas plant counts for about 84%, a battery "
                 "for much less.",
     "Pay-as-clear": "Every accepted unit is paid the same clearing price, set by the last unit needed.",
-    "Pay-as-bid": "Every accepted unit is paid its own bid. Here bids are assumed truthful, so it is a lower bound.",
-    "Demand curve": "How much the auction buys at each price. Vertical: a fixed volume. Sloped: it buys a bit less "
-                    "when prices are high and a bit more when they are low.",
+    "Pay-as-bid": "Every accepted unit is paid its own bid. Cost-based bids give the lower bound, while shaded bids "
+                  "(raised towards the expected clearing price up to the IPC, or own cost if exempt) give the upper "
+                  "bound in the 2029-30 design-direction comparison.",
+    "Demand curve": "How much the auction buys at each price. Vertical: a fixed volume. Sloped: buys a bit less when "
+                    "prices are high and a bit more when they are low. VoLL-sloped: anchors at net CONE and scales "
+                    "curve width inversely with VoLL from TenneT's LOLE response.",
     "MVZ high and low": "TenneT's two demand scenarios in the Monitor Voorzieningszekerheid 2026 (MVZ 2026).",
     "Coordinated case": "TenneT's run in which neighbouring countries also act. The Netherlands then adds 0.4 GW.",
     "Only-NL case": "TenneT's run in which only the Netherlands acts. It then adds 3.7 GW, because part leaks "
-                    "abroad. Shown as the upper bound.",
+                    "abroad. Under symmetric 30% mothballing and a 1-year non-bankable Y-1 contract, this leaves a "
+                    "1.64 GW physical shortfall unless multi-year contracts or cross-border entry apply.",
+    "Symmetric mothballing": "30% of closing gas ('Retiring gas kept') is assumed mothballed in both Y-4 and Y-1 "
+                             "(2.00 GW derated instead of 2.86 GW, giving a 16.40 GW domestic stack).",
+    "Y-1 bankability": "On a 1-year Y-1 contract (2028 to 2029-30), new OCGT or utility BESS cannot be financed "
+                       "(0 GW new build). A 15-year multi-year backstop restores 1.64 GW of new build in Only NL.",
+    "Cross-border Y-1 (Nov 18)": "TenneT's 18 Nov 2026 Sounding Board shift admits explicit cross-border Y-1 bids "
+                                 "up to Maximum Entry Capacity (MEC), grosses up coordinated demand by MEC under "
+                                 "EU Reg 2019/943 Art. 26 to avoid double-counting imports, and reserves 25% for Y-1 "
+                                 "in later Y-4/Y-1 years (CISAF fn. 6 at MEC = 2.22 GW).",
+    "Reliability Option (RO)": "Payback obligation on generation (batteries and DSR exempt) above strike price K, "
+                               "covering cap hours (4 h at 5,000 EUR/MWh) plus inframarginal scarcity spikes (6.8 h "
+                               "at 1,500 EUR/MWh). Endogenous pass-through raises bids by expected RO liability "
+                               "(24.8 kEUR/MW/yr at K = 500), creating a regulatory wedge if capped at IPC.",
+    "Art. 22 and SDE++": "EU Reg 2019/943 Art. 22 CO2 limits (550 gCO2/kWh or 350 kgCO2/kWe/yr) exclude "
+                         "non-compliant gas from CRM participation. SDE++ cumulation exclusion sets CRM "
+                         "payments to EUR 0 for Waste and other RES (1.19 GW derated).",
     "Over-forecast cost": "What buying for MVZ high costs above buying for the demand that actually comes. Shown at "
                     "0 MW extra connections (the floor). It is close to zero above about 500 MW.",
     "R2": "Cost-reflective scarcity. Each hour is weighted by the chance of a shortage across NL, BE, DE, GB and DK.",
@@ -176,26 +281,104 @@ CAP_SHORT = {"none": "no cap", "25": "existing units capped at 25 kEUR/MW", "30"
 CASE_SHORT = {"coordinated": "coordinated case", "only NL": "Netherlands alone (upper bound)"}
 RULE_SHORT = {"R3": "ACM tariff windows", "R2 combined": "cost-reflective scarcity"}
 POLICY_SHORT = {dm.POLICIES[0]: "buy for MVZ high", dm.POLICIES[1]: "MVZ high system, MVZ low data-centre path"}
+BIDS_LABELS = {"cost": "Pay-as-bid (cost)", "shaded": "Pay-as-bid (shaded)", "clear": "Pay-as-cleared"}
+RO_MODE_LABELS = {
+    "fixed_bids": "Fixed bids (legacy non-equilibrium)",
+    "endogenous_ipc_exempt": "Endogenous RO pass-through (IPC exempt)",
+    "endogenous_ipc_capped": "Endogenous RO pass-through (IPC capped)",
+}
+REG_LEVER_LABELS = {
+    "baseline": "Baseline (30% mothball, 1-yr Y-1)",
+    "sde_excluded": "SDE++ exclusion (Waste/RES EUR 0 CRM)",
+    "art22_half_retiring": "Art. 22 CO2 limit (50% retiring gas)",
+    "art22_no_retiring": "Art. 22 CO2 limit (0% retiring gas)",
+    "art22_plus_1.2gw_ocgt": "Art. 22 CO2 limit (0% ret. + 1.2 GW OCGT)",
+    "gas_viable_no_exit": "Gas viable (r_ret = 0.50, no exit cliff)",
+    "gas_irreversible_exit": "Gas closures irreversible (3.4 GW exit)",
+    "dsr_eraa_split_0.85": "DSR ERAA shedding split (0.85 derating)",
+    "voll_sloped_68.9": "VoLL-sloped demand (68.9 kEUR/MWh)",
+    "voll_sloped_30.0": "VoLL-sloped demand (30.0 kEUR/MWh)",
+}
 
-DEFAULTS: dict[str, object] = dict(preset="tennet", case="coordinated", design="sloped", cap="none", rule="R3",
-                                   ict=0.0, extra=0, policy=dm.POLICIES[0], basis="growth", year="2030",
-                                   scen35=False, arch=dm.archetypes()[0], vat=False)
+DEFAULTS: dict[str, object] = dict(
+    preset="tennet",
+    case="coordinated",
+    design="sloped",
+    cap="none",
+    rule="R3",
+    ict=0.0,
+    extra=0,
+    policy=dm.POLICIES[0],
+    basis="growth",
+    year="2030",
+    scen35=False,
+    dd_ipc=30.0,
+    dd_bids="shaded",
+    dd_bid_rule="default",
+    mec=2.22,
+    ro_strike=500.0,
+    ro_mode="endogenous_ipc_exempt",
+    ro_h_infra=6.8,
+    reg_lever="baseline",
+)
 PRESETS = {
     "tennet": ("TenneT coordinated, planned tariffs", {}),
     "nl": ("Netherlands alone (upper bound)", dict(case="only NL")),
-    "cap": ("Design with a cap on existing units", dict(cap="25")),
-    "r2": ("Cost-reflective scarcity", dict(rule="R2 combined")),
+    "ict25": ("25% of MVZ growth is ICT", dict(ict=0.25)),
+    "cap": ("IPC 25 kEUR/MW cap (2029-30 & T-4)", dict(cap="25", dd_ipc=25.0)),
+    "r2": ("Cost-reflective scarcity (R2)", dict(rule="R2 combined")),
+    "nov18": ("Nov 18 Sounding Board (MEC 2.22 GW, RO K=500)", dict(mec=2.22, ro_strike=500.0, ro_mode="endogenous_ipc_exempt")),
 }
-PRESET_KEYS = ("case", "design", "cap", "rule", "ict", "extra")
+PRESET_KEYS = ("case", "design", "cap", "rule", "ict", "extra", "dd_ipc", "mec", "ro_strike", "ro_mode", "reg_lever")
+
+_ALLOWED: dict[str, tuple[object, ...]] = {
+    "preset": tuple(PRESETS),
+    "case": tuple(CASE_SHORT),
+    "design": tuple(DESIGN_KEYS),
+    "cap": tuple(CAP_KEYS),
+    "rule": tuple(RULE_SHORT),
+    "ict": (0.0, 0.25),
+    "policy": tuple(dm.POLICIES),
+    "basis": ("growth", "level"),
+    "year": ("2030", "DY2029-30"),
+    "dd_ipc": (30.0, 25.0),
+    "dd_bids": tuple(BIDS_LABELS),
+    "dd_bid_rule": ("default", "Belgian-calibrated"),
+    "mec": (0.0, 1.5, 2.22, 2.5, 3.7),
+    "ro_strike": (300.0, 500.0, 1000.0),
+    "ro_mode": tuple(RO_MODE_LABELS),
+    "ro_h_infra": (6.8, 0.0),
+    "reg_lever": tuple(REG_LEVER_LABELS),
+}
 
 
-def _parse(raw: str, default: object) -> object:
+def _parse(key: str, raw: str, default: object) -> object:
     if isinstance(default, bool):
-        return raw in ("1", "true", "True")
+        if raw in ("1", "true", "True"):
+            return True
+        if raw in ("0", "false", "False"):
+            return False
+        return default
     if isinstance(default, int):
-        return int(float(raw))
+        fval = float(raw)
+        if not math.isfinite(fval):
+            raise ValueError(f"Non-finite int parameter for {key}: {raw!r}")
+        val = int(fval)
+        if key == "extra":
+            return val if 0 <= val <= 1000 else default
+        return val
     if isinstance(default, float):
-        return float(raw)
+        val = float(raw)
+        if not math.isfinite(val):
+            raise ValueError(f"Non-finite float parameter for {key}: {raw!r}")
+        if key in _ALLOWED:
+            for opt in _ALLOWED[key]:
+                if abs(val - float(opt)) < 1e-6:
+                    return opt
+            return default
+        return val
+    if key in _ALLOWED and raw not in _ALLOWED[key]:
+        return default
     return raw
 
 
@@ -204,8 +387,8 @@ def init_state() -> None:
     for k, v in DEFAULTS.items():
         if k not in ss:
             try:
-                ss[k] = _parse(qp[k], v) if k in qp else v
-            except (ValueError, TypeError):
+                ss[k] = _parse(k, qp[k], v) if k in qp else v
+            except (ValueError, TypeError, OverflowError):
                 ss[k] = v
 
 
@@ -217,7 +400,7 @@ def write_query_params() -> None:
 
 def apply_preset() -> None:
     ss = st.session_state
-    key = ss["w_preset"]
+    key = ss["sb_preset"]
     ss["preset"] = key
     for k in PRESET_KEYS:
         ss[k] = DEFAULTS[k]
@@ -243,16 +426,44 @@ GLOBAL_CSS = """<style>
 def sidebar() -> None:
     ss = st.session_state
     st.html(GLOBAL_CSS)
-    st.sidebar.button("Reset to default", on_click=reset, width="stretch")
-    ss["w_preset"] = ss["preset"]
-    st.sidebar.selectbox("Scenario preset", list(PRESETS), format_func=lambda k: PRESETS[k][0], key="w_preset",
-                         on_change=apply_preset)
-    st.sidebar.caption("Each page shows its own controls above its main chart.")
+    with st.sidebar:
+        st.button("Reset to default", on_click=reset, width="stretch")
+        ss["sb_preset"] = ss["preset"]
+        st.selectbox("Scenario preset", list(PRESETS), format_func=lambda k: PRESETS[k][0], key="sb_preset",
+                     on_change=apply_preset)
+        control("seg", "case", "Case", ["coordinated", "only NL"],
+                fmt=lambda v: "Coordinated" if v == "coordinated" else "Only NL", prefix="sb_")
+        control("slider", "extra", "Extra DC load, 2030 (MW)", min_value=0, max_value=1000, step=50, prefix="sb_")
+        control("seg", "ict", "ICT share of MVZ growth", [0.0, 0.25], fmt=lambda v: f"{v:.0%}", prefix="sb_")
+        control("seg", "dd_ipc", "2029-30 IPC cap (kEUR/MW)", [30.0, 25.0],
+                fmt=lambda v: f"{v:.0f}", prefix="sb_")
+        control("select_slider", "mec", "Cross-border MEC (GW)", [0.0, 1.5, 2.22, 2.5, 3.7],
+                fmt=lambda v: f"{v:.2f}" if v == 2.22 else f"{v:.1f}", prefix="sb_")
+        control("seg", "rule", "Allocation rule", ["R3", "R2 combined"],
+                fmt=lambda v: "ACM windows (R3)" if v == "R3" else "Scarcity (R2)", prefix="sb_")
+        with st.expander("Late-2026 design controls", expanded=False):
+            control("select", "dd_bids", "2029-30 bidding mode", list(BIDS_LABELS),
+                    fmt=BIDS_LABELS.get, prefix="sb_")
+            control("select", "ro_strike", "RO strike K (EUR/MWh)", [300.0, 500.0, 1000.0],
+                    fmt=lambda v: f"EUR {v:.0f}/MWh", prefix="sb_")
+            control("select", "ro_mode", "RO pass-through mode", list(RO_MODE_LABELS),
+                    fmt=RO_MODE_LABELS.get, prefix="sb_")
+            control("select", "reg_lever", "Regulatory sensitivity", list(REG_LEVER_LABELS),
+                    fmt=REG_LEVER_LABELS.get, prefix="sb_")
+        st.caption("Controls sync with inline controls on each page.")
 
 
-def control(kind: str, key: str, label: str, options=None, fmt: Callable | None = None, **kw):
-    """A widget bound to the persistent state key. Widget state lives under w_<key>, the value under <key>."""
-    ss, wk = st.session_state, f"w_{key}"
+def control(
+    kind: str,
+    key: str,
+    label: str,
+    options=None,
+    fmt: Callable | None = None,
+    prefix: str = "w_",
+    **kw,
+):
+    """A widget bound to persistent state key `<key>`. Widget state lives under `<prefix><key>`."""
+    ss, wk = st.session_state, f"{prefix}{key}"
     ss[wk] = ss[key]
 
     def sync() -> None:
@@ -261,17 +472,21 @@ def control(kind: str, key: str, label: str, options=None, fmt: Callable | None 
         else:
             ss[wk] = ss[key]
 
-    fmt = fmt or (lambda x: x)
+    fmt = fmt or str
     if kind == "seg":
         st.segmented_control(label, options, format_func=fmt, key=wk, on_change=sync, **kw)
     elif kind == "radio":
         st.radio(label, options, format_func=fmt, key=wk, on_change=sync, horizontal=True, **kw)
     elif kind == "slider":
         st.slider(label, key=wk, on_change=sync, **kw)
+    elif kind == "select_slider":
+        st.select_slider(label, options, format_func=fmt, key=wk, on_change=sync, **kw)
     elif kind == "toggle":
         st.toggle(label, key=wk, on_change=sync, **kw)
     elif kind == "select":
         st.selectbox(label, options, format_func=fmt, key=wk, on_change=sync, **kw)
+    else:
+        raise ValueError(f"Unknown control kind: {kind!r}")
     return ss[key]
 
 

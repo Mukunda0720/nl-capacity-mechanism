@@ -22,12 +22,12 @@ from views import demand, households, method, overview, policy, price, threshold
 ui.init_state()
 ui.PAGES = {
     "overview": st.Page(overview.render, title="Overview", url_path="overview", default=True),
-    "demand": st.Page(demand.render, title="Data-centre demand", url_path="demand"),
-    "threshold": st.Page(threshold.render, title="The 400 MW", url_path="threshold"),
-    "price": st.Page(price.render, title="Price and auction design", url_path="price"),
-    "policy": st.Page(policy.render, title="Procurement policy", url_path="policy"),
-    "households": st.Page(households.render, title="Who pays", url_path="households"),
-    "method": st.Page(method.render, title="How it works", url_path="method"),
+    "demand": st.Page(demand.render, title="1. Data-centre demand", url_path="demand"),
+    "threshold": st.Page(threshold.render, title="2. Capacity need & 400 MW trigger", url_path="threshold"),
+    "price": st.Page(price.render, title="3. Auction pricing & 2029-30 levers", url_path="price"),
+    "policy": st.Page(policy.render, title="4. Procurement & CISAF policy", url_path="policy"),
+    "households": st.Page(households.render, title="5. Cost allocation & tariff distortion", url_path="households"),
+    "method": st.Page(method.render, title="Methodology & assumptions", url_path="method"),
 }
 nav = st.navigation(list(ui.PAGES.values()))
 ui.sidebar()

@@ -10,7 +10,7 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full report:** report/report.pdf, 136 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full report:** report/report.pdf, 142 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
@@ -44,20 +44,27 @@ swept at 25), bought for MVZ high:
 | EUR M a year | Pay-as-bid (published design direction, TenneT, 6 July 2026) | Pay-as-cleared (CISAF fast track, Energie-Nederland) | Stake in the pricing decision |
 |---|---|---|---|
 | Coordinated | 224 to 450 | 514 | 64 to 290 |
-| Only NL | 357 to 583 | 1,086 | 503 to 729 |
+| Only NL (1-yr Y-1 non-bankable, auction / incl. EUR 452 M shortfall) | 280 to 506 (732 to 958) | 1,481 (1,932) | 975 to 1,201 |
 | Saving from sizing the Y-1 volume to the evidence, coordinated | **25 to 128** | **56 to 196** | |
 
 The stake is EUR 198 to 290 M a year with cost-based bids and EUR 64 to 69 M with fully shaded bids in the
 coordinated case. Most of the pay-as-bid range is the shading assumption: shading moves the cost by EUR 134 to
 222 M, the bid rule by EUR 5 to 92 M. With full shading the two designs cost about the same, and what is left is
-the IPC holding shaded bids below the price that exempt closing gas sets. In the only-NL case the stake stays above
-EUR 500 M, because new resources set the clearing price at net CONE while the IPC holds existing bids at 30. The
-rule is still in the design phase: Energie-Nederland held a pay-as-cleared workshop at TenneT's technical sounding
-board of 18 November 2026, and design notes are planned for 31 March 2027. The step rule s/(s+f) explains when
-forecast error is expensive. With the whole volume at Y-1 the largest owner is pivotal in every draw. Under
-pay-as-bid the IPC bounds its mark-up to EUR 16 to 53 M above cost-based bids, against EUR 91 to 209 M without it.
-Cross-border participation is out of scope. The earlier pay-as-clear reference of 100% at T-4, and whether its
-over-forecast cost is insurance, are in Appendix M of the report.
+the IPC holding shaded bids below the price that exempt closing gas sets. In the only-NL case, a 1-year Y-1
+contract cannot finance new build (1.64 GW goes unserved, valued at EUR 452 M/yr, so the global cap of
+90.3 kEUR/MW binds at EUR 1,481 M clear auction / EUR 1,932 M social; under a 15-year multi-year backstop
+sensitivity, only NL clears at EUR 378 to 605 M pay-as-bid and EUR 1,086 M pay-as-cleared, with EUR 53 M
+over-forecast cost). The rule is still in the design phase: Energie-Nederland held a pay-as-cleared workshop at
+TenneT's technical sounding board of 18 November 2026, and design notes are planned for 31 March 2027. The step
+rule s/(s+f) explains when forecast error is expensive. With the whole volume at Y-1 the largest owner is pivotal in
+every draw. Under pay-as-bid the IPC bounds its mark-up to EUR 16 to 53 M above cost-based bids, against
+EUR 91 to 201 M without it. Endogenous payback pass-through restores cost-based net cost to EUR 224 to 317 M,
+while blocking pass-through at the IPC leaves an uncompensated EUR 156 to 243 M missing-money wedge at 6.8
+infra-cap hours. Admitting explicit Y-1 cross-border entry up to 3.7 GW (18 November shift) adds EUR 52 to
+129 M/yr in the coordinated case while eliminating the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW.
+Excluding SDE++ units saves EUR 32 M on shaded bids, viable closing gas cuts EUR 103 M, and Article 22
+retiring-gas exclusion triggers a 0.4 to 1.6 GW shortfall even in the coordinated case. The earlier pay-as-clear
+reference of 100% at T-4, and whether its over-forecast cost is insurance, are in Appendix M of the report.
 
 **4. Policy options for data-centre load (Exploratory).** On the design for later delivery years (75% to 90% at
 Y-4, from 2032-33), own firm capacity for new data centres, as in Ireland, lowers consumer cost by EUR 40 to 47 M
@@ -71,25 +78,37 @@ exist in the Netherlands today. A queue charge cleans the queue but barely chang
 **5. Who pays (Range).** The planned rule puts at least 90% of the cost on the scarcest 1% to 5% of hours. With
 no price series for 2029-30 we use R2 combined as the closest proxy. Households use **23%** of electricity and would
 pay **32%**, or 27% if small users pay through ACM's tariff windows. The average household pays **EUR 8.4 to
-16.8** a year excluding VAT under pay-as-bid and EUR 19.2 under pay-as-cleared (EUR 13.3 to 21.7 and 40.5 only NL). The rule moves an all-electric
+16.8** a year excluding VAT under pay-as-bid and EUR 19.2 under pay-as-cleared (EUR 10.4 to 18.9 and 55.2 in the
+only-NL 1-year Y-1 auction, or 40.5 with a multi-year backstop). The rule moves an all-electric
 renter's bill by EUR 4.4 to 8.8 against a charge per kWh. A home battery saves its owner EUR 3.1 to 6.3 a year and
 smart EV charging EUR 2.3 to 4.6, so the planned rule rewards household flexibility. Under the ACM windows smart
 charging would earn EUR 0.1 to 0.2.
 
 The study shows where the remaining choices lie.
 
+## Systemic stakes (EUR M a year)
+
+Before translating capacity-market costs into household bills (where dividing by 8.47 million households shrinks major auction-design stakes to single-digit euros against `+20%` (`~EUR 140/yr`) 2027 network-tariff increases), five systemic metrics anchor the design choices for 2029-30 and beyond:
+
+1. **Inframarginal rent containment (`5.98:1` transfer ratio):** Under `coordinated` pay-as-clear (`default`), `85.7%` (`EUR 162 M` of `EUR 189 M/yr`) of over-forecast cost is pure inframarginal transfer (`part c`), or `EUR 6.0` of windfall rent per `EUR 1` of extra firm capacity (`a + b = EUR 27 M`). The pricing-rule, shading, and IPC stake (`EUR 64 to 290 M/yr` coordinated, `EUR 975 to 1,201 M/yr` only NL) dwarfs pure demand uncertainty (`EUR 1.8 M/yr`).
+2. **Actuarial insurance fairness and the VoLL reset trap:** On physical resource cost (`a + b`), buying for MVZ high delivers `6.5x to 7.1x` reliability value at ACM's `68.9 kEUR/MWh` VoLL. Counting consumer transfers (`a + b + c`), the ratio collapses to `0.93x to 1.02x` and falls underwater (`0.40x to 0.45x`) at peer-EU VoLL (`30 kEUR/MWh`), a critical sensitivity now that ACM has commissioned a fresh external VoLL study (Kamerbrief, 3 November 2026).
+3. **Unilateral EU leakage penalty (`+EUR 966 M/yr` auction, `+EUR 1,418 M/yr` social under 1-yr Y-1, `+EUR 572 M/yr` with backstop):** Uncoordinated sizing (`Only NL`) nearly triples pay-as-cleared auction cost (`EUR 514 M` to `EUR 1,481 M`) unless cross-border relief of at least `2.5 GW` removes the `1.64 GW` shortfall. Under later Y-4/Y-1 auctions, sizing the T-1 top-up to the evidence cuts pivotal-supplier exposure from `20-80%` down to `<=8%`, and under 100% Y-1 `IPC = 25` vs `30` caps pivotal mark-ups (`EUR 16 to 53 M` down to `EUR 6 to 32 M`).
+4. **Value of Information (`EUR 189 M` Bias vs `EUR 1.8 M` Uncertainty):** `89.2%` of the coordinated two-stage saving (`EUR 212 M/yr`) comes from removing systematic forecast bias (such as publishing the ICT split in MVZ) versus `0.86%` from stochastic demand uncertainty.
+5. **Tariff-incidence paradox and state-aid timeline collision:** Flat data-centre load lowers their scarcity share (`7.9%` per kWh to `6.7%` under `R2`/`R3`), shifting cost onto households (`23.3%` to `31.6%` planned, `+46.1%` for an all-electric renter) and SMEs (`37.1%` under `R3`), while ACM's evening-only `W5` (`ACM/UIT/683602`) erodes smart-EV rewards by `95.5%` and misses `19-29%` of morning scarcity (`07:00-10:00`). Meanwhile, departing from CISAF Annex I (pay-as-bid, 100% Y-1, cost-justified IPC exemption) risks a 24-month CEEAG Section 4.8 review alongside the October 2026 EC Market Reform Plan challenge to gas unprofitability (where viable closing gas cuts `EUR 103 M/yr` while Article 22 retiring-gas exclusion triggers `0.4 to 1.6 GW` shortfall).
+
 ## Headline: euros per household per year
 
 Coordinated case unless stated, delivery year 2029-30, no extra connections, IPC of 30 kEUR/MW a year, 100% at
-Y-1. Pay-as-bid runs from cost-based bids on our default rule to shaded bids on the Belgian-calibrated rule.
+Y-1, symmetric 30% mothballing. Pay-as-bid runs from cost-based bids on our default rule to shaded bids on the
+Belgian-calibrated rule.
 
 | | Planned rule (90% on scarcest hours) | R3, ACM windows |
 |---|---|---|
 | **Pay-as-bid**, bought for MVZ high, total EUR 224 to 450 M | **8.4 to 16.8** | 7.1 to 14.3 |
 | **Pay-as-cleared**, bought for MVZ high, total EUR 514 M | 19.2 | |
 | Saving from sizing the Y-1 volume to the evidence, pay-as-bid | 0.9 to 4.8 | 0.8 to 4.1 |
-| Only NL, pay-as-bid, total EUR 357 to 583 M | 13.3 to 21.7 | |
-| Only NL, pay-as-cleared, total EUR 1,086 M | 40.5 | |
+| Only NL (1-yr Y-1), pay-as-bid auction EUR 280 to 506 M (+EUR 452 M shortfall) | 10.4 to 18.9 | 8.9 to 16.1 |
+| Only NL (1-yr Y-1), pay-as-cleared EUR 1,481 M (multi-year backstop EUR 1,086 M) | 55.2 (40.5) | |
 | Households' share of cost | 31.6% | 27.0% |
 
 Levers per household a year under pay-as-bid, planned rule / R3: home battery 3.1 to 6.3 / 1.9 to 3.8
@@ -139,7 +158,7 @@ draw's need where that is higher.
 | 1 | Data-centre demand 2025 reproduces CBS 5,664 GWh | 5,664 GWh in every draw (`test_2025_reproduces_cbs`) | Pass |
 | 2 | Adequacy model reproduces MVZ 2026 LOLE and EENS | MVZ high fits within 1 standard error in 2030, 2033 and 2035. MVZ low fails by 5 to 7 standard errors, and 2028 fails. MLZ 2025 was not re-run, because the model already fails for MVZ low. | Explained below |
 | 3 | Added capacity 2030 near Joost Greunsven's 400 MW | 400 MW is TenneT's coordinated run. Only NL needs 3.7 GW. The study uses both. | Explained |
-| 4 | Total cost in or near EUR 300 to 600 M | Design direction: coordinated EUR 224 to 450 M, only NL EUR 357 to 583 M, mostly inside. Pay-as-clear reference: coordinated EUR 333 to 522 M inside, only NL EUR 850 to 1,086 M above. | Coordinated passes, only NL explained |
+| 4 | Total cost in or near EUR 300 to 600 M | Design direction (30% mothballing): coordinated EUR 224 to 450 M, only NL EUR 280 to 506 M auction (+EUR 452 M shortfall under 1-yr Y-1; EUR 378 to 605 M with multi-year backstop). Pay-as-clear T-4 reference: coordinated EUR 333 to 522 M inside, only NL EUR 850 to 1,086 M above. | Coordinated passes, only NL explained |
 | 5 | LOLE falls monotonically, newsvendor closed form matches simulation | Monotone. Closed form 14.028 GW against simulated 14.029 GW. | Pass |
 | 6 | Allocation sums to 100% under every rule | Tested for every rule and for the dashboard shares | Pass |
 | 7 | Fixed seeds, pinned environment, one-command pipeline | Seeds fixed, `requirements.txt` pinned, `python -m src.pipeline`. Some raw inputs must be saved by hand first. | Pass with manual steps |
@@ -158,7 +177,7 @@ every MW is then paid net-CONE.
 **Item 7.** Elia's site refuses scripts, so the six Elia auction PDFs must be saved by hand. The ElaadNL profiles
 are exports from its online generator. See "Rebuild the data" in `DATA_SOURCES.md`.
 
-Tests: `python -m pytest` runs 368 tests, including every dashboard page headless. Tests that need raw data skip when it is missing.
+Tests: `python -m pytest` runs 602 tests, including every dashboard page headless. Tests that need raw data skip when it is missing.
 
 ## Limits
 
@@ -171,7 +190,7 @@ Tests: `python -m pytest` runs 368 tests, including every dashboard page headles
   inputs net CONE divided by VoLL is about 0.9 hours, but both may have risen since their published values. With a
   new-OCGT investment cost 30% to 50% higher the ratio is 1.0 to 1.2 hours and the only-NL compliant cost rises by
   EUR 12 to 19 M (`src/cone_sensitivity.py`). The economic standard is uncertain, and every volume here is sized to 4 hours.
-- **Pay-as-bid is a lower bound.** It assumes truthful bids. Real bidders raise bids towards the expected price.
+- **Pay-as-bid spans truthful to shaded bids.** Cost-based bids give the lower bound, while shaded bids raised towards the expected clearing price up to the IPC (or own cost if exempt) give the upper bound (`EUR 224 to 450 M` coordinated, `EUR 280 to 506 M` only NL auction). Real bids depend on bidder expectations, the IPC, and the payback obligation.
 - **Combined R2 and storage.** It does not model storage running empty in long cold, still spells across Europe.
   This may flatter the home battery.
 - **Demand fan.** The default view shows visible connection routes only (existing contracts, time-bound headroom,
@@ -180,24 +199,22 @@ Tests: `python -m pytest` runs 368 tests, including every dashboard page headles
 - **Sloped demand curve.** Its width (0.5 GW either side of the target) is a working assumption. At 0.25 GW the
   coordinated MVZ-low saving rises to EUR 47 M.
 - **Data centres and ICT.** No public split of the MVZ "Datacenters & ICT" category was found. X is shown as a range.
-- **One uncertain input.** Only data-centre demand is uncertain. Weather, other demand and imports stay at MVZ values.
-- **Not modelled.** Cross-border participation in the Dutch mechanism, and the real Dutch pricing rule, which is
-  not yet decided.
+- **One uncertain input.** Only data-centre demand is uncertain. Weather, other demand and imports stay at MVZ values in the baseline, while `dd_cross_border.csv` and `dd_regulatory.csv` sweep cross-border Y-1 entry, Article 22 CO2 limits, SDE++ exclusion, ERAA 0.85 DSR derating, and VoLL-sloped demand.
+- **Not yet decided.** Actual Dutch auction bids and the final Dutch pricing and cross-border design rules (design notes scheduled for 31 March 2027).
 
 ## The dashboard
 
-Six pages, each built for a ten-second read: a headline that states the finding, two or three big numbers, one
-chart, three plain-English bullets, and the tables and caveats in expanders below.
+Seven pages, each built for a quick scan: a headline that states the finding, big metrics, interactive Plotly charts, plain-English takeaways, and tables and caveats in expanders below.
 
-1. **Overview.** Three findings in one minute, and the chain from forecast to household bill.
-2. **Data-centre demand.** New load needed for MVZ high and low against what visible routes give.
-3. **The 400 MW.** The threshold X below which the coordinated Dutch need is zero.
-4. **Price and auction design.** Why over-forecasting costs mostly through the price.
-5. **Who pays.** Group shares under each allocation rule, and what each household lever saves.
-6. **How it works.** The method in one picture, caveats, assumptions, validation and downloads.
+1. **Overview.** Five findings in two minutes (CBS trigger gauge, identity, 2029–30 like-for-like pricing, data-centre policy options, who pays) plus the chain from forecast to household bill and systemic stakes.
+2. **Data-centre demand.** New load needed for MVZ high and low against visible routes, the contracted-pool sweep (reacting to ICT share), and the demand fan to 2035.
+3. **The 400 MW.** The CBS trigger gauge, threshold X below which the coordinated Dutch need is zero, and coordinated vs. only-NL need curves.
+4. **Price and auction design.** Supply curve, the `(a)/(b)/(c)` split of over-forecast cost, 2029–30 design-direction comparison, and demand-curve width sensitivity.
+5. **Procurement policy.** CISAF 75%–90% Y-4/Y-1 policies, data centres covering their own load (`C2`), queue charges (`C3`), and strategic Value-of-Information & sensitivity diagnostics.
+6. **Who pays.** Group shares under each allocation rule, household archetypes, and weather-bootstrapped household levers.
+7. **How it works.** The method in one picture, caveats, assumptions, validation and downloads.
 
-The sidebar has four presets and a reset button. Every choice is stored in the link, so a copied URL reopens the
-same view. Shared colours, number formats and the glossary live in `app/ui.py`.
+The sidebar has five presets and a reset button. Every choice is stored in the link, so a copied URL reopens the same view. Shared colours, number formats and the glossary live in `app/ui.py`.
 
 ## How to run
 

@@ -9,22 +9,25 @@ design phase):
                 cost on the highest-priced 1-5% of hours). Time-of-use tariffs for small connections
   payback       a payback obligation (reliability option) for generation, capped at the annual capacity payment,
                 batteries exempt. A bidding obligation for demand response is considered instead
-  cross-border  derogation from direct cross-border participation
+  cross-border  July 2026 derogation from direct cross-border participation vs TenneT 18 Nov 2026 Sounding Board
+                shift toward explicit Y-1 cross-border entry up to MEC and Art. 26 gross-up
 
 Model (vertical demand at the volume TenneT buys, one Y-1 auction, delivery year 2029-30):
-  supply        src.procurement.supply_curve with no cap (each block's cost-based bid). New build cannot be ready
-                within a year. Volume beyond the existing curve is new short-lead resources (batteries, demand
-                response) at net CONE, as in src.cisaf_v3 (WORKING: their volume is not limited)
+  supply        src.procurement.supply_curve with symmetric mothballing (MOTHBALL = 0.30 primary, 0.0 sensitivity)
+                on retiring gas kept, plus optional Art. 22 CO2 and SDE++ exclusions and explicit cross-border entry.
+                Primary 1-year non-bankable regime sets y1_new_cap_gw = 0.0 (any unmet demand faces SHORT_COST and
+                clears at the global price cap p_cap = net_cone * cap_factor); multiyear_backstop sensitivity allows
+                unlimited short-lead build at net_cone.
   IPC           WORKING 30 kEUR/MW a year, swept at 25. No Dutch value is published. In the Belgian Y-4 auction for
                 2029-30 the selected bids under the IPC averaged 25.4 kEUR/MW a year (Elia, 2025), so the Belgian
                 cap lay above that
-  exemption     an existing unit whose cost-based bid is above the IPC proves that missing money and bids its cost
-  global cap    1.25 to 1.5 x net CONE. It does not bind: the dearest accepted bid is net CONE
+  exemption     cost_based (July 2026 HLD): an existing unit whose cost-based bid is above the IPC proves that missing
+                money and bids its cost. closing_only: only Retiring gas kept is exempt. none: all capped at IPC.
+  global cap    1.25 to 1.5 x net CONE (binds at 1.5 x net CONE = 90.3 kEUR/MW/yr whenever Y-1 capacity falls short)
   bids          'cost'    every unit bids its cost-based bid
-                'shaded'  every accepted unit raises its bid towards the expected marginal bid of the auction, the
-                          cost of the last accepted unit, capped by the IPC (exempt units by their own cost)
-                Pay-as-bid cost is reported as the range from cost bids on our default bid rule to shaded bids on
-                the Belgian-calibrated rule
+                'shaded'  every accepted unit raises its bid towards the expected marginal bid of the auction, capped
+                          by the IPC (exempt units by their own cost)
+                'clear'   pay-as-cleared on the same volumes, IPC and exemption
   sizing        'MVZ high' buys the MVZ high volume. 'evidence' buys each draw's own need (the volume the evidence
                 supports at Y-1, as for the T-1 top-up in src.cisaf_v3)
 
@@ -51,83 +54,233 @@ HMMCP = 5000.0                       # SOURCED: SDAC harmonised maximum clearing
 STRIKES = (300.0, 500.0, 1000.0)     # WORKING: strike price, EUR/MWh. No Dutch value published
 STRIKE_BASE = 500.0
 SHORT_HOURS = pr.LOLE_STD            # hours at the price cap a year, at the standard (lower bound on hours above strike)
-EXEMPT_BLOCKS = ("Batteries", "DSR")  # no payback: batteries exempt, demand response under a bidding obligation
+RO_INFRA_HOURS = 6.8                 # WORKING: 10.8 - 4.0 inframarginal scarcity hours below cap
+RO_INFRA_PRICE = 1500.0              # WORKING: EUR/MWh average reference price in inframarginal scarcity hours
+EXEMPT_BLOCKS = ("Batteries", "DSR") # no payback: batteries exempt, demand response under a bidding obligation
 OWNERSHIP = (("all plants", True), ("uncertain Engie plants removed", "no Engie"), ("confirmed only", False))
+MEC_GRID = (0.0, 1.5, 2.5, 3.7)      # SOURCED: 3.7 GW = MVZ 2030 High Demand shortage-hour net import; 1.5-2.5 statistical NTC
+P_XB = (14.01, 25.39)                # SOURCED: Elia BE_Y1_2026 (14.01) to BE_Y4_2029_IPC (25.39) kEUR/MW/yr
 
 
-def stack(m: pr.Market, ipc: float) -> pd.DataFrame:
+def supply_stack(
+    m: pr.Market,
+    ipc: float | None,
+    exemption: str = "cost_based",
+    mothball: float = pr.MOTHBALL,
+    co2_ret_keep: float = 1.0,
+    co2_exist_cut_gw: float = 0.0,
+    sde_excluded: bool = False,
+) -> pd.DataFrame:
+    """Canonical supply stack with configurable IPC exemption, symmetric mothballing, Art. 22 CO2 cuts, and SDE++."""
     s = pr.supply_curve(replace(m, ipc=None)).copy()
-    s["exempt"] = s.bid > ipc
-    s["cap"] = np.where(s.exempt, s.bid, ipc)
-    s["generation"] = ~s.block.isin(EXEMPT_BLOCKS)
-    s["gas"] = s.block.str.startswith("Gas") | (s.block == "Retiring gas kept")
-    return s.reset_index(drop=True)
+    if co2_exist_cut_gw > 0.0:
+        rem = float(co2_exist_cut_gw)
+        for k in range(47, 0, -1):
+            if rem <= 0.0:
+                break
+            mask = s["block"] == f"Gas unit {k}"
+            if mask.any():
+                idx = s.index[mask][0]
+                avail = float(s.at[idx, "gw"])
+                cut = min(avail, rem)
+                s.at[idx, "gw"] = avail - cut
+                rem -= cut
+    ret_mask = s["block"] == "Retiring gas kept"
+    if ret_mask.any():
+        s.loc[ret_mask, "gw"] = s.loc[ret_mask, "gw"] * (1.0 - mothball) * co2_ret_keep
+    if exemption == "cost_based":
+        exempt = (s["bid"] > ipc).to_numpy(bool) if ipc is not None else np.zeros(len(s), dtype=bool)
+    elif exemption == "closing_only":
+        exempt = (s["block"] == "Retiring gas kept").to_numpy(bool)
+    elif exemption == "none":
+        exempt = np.zeros(len(s), dtype=bool)
+    else:
+        raise ValueError(f"Unknown exemption mode: {exemption!r}")
+    s["exempt"] = exempt
+    s["cap"] = s["bid"].to_numpy(float) if ipc is None else np.where(s["exempt"], s["bid"], float(ipc))
+    s["generation"] = ~s["block"].isin(EXEMPT_BLOCKS)
+    s["gas"] = s["block"].str.startswith("Gas") | (s["block"] == "Retiring gas kept")
+    s["crm_paid"] = ~(sde_excluded & (s["block"] == "Waste and other RES"))
+    cols = ["block", "gw", "bid", "exempt", "cap", "generation", "gas", "crm_paid"]
+    return s[cols].reset_index(drop=True)
 
 
-def auction(v: np.ndarray, m: pr.Market, ipc: float, bids: str) -> dict[str, np.ndarray]:
-    """Cost (EUR M) for volumes v (GW derated), with the accepted MW and the price of every block. bids: "cost"
-    (pay-as-bid, cost-based), "shaded" (pay-as-bid, raised towards the expected clearing price, capped by the IPC)
-    or "clear" (pay-as-cleared on the same volumes, IPC and exemption)."""
-    s = stack(m, ipc)
+def stack(m: pr.Market, ipc: float | None) -> pd.DataFrame:
+    """Supply stack with the July 2026 HLD cost-based IPC exemption (`s.bid > ipc`) and symmetric mothballing."""
+    return supply_stack(m, ipc, exemption="cost_based", mothball=pr.MOTHBALL)
+
+
+def auction(
+    v: np.ndarray,
+    m: pr.Market,
+    ipc: float | None,
+    bids: str,
+    *,
+    mothball: float = pr.MOTHBALL,
+    y1_new_cap_gw: float = 0.0,
+    xb_gw: float = 0.0,
+    xb_bid: float = 14.0,
+    exemption: str = "cost_based",
+    sde_excluded: bool = False,
+    co2_ret_keep: float = 1.0,
+    co2_exist_cut_gw: float = 0.0,
+    ro_exp: float = 0.0,
+    ro_mode: str = "fixed_bids",
+) -> dict[str, np.ndarray]:
+    """Cost (EUR M) for volumes v (GW derated), with accepted MW, unserved MW, shortfall value, and block bids."""
+    s = supply_stack(
+        m,
+        ipc,
+        exemption=exemption,
+        mothball=mothball,
+        co2_ret_keep=co2_ret_keep,
+        co2_exist_cut_gw=co2_exist_cut_gw,
+        sde_excluded=sde_excluded,
+    )
+    if xb_gw > 0.0:
+        xb_ex = bool(xb_bid > ipc) if (exemption == "cost_based" and ipc is not None) else False
+        xb_cap = float(xb_bid) if (xb_ex or ipc is None) else float(ipc)
+        xb_row = pd.DataFrame([dict(
+            block="Cross-border",
+            gw=float(xb_gw),
+            bid=float(xb_bid),
+            exempt=xb_ex,
+            cap=xb_cap,
+            generation=False,
+            gas=False,
+            crm_paid=True,
+        )])
+        s = pd.concat([s, xb_row], ignore_index=True)
+        s = s.sort_values("bid", kind="stable").reset_index(drop=True)
+
     nc = pr.net_cone(m)
+    p_cap = nc * m.cap_factor
     assert nc <= min(CAP_FACTORS) * nc + 1e-9
+
+    gen = s["generation"].to_numpy(bool)
+    cost_base = s["bid"].to_numpy(float)
+    cap_base = s["cap"].to_numpy(float)
+
+    if ro_mode == "fixed_bids":
+        cost_ro = cost_base
+        eff_cost = np.minimum(cost_base, cap_base)
+        cap_eff = cap_base
+        wedge_per_mw = np.zeros_like(cost_base)
+    elif ro_mode == "endogenous_ipc_exempt":
+        cost_ro = np.where(gen, np.minimum(cost_base + ro_exp, nc), cost_base)
+        cap_eff = np.where(gen, np.maximum(cap_base, cost_ro), cap_base)
+        eff_cost = cost_ro
+        wedge_per_mw = np.where(gen, np.maximum(cost_base + ro_exp - cap_eff, 0.0), 0.0)
+    elif ro_mode == "endogenous_ipc_capped":
+        cost_ro = np.where(gen, np.minimum(cost_base + ro_exp, nc), cost_base)
+        cap_eff = cap_base
+        eff_cost = np.minimum(cost_ro, cap_eff)
+        wedge_per_mw = np.where(gen, np.maximum(cost_base + ro_exp - cap_eff, 0.0), 0.0)
+    else:
+        raise ValueError(f"Unknown ro_mode: {ro_mode!r}")
+
+    if (ro_mode != "fixed_bids" and ro_exp > 0.0) or not np.allclose(eff_cost, cost_base):
+        sort_col = "_eff_cost" if ro_mode == "fixed_bids" else "_cost_ro"
+        s = s.assign(_cost_ro=cost_ro, _eff_cost=eff_cost, _cap_eff=cap_eff, _wedge=wedge_per_mw)
+        s = s.sort_values(sort_col, kind="stable").reset_index(drop=True)
+        eff_cost = s["_eff_cost"].to_numpy(float)
+        cap_eff = s["_cap_eff"].to_numpy(float)
+        wedge_per_mw = s["_wedge"].to_numpy(float)
+        s = s.drop(columns=["_cost_ro", "_eff_cost", "_cap_eff", "_wedge"])
+
     v = np.atleast_1d(np.asarray(v, float))
-    gw, cost, cap = s.gw.to_numpy(), s.bid.to_numpy(), s.cap.to_numpy()
+    gw = s["gw"].to_numpy(float)
     lo = np.r_[0.0, np.cumsum(gw)[:-1]]
     taken = np.clip(v[:, None] - lo[None, :], 0.0, gw[None, :])          # (draws, blocks)
-    new = np.maximum(v - gw.sum(), 0.0)
+    new = np.clip(v - gw.sum(), 0.0, y1_new_cap_gw)
+    unserved = np.maximum(v - gw.sum() - y1_new_cap_gw, 0.0)
     acc = taken > 1e-12
     last = np.where(acc.any(1), acc.shape[1] - 1 - np.argmax(acc[:, ::-1], axis=1), 0)
-    p_star = np.where(new > 0, nc, cost[last])                         # expected marginal bid
+    p_star = np.where(unserved > 0.0, p_cap, np.where(new > 0.0, nc, eff_cost[last]))
+
     if bids == "cost":
-        bid = np.broadcast_to(cost, taken.shape)
+        bid = np.broadcast_to(eff_cost, taken.shape).copy()
     elif bids == "clear":
-        # pay-as-cleared: every accepted MW is paid the marginal bid. Bids are cost-based, capped at the IPC for
-        # units that are not exempt (cost <= IPC for those by construction), so the marginal bid is p_star.
-        bid = np.broadcast_to(p_star[:, None], taken.shape)
+        bid = np.broadcast_to(p_star[:, None], taken.shape).copy()
+    elif bids == "shaded":
+        bid = np.minimum(np.maximum(eff_cost[None, :], p_star[:, None]), cap_eff[None, :])
     else:
-        bid = np.minimum(np.maximum(cost[None, :], p_star[:, None]), cap[None, :])
-    total = (taken * bid).sum(1) + new * nc
-    return dict(v=v, total=total, taken=taken, bid=bid, new=new, p_star=p_star, stack=s)
+        raise ValueError(f"Unknown bids mode: {bids!r}")
+
+    crm_paid = s["crm_paid"].to_numpy(bool)
+    paid_bid = np.where(crm_paid[None, :], bid, 0.0)
+    auction_cost = (taken * paid_bid).sum(1) + new * nc
+    shortfall_value = unserved * pr.SHORT_COST
+    total_social_cost = auction_cost + shortfall_value
+    ipc_wedge = (taken * wedge_per_mw[None, :]).sum(1)
+    return dict(
+        v=v,
+        total=auction_cost,
+        auction_cost=auction_cost,
+        shortfall_value=shortfall_value,
+        total_social_cost=total_social_cost,
+        unserved=unserved,
+        taken=taken,
+        bid=paid_bid,
+        raw_bid=bid,
+        new=new,
+        p_star=p_star,
+        stack=s,
+        cost_eff=eff_cost,
+        cap_eff=cap_eff,
+        ipc_wedge=ipc_wedge,
+    )
 
 
-def split(v_h: float, v: np.ndarray, m: pr.Market, ipc: float, bids: str) -> dict:
+def split(v_h: float, v: np.ndarray, m: pr.Market, ipc: float | None, bids: str, **kw) -> dict:
     """Over-forecast cost of buying MVZ high instead of each draw's need, in three parts (as src.procurement)."""
-    h, i = auction(np.array([v_h]), m, ipc, bids), auction(v, m, ipc, bids)
+    h, i = auction(np.array([v_h]), m, ipc, bids, **kw), auction(v, m, ipc, bids, **kw)
     a_h, a_i = h["total"][0] / v_h, i["total"] / v
     a = (v_h - v) * a_i
     b = (v_h - v) * (a_h - a_i)
     c = v * (a_h - a_i)
     ab = float((a + b).mean())
-    return dict(cost_mvz_high=float(h["total"][0]), cost_evidence=float(i["total"].mean()),
-                over_cost=float((h["total"][0] - i["total"]).mean()), part_a=float(a.mean()), part_b=float(b.mean()),
-                part_c=float(c.mean()), c_per_ab=float(c.mean()) / ab if abs(ab) > 1e-9 else np.nan,
-                avg_price_mvz_high=a_h, p_star_mvz_high=float(h["p_star"][0]),
-                new_gw_mvz_high=float(h["new"][0]), new_gw_evidence=float(i["new"].mean()))
+    return dict(
+        cost_mvz_high=float(h["total"][0]),
+        cost_evidence=float(i["total"].mean()),
+        over_cost=float((h["total"][0] - i["total"]).mean()),
+        part_a=float(a.mean()),
+        part_b=float(b.mean()),
+        part_c=float(c.mean()),
+        c_per_ab=float(c.mean()) / ab if abs(ab) > 1e-9 else np.nan,
+        avg_price_mvz_high=float(a_h),
+        p_star_mvz_high=float(h["p_star"][0]),
+        new_gw_mvz_high=float(h["new"][0]),
+        new_gw_evidence=float(i["new"].mean()),
+        unserved_gw_mvz_high=float(h["unserved"][0]),
+        unserved_gw_evidence=float(i["unserved"].mean()),
+        shortfall_value_mvz_high=float(h["shortfall_value"][0]),
+        total_social_cost_mvz_high=float(h["total_social_cost"][0]),
+    )
 
 
 def costs(gaps: np.ndarray) -> pd.DataFrame:
     rows = []
-    for rule, r in c2.BID_RULES.items():
-        m = pr.Market(r_exist=r)
-        for case in pr.CASES:
-            v = pr.target_volume(gaps, case, m)
-            v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
-            for ipc in IPC_SWEEP:
-                for bids in ("cost", "shaded", "clear"):
-                    rows.append(dict(bid_rule=rule, case=case, ipc=ipc, bids=bids, v_h=v_h,
-                                     **split(v_h, v, m, ipc, bids)))
-    df = pd.DataFrame(rows)
-    # appendix reference only: pay-as-clear as in the earlier default (T-4 supply curve, no IPC)
-    for rule, r in c2.BID_RULES.items():
-        m = pr.Market(r_exist=r, pricing="clear")
-        for case in pr.CASES:
-            v = pr.target_volume(gaps, case, m)
-            v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
-            ch, ci = v_h * pr.clear(np.array([v_h]), m)[0][0], v * pr.clear(v, m)[0]
-            df.loc[(df.bid_rule == rule) & (df.case == case), "ref_t4_paycl_cost_mvz_high"] = ch
-            df.loc[(df.bid_rule == rule) & (df.case == case), "ref_t4_paycl_over_cost"] = float((ch - ci).mean())
-    return df
+    for y1_regime, y1_cap in (("1yr_non_bankable", 0.0), ("multiyear_backstop", np.inf)):
+        for mb in (pr.MOTHBALL, 0.0):
+            for rule, r in c2.BID_RULES.items():
+                m = pr.Market(r_exist=r)
+                for case in pr.CASES:
+                    v = pr.target_volume(gaps, case, m)
+                    v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
+                    for ipc in IPC_SWEEP:
+                        for bids in ("cost", "shaded", "clear"):
+                            rows.append(dict(
+                                y1_regime=y1_regime,
+                                mothball=mb,
+                                bid_rule=rule,
+                                case=case,
+                                ipc=ipc,
+                                bids=bids,
+                                v_h=v_h,
+                                **split(v_h, v, m, ipc, bids, mothball=mb, y1_new_cap_gw=y1_cap),
+                            ))
+    return pd.DataFrame(rows)
 
 
 PRICING = {"cost": "a. pay-as-bid, cost-based bids", "shaded": "b. pay-as-bid, shaded bids",
@@ -138,83 +291,258 @@ def pricing(c: pd.DataFrame) -> pd.DataFrame:
     """Like-for-like pricing comparison for 2029-30 under the design direction (100% at Y-1, same volumes, same IPC
     and exemption, vertical demand). The stake in the pricing decision is pay-as-cleared less each pay-as-bid case."""
     rows = []
-    for (rule, case, ipc), g in c.groupby(["bid_rule", "case", "ipc"], sort=False):
+    for (y1_regime, mb, rule, case, ipc), g in c.groupby(
+        ["y1_regime", "mothball", "bid_rule", "case", "ipc"], sort=False
+    ):
         g = g.set_index("bids")
         cl = g.loc["clear"]
         for bids, lab in PRICING.items():
             r = g.loc[bids]
-            rows.append(dict(bid_rule=rule, case=case, ipc=ipc, design=lab, bids=bids,
-                             cost_mvz_high=r.cost_mvz_high, cost_evidence=r.cost_evidence, over_cost=r.over_cost,
-                             c_per_ab=r.c_per_ab, eur_hh_mvz_high=r.eur_hh_mvz_high,
-                             stake_mvz_high=cl.cost_mvz_high - r.cost_mvz_high,
-                             stake_evidence=cl.cost_evidence - r.cost_evidence,
-                             stake_over=cl.over_cost - r.over_cost,
-                             stake_eur_hh=cl.eur_hh_mvz_high - r.eur_hh_mvz_high))
+            rows.append(dict(
+                y1_regime=y1_regime,
+                mothball=mb,
+                bid_rule=rule,
+                case=case,
+                ipc=ipc,
+                design=lab,
+                bids=bids,
+                cost_mvz_high=r.cost_mvz_high,
+                cost_evidence=r.cost_evidence,
+                over_cost=r.over_cost,
+                c_per_ab=r.c_per_ab,
+                eur_hh_mvz_high=r.eur_hh_mvz_high,
+                stake_mvz_high=cl.cost_mvz_high - r.cost_mvz_high,
+                stake_evidence=cl.cost_evidence - r.cost_evidence,
+                stake_over=cl.over_cost - r.over_cost,
+                stake_eur_hh=cl.eur_hh_mvz_high - r.eur_hh_mvz_high,
+                unserved_gw_mvz_high=r.unserved_gw_mvz_high,
+                total_social_cost_mvz_high=r.total_social_cost_mvz_high,
+            ))
     return pd.DataFrame(rows)
 
 
 def market_power(gaps: np.ndarray) -> pd.DataFrame:
-    """Pivotal test on the whole Y-1 volume. An owner is pivotal in a draw when the existing MW of all other owners
-    fall short of the volume. Owners hold their fleet share of every gas block (pro rata). In pivotal draws the
-    largest owner's accepted MW bid their cap (the IPC, or their cost if exempt): the uplift over the competitive
-    bids. Reference: without an IPC the pivotal owner could bid up to net CONE, the price of the alternative."""
+    """Pivotal test on the whole Y-1 volume at symmetric mothballing (0.3 primary, 0.0 sensitivity)."""
+    rows = []
+    for mb in (pr.MOTHBALL, 0.0):
+        for rule, r in c2.BID_RULES.items():
+            m = pr.Market(r_exist=r)
+            for case in pr.CASES:
+                v_all = pr.target_volume(gaps, case, m)
+                v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
+                for sized, v in (("MVZ high", np.full_like(v_all, v_h)), ("evidence", v_all)):
+                    for lab, inc in OWNERSHIP:
+                        sh = own.owner_shares(inc)
+                        top_share = float(sh.iloc[0])
+                        for ipc in IPC_SWEEP:
+                            for bids in ("cost", "shaded"):
+                                a = auction(v, m, ipc, bids, mothball=mb, y1_new_cap_gw=0.0)
+                                s = a["stack"]
+                                exist = float(s.gw.sum())
+                                top_gw = top_share * float(s[s.gas].gw.sum())
+                                rsi = (exist - top_gw) / v
+                                piv = rsi < 1.0
+                                gas = s.gas.to_numpy()
+                                up = (a["taken"][:, gas] * top_share * (s.cap.to_numpy()[gas] - a["bid"][:, gas])).sum(1)
+                                up_nc = (a["taken"][:, gas] * top_share * (pr.net_cone(m) - a["bid"][:, gas])).sum(1)
+                                rows.append(dict(
+                                    mothball=mb,
+                                    bid_rule=rule,
+                                    case=case,
+                                    sized=sized,
+                                    ownership=lab,
+                                    top_owner=sh.index[0],
+                                    top_share=top_share,
+                                    ipc=ipc,
+                                    bids=bids,
+                                    pivotal_share=float(piv.mean()),
+                                    rsi_median=float(np.median(rsi)),
+                                    cost=float(a["total"].mean()),
+                                    uplift_pivotal_ipc=float((up * piv).mean()),
+                                    uplift_pivotal_no_ipc=float((up_nc * piv).mean()),
+                                ))
+    return pd.DataFrame(rows)
+
+
+def cross_border(gaps: np.ndarray | None = None) -> pd.DataFrame:
+    """DY 2029-30 cross-border participation regimes (July derogation vs Nov 18 explicit Y-1 XB vs Only NL relief)."""
+    sh = own.owner_shares(True)
+    top_share = float(sh.iloc[0])
     rows = []
     for rule, r in c2.BID_RULES.items():
         m = pr.Market(r_exist=r)
-        for case in pr.CASES:
-            v_all = pr.target_volume(gaps, case, m)
-            v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
-            for sized, v in (("MVZ high", np.full_like(v_all, v_h)), ("evidence", v_all)):
-                for lab, inc in OWNERSHIP:
-                    sh = own.owner_shares(inc)
-                    top_share = float(sh.iloc[0])
-                    for ipc in IPC_SWEEP:
-                        for bids in ("cost", "shaded"):
-                            a = auction(v, m, ipc, bids)
-                            s = a["stack"]
-                            exist = float(s.gw.sum())
-                            top_gw = top_share * float(s[s.gas].gw.sum())
-                            rsi = (exist - top_gw) / v
-                            piv = rsi < 1.0
-                            gas = s.gas.to_numpy()
-                            up = (a["taken"][:, gas] * top_share * (s.cap.to_numpy()[gas] - a["bid"][:, gas])).sum(1)
-                            up_nc = (a["taken"][:, gas] * top_share * (pr.net_cone(m) - a["bid"][:, gas])).sum(1)
-                            rows.append(dict(bid_rule=rule, case=case, sized=sized, ownership=lab,
-                                             top_owner=sh.index[0], top_share=top_share, ipc=ipc, bids=bids,
-                                             pivotal_share=float(piv.mean()), rsi_median=float(np.median(rsi)),
-                                             cost=float(a["total"].mean()),
-                                             uplift_pivotal_ipc=float((up * piv).mean()),
-                                             uplift_pivotal_no_ipc=float((up_nc * piv).mean())))
-    return pd.DataFrame(rows)
+        v_coord = float(pr.target_volume(np.zeros(1), "coordinated", m)[0])
+        v_nl = float(pr.target_volume(np.zeros(1), "only NL", m)[0])
+        specs = [("July_derogation", 0.0, np.nan, v_coord)]
+        specs += [("Nov18_explicit_Y1_XB", mec, p_xb, v_coord + mec) for mec in MEC_GRID if mec > 0.0 for p_xb in P_XB]
+        specs += [("OnlyNL_with_XB_relief", 0.0, np.nan, v_nl)]
+        specs += [("OnlyNL_with_XB_relief", mec, p_xb, v_nl) for mec in MEC_GRID if mec > 0.0 for p_xb in P_XB]
+        for ipc in IPC_SWEEP:
+            for bids in ("cost", "shaded", "clear"):
+                for regime, mec_gw, p_xb, v_auc in specs:
+                    xb_bid = 0.0 if pd.isna(p_xb) else float(p_xb)
+                    a = auction(
+                        np.array([v_auc]),
+                        m,
+                        ipc,
+                        bids,
+                        mothball=pr.MOTHBALL,
+                        y1_new_cap_gw=0.0,
+                        xb_gw=mec_gw,
+                        xb_bid=xb_bid,
+                    )
+                    s = a["stack"]
+                    xb_mask = (s["block"] == "Cross-border").to_numpy(bool)
+                    xb_cleared = float(a["taken"][0, xb_mask].sum()) if xb_mask.any() else 0.0
+                    exist_after_mb = float(s.loc[~xb_mask, "gw"].sum())
+                    top_dom_gas_gw = top_share * float(s.loc[s["gas"], "gw"].sum())
+                    top_owner_gw = max(top_dom_gas_gw, 0.20 * mec_gw)
+                    rsi = (exist_after_mb + mec_gw - top_owner_gw) / v_auc
+                    rows.append(dict(
+                        xb_regime=regime,
+                        mec_gw=float(mec_gw),
+                        p_xb_keur=p_xb,
+                        bid_rule=rule,
+                        ipc=ipc,
+                        bids=bids,
+                        v_auction_gw=v_auc,
+                        xb_cleared_gw=xb_cleared,
+                        cost_mvz_high=float(a["total"][0]),
+                        unserved_gw_mvz_high=float(a["unserved"][0]),
+                        total_social_cost_mvz_high=float(a["total_social_cost"][0]),
+                        pivotal_share=float(rsi < 1.0),
+                        rsi_median=float(rsi),
+                    ))
+    df = pd.DataFrame(rows)
+    keys = ["bid_rule", "ipc", "bids"]
+    derog = df[df.xb_regime == "July_derogation"].set_index(keys).cost_mvz_high
+    nl0 = df[(df.xb_regime == "OnlyNL_with_XB_relief") & (df.mec_gw == 0.0)].set_index(keys).total_social_cost_mvz_high
+    df["delta_cost_vs_derogation"] = df["cost_mvz_high"] - df.join(derog, on=keys, rsuffix="_d").cost_mvz_high_d
+    df["delta_social_cost_vs_only_nl_no_xb"] = (
+        df["total_social_cost_mvz_high"] - df.join(nl0, on=keys, rsuffix="_n").total_social_cost_mvz_high_n
+    )
+    return df
 
 
 def payback(gaps: np.ndarray) -> pd.DataFrame:
-    """Payback obligation: generation pays back (reference price - strike) in hours above the strike, capped at its
-    annual capacity payment. Batteries and demand response are exempt, and so are new short-lead resources (batteries
-    and demand response). Lower bound on the payback: only the hours at the price cap, 4 a year at the standard.
-    Upper bound: every generator pays back its whole annual payment. Bids are held fixed (see caveat in the report:
-    bidders would add the expected payback to their bids, which moves net cost back towards gross)."""
+    """Payback obligation (Reliability Option) under fixed bids vs endogenous pass-through and IPC cap wedges."""
     rows = []
-    for rule, r in c2.BID_RULES.items():
-        m = pr.Market(r_exist=r)
-        for case in pr.CASES:
-            v_all = pr.target_volume(gaps, case, m)
-            v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
-            for sized, v in (("MVZ high", np.array([v_h])), ("evidence", v_all)):
-                for bids in ("cost", "shaded"):
-                    a = auction(v, m, IPC_BASE, bids)
-                    g = a["stack"].generation.to_numpy()
-                    pay_gen = (a["taken"][:, g] * a["bid"][:, g])            # EUR M per block (GW x kEUR/MW)
-                    for strike in STRIKES:
-                        per_mw = SHORT_HOURS * (HMMCP - strike) / 1e3        # kEUR per MW a year
-                        low = (a["taken"][:, g] * np.minimum(per_mw, a["bid"][:, g])).sum(1)
-                        rows.append(dict(bid_rule=rule, case=case, sized=sized, bids=bids, strike=strike,
-                                         gross=float(a["total"].mean()), generation_payment=float(pay_gen.sum(1).mean()),
-                                         payback_low=float(low.mean()), payback_high=float(pay_gen.sum(1).mean()),
-                                         net_high=float((a["total"] - low).mean()),
-                                         net_low=float((a["total"] - pay_gen.sum(1)).mean()),
-                                         payback_per_mw_kEUR=per_mw))
+    for ro_mode in ("fixed_bids", "endogenous_ipc_exempt", "endogenous_ipc_capped"):
+        for h_infra in (0.0, RO_INFRA_HOURS):
+            for rule, r in c2.BID_RULES.items():
+                m = pr.Market(r_exist=r)
+                for case in pr.CASES:
+                    v_all = pr.target_volume(gaps, case, m)
+                    v_h = float(pr.target_volume(np.zeros(1), case, m)[0])
+                    for sized, v in (("MVZ high", np.array([v_h])), ("evidence", v_all)):
+                        for bids in ("cost", "shaded", "clear"):
+                            for strike in STRIKES:
+                                per_mw = (SHORT_HOURS * (HMMCP - strike) + h_infra * max(RO_INFRA_PRICE - strike, 0.0)) / 1e3
+                                ro_exp = 0.0 if ro_mode == "fixed_bids" else per_mw
+                                a = auction(
+                                    v,
+                                    m,
+                                    IPC_BASE,
+                                    bids,
+                                    mothball=pr.MOTHBALL,
+                                    y1_new_cap_gw=0.0,
+                                    ro_exp=ro_exp,
+                                    ro_mode=ro_mode,
+                                )
+                                g = a["stack"].generation.to_numpy()
+                                pay_gen = a["taken"][:, g] * a["bid"][:, g]
+                                low = (a["taken"][:, g] * np.minimum(per_mw, a["bid"][:, g])).sum(1)
+                                rows.append(dict(
+                                    ro_mode=ro_mode,
+                                    h_infra=h_infra,
+                                    bid_rule=rule,
+                                    case=case,
+                                    sized=sized,
+                                    bids=bids,
+                                    strike=strike,
+                                    gross=float(a["total"].mean()),
+                                    generation_payment=float(pay_gen.sum(1).mean()),
+                                    payback_low=float(low.mean()),
+                                    payback_high=float(pay_gen.sum(1).mean()),
+                                    net_high=float((a["total"] - low).mean()),
+                                    net_low=float((a["total"] - pay_gen.sum(1)).mean()),
+                                    payback_per_mw_kEUR=per_mw,
+                                    ipc_wedge_meur=float(a["ipc_wedge"].mean()),
+                                ))
     return pd.DataFrame(rows)
+
+
+def regulatory_sensitivities(gaps: np.ndarray) -> pd.DataFrame:
+    """Operational and regulatory sensitivities: SDE++, Art. 22 CO2 limits, gas viability, DSR split, VoLL-sloped."""
+    sh = own.owner_shares(True)
+    top_share = float(sh.iloc[0])
+    levers = [
+        ("baseline", dict(), dict()),
+        ("sde_excluded", dict(), dict(sde_excluded=True)),
+        ("art22_half_retiring", dict(), dict(co2_ret_keep=0.5)),
+        ("art22_no_retiring", dict(), dict(co2_ret_keep=0.0)),
+        ("art22_plus_1.2gw_ocgt", dict(), dict(co2_ret_keep=0.0, co2_exist_cut_gw=1.2)),
+        ("gas_viable_no_exit", dict(r_ret=0.50, ret_available=1.0), dict()),
+        ("gas_irreversible_exit", dict(r_ret=0.25, ret_available=0.0), dict()),
+        ("dsr_eraa_split_0.85", dict(derate_source="mvz_dsr_split"), dict()),
+        ("voll_sloped_68.9", dict(pricing="voll_sloped", voll=pr.VOLL), dict()),
+        ("voll_sloped_30.0", dict(pricing="voll_sloped", voll=30_000.0), dict()),
+    ]
+    rows = []
+    for lever, m_kw, a_kw in levers:
+        for rule, r in c2.BID_RULES.items():
+            m = pr.Market(r_exist=r, **m_kw)
+            base_m = pr.Market(r_exist=r)
+            for case in pr.CASES:
+                # Target volume always anchored to base MVZ derating
+                v = pr.target_volume(gaps, case, base_m)
+                v_h = float(pr.target_volume(np.zeros(1), case, base_m)[0])
+                for ipc in IPC_SWEEP:
+                    for bids in ("cost", "shaded", "clear"):
+                        if lever.startswith("voll_sloped"):
+                            s_phys = supply_stack(m, ipc, mothball=pr.MOTHBALL)
+                            gw_sum = float(s_phys["gw"].sum())
+                            m_settle = replace(m, ipc=ipc)
+                            qh_raw, _ = pr.settle(np.array([v_h]), m_settle)
+                            qi_raw, _ = pr.settle(v, m_settle)
+                            qh = np.minimum(qh_raw, gw_sum)
+                            qi = np.minimum(qi_raw, gw_sum)
+                            unserved_h = float(np.maximum(v_h - qh[0], 0.0))
+                            a_h = auction(qh, m, ipc, bids, mothball=pr.MOTHBALL, y1_new_cap_gw=0.0)
+                            a_i = auction(qi, m, ipc, bids, mothball=pr.MOTHBALL, y1_new_cap_gw=0.0)
+                        else:
+                            a_h = auction(np.array([v_h]), m, ipc, bids, mothball=pr.MOTHBALL, y1_new_cap_gw=0.0, **a_kw)
+                            a_i = auction(v, m, ipc, bids, mothball=pr.MOTHBALL, y1_new_cap_gw=0.0, **a_kw)
+                            unserved_h = float(a_h["unserved"][0])
+                        s = a_h["stack"]
+                        exist = float(s["gw"].sum())
+                        top_gw = top_share * float(s.loc[s["gas"], "gw"].sum())
+                        rsi_med = float((exist - top_gw) / v_h)
+                        cost_h = float(a_h["total"][0])
+                        cost_i = float(a_i["total"].mean())
+                        rows.append(dict(
+                            lever=lever,
+                            case=case,
+                            bid_rule=rule,
+                            bids=bids,
+                            ipc=ipc,
+                            cost_mvz_high=cost_h,
+                            cost_evidence=cost_i,
+                            over_cost=cost_h - cost_i,
+                            new_gw_mvz_high=float(a_h["new"][0]),
+                            unserved_gw_mvz_high=unserved_h,
+                            rsi_median=rsi_med,
+                        ))
+    df = pd.DataFrame(rows)
+    keys = ["case", "bid_rule", "bids", "ipc"]
+    base = df[df.lever == "baseline"].set_index(keys).cost_mvz_high
+    df["delta_cost_vs_base"] = df["cost_mvz_high"] - df.join(base, on=keys, rsuffix="_b").cost_mvz_high_b
+    cols = [
+        "lever", "case", "bid_rule", "bids", "ipc",
+        "cost_mvz_high", "cost_evidence", "over_cost",
+        "new_gw_mvz_high", "unserved_gw_mvz_high", "delta_cost_vs_base", "rsi_median",
+    ]
+    return df[cols]
 
 
 def planned_shares() -> pd.DataFrame:
@@ -235,7 +563,7 @@ def planned_shares() -> pd.DataFrame:
 
 def household(cost_tab: pd.DataFrame) -> pd.DataFrame:
     """EUR per household a year (excl. VAT) and device savings under the planned rule and its sensitivities.
-    Device savings scale with the cost: they are taken from src.allocation at the base cost and rescaled."""
+    Filtered to y1_regime == '1yr_non_bankable' and mothball == 0.3 when present."""
     e = pd.read_csv(RESULTS / "allocation_eur_per_archetype.csv")
     base = pd.read_csv(RESULTS / "procurement_cost_split.csv")
     base = base[base.market == "base"].set_index("case").cost_h_meur
@@ -257,6 +585,10 @@ def household(cost_tab: pd.DataFrame) -> pd.DataFrame:
     shares = planned_shares().set_index("rule").household_share
     rows = []
     rng = cost_tab[cost_tab.ipc == IPC_BASE]
+    if "y1_regime" in rng.columns:
+        rng = rng[rng.y1_regime == "1yr_non_bankable"]
+    if "mothball" in rng.columns:
+        rng = rng[rng.mothball == pr.MOTHBALL]
     for case in pr.CASES:
         for (rule, bids), lab in ((("default", "cost"), "low"), (("Belgian-calibrated", "shaded"), "high")):
             r = rng[(rng.case == case) & (rng.bid_rule == rule) & (rng.bids == bids)].iloc[0]
@@ -264,16 +596,30 @@ def household(cost_tab: pd.DataFrame) -> pd.DataFrame:
                 k = lambda col: sum(w * float(dev.loc[(case, ru), col]) for ru, w in parts)
                 renter = (sum(w * float(li.loc[li_rule[ru], "bill_no_flex"]) for ru, w in parts)
                           if case == "coordinated" and all(ru in li_rule for ru, _ in parts) else float("nan"))
-                for sized, cost in (("MVZ high", r.cost_mvz_high), ("evidence", r.cost_evidence)):
+                for sized, cost, unserved, sf_val in (
+                    ("MVZ high", r.cost_mvz_high, r.unserved_gw_mvz_high, r.shortfall_value_mvz_high),
+                    ("evidence", r.cost_evidence, r.unserved_gw_evidence, r.unserved_gw_evidence * pr.SHORT_COST),
+                ):
                     scale = cost / float(base[case])
-                    rows.append(dict(case=case, end=lab, bid_rule=rule, bids=bids, rule=name, sized=sized,
-                                     cost=cost, household_share=float(shares[name]),
-                                     eur_per_household=cost * 1e6 * float(shares[name]) / al.HOUSEHOLDS,
-                                     battery_saving=k("battery") * scale, smart_ev_saving=k("smart_ev") * scale,
-                                     flex_hp_saving=k("flex_hp") * scale,
-                                     renter_bill=renter * cost / li_cost,
-                                     renter_bill_per_kwh=(float(li.loc["R0 per kWh", "bill_no_flex"]) * cost / li_cost
-                                                          if case == "coordinated" else float("nan"))))
+                    rows.append(dict(
+                        case=case,
+                        end=lab,
+                        bid_rule=rule,
+                        bids=bids,
+                        rule=name,
+                        sized=sized,
+                        cost=cost,
+                        unserved_gw=unserved,
+                        shortfall_value=sf_val,
+                        household_share=float(shares[name]),
+                        eur_per_household=cost * 1e6 * float(shares[name]) / al.HOUSEHOLDS,
+                        battery_saving=k("battery") * scale,
+                        smart_ev_saving=k("smart_ev") * scale,
+                        flex_hp_saving=k("flex_hp") * scale,
+                        renter_bill=renter * cost / li_cost,
+                        renter_bill_per_kwh=(float(li.loc["R0 per kWh", "bill_no_flex"]) * cost / li_cost
+                                             if case == "coordinated" else float("nan")),
+                    ))
     d = pd.DataFrame(rows)
     d["renter_shift"] = d.renter_bill - d.renter_bill_per_kwh
     return d
@@ -289,23 +635,39 @@ def main() -> None:
     c["eur_hh_evidence"] = c.cost_evidence * 1e6 * share / al.HOUSEHOLDS
     c["eur_hh_over"] = c.over_cost * 1e6 * share / al.HOUSEHOLDS
     c["eur_hh_over_r3"] = c.over_cost * 1e6 * share_r3 / al.HOUSEHOLDS
-    ref30 = c.set_index(["bid_rule", "case", "bids", "ipc"]).cost_mvz_high
+    ref30 = c.set_index(["y1_regime", "mothball", "bid_rule", "case", "bids", "ipc"]).cost_mvz_high
     c["ipc25_saving_eur_hh"] = [
-        (float(ref30[(r.bid_rule, r.case, r.bids, IPC_BASE)]) - r.cost_mvz_high) * 1e6 * share / al.HOUSEHOLDS
-        for r in c.itertuples()]
+        (float(ref30[(r.y1_regime, r.mothball, r.bid_rule, r.case, r.bids, IPC_BASE)]) - r.cost_mvz_high)
+        * 1e6 * share / al.HOUSEHOLDS
+        for r in c.itertuples()
+    ]
     c["ipc25_saving_eur_hh_r3"] = c.ipc25_saving_eur_hh * share_r3 / share
     c.to_csv(RESULTS / "dd_costs.csv", index=False)
-    pricing(c).to_csv(RESULTS / "dd_pricing.csv", index=False)
-    print(c.round(2).to_string(index=False))
+    p = pricing(c)
+    p_primary = p[(p.y1_regime == "1yr_non_bankable") & (p.mothball == pr.MOTHBALL)]
+    p_primary.to_csv(RESULTS / "dd_pricing.csv", index=False)
+    print(c[(c.y1_regime == "1yr_non_bankable") & (c.mothball == pr.MOTHBALL)].round(2).to_string(index=False))
+
     mp = market_power(gaps)
     mp.to_csv(RESULTS / "dd_market_power.csv", index=False)
-    print(mp[mp.ipc == IPC_BASE].round(3).to_string(index=False))
+    print(mp[(mp.ipc == IPC_BASE) & (mp.mothball == pr.MOTHBALL)].round(3).to_string(index=False))
+
+    xb = cross_border(gaps)
+    xb.to_csv(RESULTS / "dd_cross_border.csv", index=False)
+    print(xb[xb.ipc == IPC_BASE].round(2).to_string(index=False))
+
     pb = payback(gaps)
     pb.to_csv(RESULTS / "dd_payback.csv", index=False)
-    print(pb[pb.strike == STRIKE_BASE].round(1).to_string(index=False))
+    print(pb[(pb.strike == STRIKE_BASE) & (pb.h_infra == RO_INFRA_HOURS)].round(1).to_string(index=False))
+
+    reg = regulatory_sensitivities(gaps)
+    reg.to_csv(RESULTS / "dd_regulatory.csv", index=False)
+    print(reg[reg.ipc == IPC_BASE].round(2).to_string(index=False))
+
     ps = planned_shares()
     ps.to_csv(RESULTS / "dd_household_shares.csv", index=False)
     print(ps.round(4).to_string(index=False))
+
     hh = household(c)
     hh.to_csv(RESULTS / "dd_household.csv", index=False)
     print(hh.round(2).to_string(index=False))

@@ -159,7 +159,7 @@ def fig_queue() -> None:
          ("Flevopolder, Utrecht en Gelderland", 1048, 2035), ("Zeeland", 340, 2035), ("Noord-Brabant", 914, 2036),
          ("Limburg", 1665, 2034), ("Enschede", 200, 2035)],
         columns=["area", "demand_queue_mw", "demand_alleviation_year"]).sort_values("demand_queue_mw")
-    share = dc.sp.DC_SHARE
+    share = dc.DC_SHARE
     fig, ax = plt.subplots(figsize=(7.4, 3.4))
     y = np.arange(len(snap))
     q = snap.demand_queue_mw.to_numpy()
@@ -220,7 +220,7 @@ def fig_method() -> None:
 
 
 def fig_beta() -> None:
-    conc, target = dc.sp.CONCENTRATION, dc.sp.NL_EXIT_SHARE
+    conc, target = dc.CONCENTRATION, dc.NL_EXIT_SHARE
     x = np.linspace(0.001, 0.999, 500)
     fig, ax = plt.subplots(figsize=(7.0, 3.4))
     for p_star, col, ls in ((0.15, SKY, "--"), (0.25, BLUE, "-"), (0.35, SKY, ":")):
@@ -458,12 +458,14 @@ def fig_need() -> None:
 
 
 def fig_supply() -> None:
+    from src import procurement as pr
     s = pd.read_csv(RES / "procurement_supply_curve.csv")
     d = pd.read_csv(RES / "procurement_designs.csv")
     d = d[(d.extra_mw == 0) & (d.market == "pay-as-clear, stepped supply")].set_index("case")
+    cone = pr.net_cone(pr.Market())
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     x = np.r_[0, s.cum_gw.to_numpy(), 20.5]
-    y = np.r_[s.bid.to_numpy(), 60.19, 60.19]
+    y = np.r_[s.bid.to_numpy(), cone, cone]
     ax.step(x, y, where="post", color=INK, lw=1.8)
     for case, col in (("coordinated", BLUE), ("only NL", VERMILLION)):
         vi, vh = d.loc[case, "v_i_p50"], d.loc[case, "v_h_gw"]
@@ -591,6 +593,13 @@ def fig_shares() -> None:
     save(fig, "fig_5_10_shares")
 
 
+def _ref_coord_cost() -> float:
+    cp = pd.read_csv(RES / "v3_cisaf_policies.csv")
+    row = cp[(cp.policy == "Buy MVZ high at T-4 (100%, not compliant)") & (cp.design == "sloped")
+             & (cp.case == "coordinated") & (cp.bid_rule == "default") & cp.t1_new]
+    return float(row.total.iloc[0])
+
+
 def _arch_table(cost: float) -> pd.DataFrame:
     from src import dashboard_model as dm
     dc0 = dm.dc_twh(0)
@@ -599,7 +608,7 @@ def _arch_table(cost: float) -> pd.DataFrame:
 
 
 def fig_archetypes() -> None:
-    t = _arch_table(539.7)
+    t = _arch_table(_ref_coord_cost())
     fig, ax = plt.subplots(figsize=(7.6, 3.6))
     y = np.arange(len(t))
     h = 0.27
@@ -619,7 +628,7 @@ def fig_archetypes() -> None:
 
 
 def fig_levers() -> None:
-    t = _arch_table(539.7)
+    t = _arch_table(_ref_coord_cost())
     lev = {"Smart EV charging": ("+ EV unmanaged", "+ EV smart (avoids 17 to 23 h)"),
            "Flexible heat pump": ("+ heat pump", "+ heat pump, flexible"),
            "Home battery (with PV)": ("+ PV", "+ PV and home battery")}
@@ -664,31 +673,105 @@ def fig_waterfall() -> None:
     save(fig, "fig_5_13_waterfall")
 
 
+def fig_xb_reg() -> None:
+    xb = pd.read_csv(RES / "dd_cross_border.csv")
+    reg = pd.read_csv(RES / "dd_regulatory.csv")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.2, 3.6))
+
+    # Left panel: cross-border regime & MEC sweep (default r=0.5, IPC=30, shaded PAB vs clear)
+    xb30 = xb[(xb.ipc == 30.0) & (xb.bid_rule == "default")]
+    for reg_name, bids, col, ls, lab in (
+        ("OnlyNL_with_XB_relief", "clear", VERMILLION, "--", "Only NL, pay-as-cleared"),
+        ("OnlyNL_with_XB_relief", "shaded", VERMILLION, "-", "Only NL, shaded PAB"),
+        ("Nov18_explicit_Y1_XB", "clear", BLUE, "--", "Nov 18 Y-1 XB (coord.), clear"),
+        ("Nov18_explicit_Y1_XB", "shaded", BLUE, "-", "Nov 18 Y-1 XB (coord.), shaded PAB"),
+    ):
+        s = xb30[(xb30.xb_regime == reg_name) & (xb30.bids == bids)].groupby("mec_gw")["total_social_cost_mvz_high"].mean()
+        if reg_name == "Nov18_explicit_Y1_XB":
+            derog = float(xb30[(xb30.xb_regime == "July_derogation") & (xb30.bids == bids)].total_social_cost_mvz_high.iloc[0])
+            s = pd.concat([pd.Series({0.0: derog}), s]).sort_index()
+        a1.plot(s.index, s.to_numpy(), ls, color=col, lw=2, marker="o", ms=4, label=lab)
+    a1.set_xlabel("Maximum entry capacity MEC (GW)")
+    a1.set_ylabel("Social cost incl. shortfall (EUR M/yr)")
+    a1.set_title("Cross-border relief & Y-1 XB entry", fontsize=9.5, loc="left")
+    a1.set_xticks([0.0, 1.5, 2.5, 3.7])
+    a1.set_ylim(0, 2350)
+    a1.legend(loc="upper right", fontsize=7)
+
+    # Right panel: regulatory levers around coordinated shaded PAB (445.8 M/yr, IPC=30, default)
+    r30 = reg[(reg.case == "coordinated") & (reg.ipc == 30.0) & (reg.bid_rule == "default") & (reg.bids == "shaded")].set_index("lever")
+    from src import procurement as pr
+    short_p = pr.SHORT_COST
+    levs = [
+        ("gas_viable_no_exit", "Closing gas viable (r_ret=0.50)", 0.0),
+        ("sde_excluded", "SDE++ units bid EUR 0", 0.0),
+        ("dsr_eraa_split_0.85", "DSR shedding ERAA 0.85", 0.0),
+        ("voll_sloped_68.9", "VoLL-sloped (68.9 kEUR/MWh)", 0.0),
+        ("voll_sloped_30.0", "VoLL-sloped (30.0 kEUR/MWh)", 0.0),
+        ("art22_no_retiring", "Art. 22: 0% retiring gas (incl. shortfall)", 1.0),
+        ("art22_plus_1.2gw_ocgt", "Art. 22 + 1.2 GW OCGT excl. (incl. shortfall)", 1.0),
+    ]
+    labels, deltas = [], []
+    for key, lab, use_short in levs:
+        d_val = float(r30.loc[key, "delta_cost_vs_base"]) + use_short * float(r30.loc[key, "unserved_gw_mvz_high"]) * short_p
+        labels.append(lab)
+        deltas.append(d_val)
+    y = np.arange(len(labels))
+    cols = [BLUE if v < 0 else VERMILLION for v in deltas]
+    a2.barh(y, deltas, color=cols, height=0.6)
+    a2.axvline(0, color=INK, lw=1.1)
+    for i, v in enumerate(deltas):
+        off = -6 if v < 0 else 6
+        ha = "right" if v < 0 else "left"
+        a2.text(v + off, i, f"{v:+.0f}", va="center", ha=ha, fontsize=7.5)
+    a2.set_yticks(y, labels, fontsize=7.5)
+    a2.invert_yaxis()
+    a2.set_xlim(-180, 480)
+    a2.set_xlabel("Change vs base 446 M (EUR M/yr)")
+    a2.set_title("2029-30 regulatory levers (coord. shaded)", fontsize=9.5, loc="left")
+    a2.grid(axis="y", visible=False)
+    fig.tight_layout()
+    save(fig, "fig_5_14_xb_reg")
+
+
 # ------------------------------------------------------------------ Chapter 7
 def tornado_rows() -> pd.DataFrame:
-    from dataclasses import replace
-
     from src import procurement as pr
-    share = 0.2695
-    hh = 8_474_674
+    dd = pd.read_csv(RES / "dd_costs.csv")
+    reg = pd.read_csv(RES / "dd_regulatory.csv")
+    xb = pd.read_csv(RES / "dd_cross_border.csv")
 
-    def eur(m, s=share):
-        v = pr.target_volume(np.zeros(1), "coordinated", m)
-        return float(pr.settle(v, m)[1][0]) * 1e6 * s / hh
+    dd_base = dd[(dd.y1_regime == "1yr_non_bankable") & (dd.mothball == 0.3) & (dd.case == "coordinated")]
+    base = float(dd_base[(dd_base.bid_rule == "default") & (dd_base.ipc == 30.0) & (dd_base.bids == "shaded")].cost_mvz_high.iloc[0])
 
-    b = pr.Market(pricing="sloped")
-    base = eur(b)
-    g = pd.read_csv(RES / "allocation_group_shares.csv")
-    g = g[g.dc == "P50 draw"].set_index("rule").households
-    rows = [("Energy-market share of existing units (0.25 / 0.75)", eur(replace(b, r_exist=0.25)), eur(replace(b, r_exist=0.75))),
-            ("Closing gas kept (0% / 50%)", eur(replace(b, ret_available=0.0)), eur(replace(b, ret_available=0.5))),
-            ("Closing gas earns nothing in the market", eur(replace(b, r_ret=0.0)), base),
-            ("New OCGT energy rent (0% / 40%)", eur(replace(b, rent_new=0.0)), eur(replace(b, rent_new=0.4))),
-            ("Derating: Elia-style instead of MVZ", eur(replace(b, derate_source="elia")), base),
-            ("Sloped curve width (0.25 / 1 GW)", eur(replace(b, d_a=0.25, d_c=0.25)), eur(replace(b, d_a=1.0, d_c=1.0))),
-            ("Global price cap 1.25 x net CONE", eur(replace(b, cap_factor=1.25)), base),
-            ("R3 window weights (steep / peak only)", eur(b, g["R3 windows steep, large on R2 combined"]),
-             eur(b, g["R3 windows peak only, large on R2 combined"]))]
+    # Systemic EUR M/yr sensitivities around 2029-30 design-direction base (coordinated, shaded PAB, IPC=30, default r=0.5)
+    pab_cost = float(dd_base[(dd_base.bid_rule == "default") & (dd_base.ipc == 30.0) & (dd_base.bids == "cost")].cost_mvz_high.iloc[0])
+    clear_cost = float(dd_base[(dd_base.bid_rule == "default") & (dd_base.ipc == 30.0) & (dd_base.bids == "clear")].cost_mvz_high.iloc[0])
+    ev_cost = float(dd_base[(dd_base.bid_rule == "default") & (dd_base.ipc == 30.0) & (dd_base.bids == "shaded")].cost_evidence.iloc[0])
+    ipc25_cost = float(dd_base[(dd_base.bid_rule == "default") & (dd_base.ipc == 25.0) & (dd_base.bids == "shaded")].cost_mvz_high.iloc[0])
+    be_shaded = float(dd_base[(dd_base.bid_rule == "Belgian-calibrated") & (dd_base.ipc == 30.0) & (dd_base.bids == "shaded")].cost_mvz_high.iloc[0])
+
+    r30 = reg[(reg.case == "coordinated") & (reg.ipc == 30.0) & (reg.bid_rule == "default") & (reg.bids == "shaded")].set_index("lever")
+    viable = float(r30.loc["gas_viable_no_exit", "cost_mvz_high"])
+    art22_noret = float(r30.loc["art22_no_retiring", "cost_mvz_high"]) + float(r30.loc["art22_no_retiring", "unserved_gw_mvz_high"]) * pr.SHORT_COST
+    sde_ex = float(r30.loc["sde_excluded", "cost_mvz_high"])
+    voll30 = float(r30.loc["voll_sloped_30.0", "cost_mvz_high"])
+    dsr85 = float(r30.loc["dsr_eraa_split_0.85", "cost_mvz_high"])
+
+    xb_nov18 = float(xb[(xb.xb_regime == "Nov18_explicit_Y1_XB") & (xb.mec_gw == 3.7) & (xb.ipc == 30.0)
+                        & (xb.bid_rule == "default") & (xb.bids == "shaded")].cost_mvz_high.mean())
+
+    rows = [
+        ("Pricing & bid shading (cost PAB / pay-as-clear)", pab_cost, clear_cost),
+        ("Closing gas viable (r_ret=0.5) / Art. 22 0% ret. (social)", viable, art22_noret),
+        ("Sizing Y-1 volume to evidence vs MVZ high", ev_cost, base),
+        ("Explicit Y-1 cross-border entry (MEC 0 / 3.7 GW)", base, xb_nov18),
+        ("Intermediate price cap IPC (25 / 30 kEUR/MW)", ipc25_cost, base),
+        ("SDE++ support exclusion (Waste & RES bid EUR 0)", sde_ex, base),
+        ("VoLL-sloped demand curve (vertical / 30 kEUR/MWh)", base, voll30),
+        ("Bid rule under shaded PAB (r = 0.50 / 0.28)", base, be_shaded),
+        ("DSR ERAA 0.85 split vs MVZ blended ratio", dsr85, base),
+    ]
     df = pd.DataFrame(rows, columns=["assumption", "a", "b"])
     df["lo"], df["hi"] = df[["a", "b"]].min(axis=1), df[["a", "b"]].max(axis=1)
     df["base"] = base
@@ -699,23 +782,197 @@ def fig_tornado() -> None:
     df = tornado_rows()
     df.round(2).to_csv(OUT / "tornado_values.csv", index=False)
     base = float(df.base.iloc[0])
-    fig, ax = plt.subplots(figsize=(7.6, 3.6))
+    fig, ax = plt.subplots(figsize=(7.8, 3.8))
     y = np.arange(len(df))
     ax.barh(y, df.hi - base, left=base, color=VERMILLION, height=0.55)
     ax.barh(y, df.lo - base, left=base, color=BLUE, height=0.55)
     for i, (lo, hi) in enumerate(zip(df.lo, df.hi)):
-        if lo < base - 0.05:
-            ax.text(lo - 0.3, i, f"{lo:.1f}", va="center", ha="right", fontsize=8)
-        if hi > base + 0.05:
-            ax.text(hi + 0.3, i, f"{hi:.1f}", va="center", fontsize=8)
+        if lo < base - 1.0:
+            ax.text(lo - 4, i, f"{lo:,.0f}", va="center", ha="right", fontsize=8)
+        if hi > base + 1.0:
+            ax.text(hi + 4, i, f"{hi:,.0f}", va="center", fontsize=8)
     ax.axvline(base, color=INK, lw=1.2)
-    ax.text(base, len(df) - 0.35, f"default {base:.1f}", ha="center", fontsize=8.5)
+    ax.text(base, len(df) - 0.3, f"shaded PAB base {base:,.0f}", ha="center", fontsize=8.5)
     ax.set_yticks(y)
     ax.set_yticklabels(df.assumption, fontsize=8)
-    ax.set_xlabel("EUR per household per year (coordinated, R3, excluding VAT)")
-    ax.set_xlim(5, 34)
+    ax.set_xlabel("Systemic annual cost (EUR M per year, coordinated 2029-30 Y-1, IPC 30, default r = 0.5)")
+    ax.set_xlim(175, 600)
     ax.grid(axis="y", visible=False)
     save(fig, "fig_7_1_tornado")
+
+
+# ------------------------------------------------------------------ Checkpoint 3 & Brief figures
+RULE_COL = {"default": BLUE, "Belgian-calibrated": ORANGE}
+RULE_LAB = {"default": "Default bid rule (r = 0.5)", "Belgian-calibrated": "Belgian-calibrated (r = 0.28)"}
+VERM_FILL = (213 / 255, 94 / 255, 0, 0.16)
+
+
+def c1() -> None:
+    d = pd.read_csv(RES / "v3_c3_reservation.csv")
+    d = d[(d.e == 0) & (d.design == "sloped") & (d.case == "coordinated")].set_index("bid_rule")
+    d["remainder"] = d.saving - d.over_forecast_pf - d.segmentation      # = -(C_2 - PF_2)
+    parts = [("over_forecast_pf", "Over-forecast (bias)", VERMILLION), ("segmentation", "Two auctions (segmentation)", SKY),
+             ("remainder", "Remainder (buying under uncertainty)", GREY)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    rules = ["default", "Belgian-calibrated"]
+    for i, rule in enumerate(rules):
+        left_pos, left_neg = 0.0, 0.0
+        for col, lab, c in parts:
+            v = float(d.loc[rule, col])
+            if v >= 0:
+                ax.barh(i, v, left=left_pos, color=c, height=0.5, edgecolor="white", linewidth=2, label=lab if i == 0 else None)
+                left_pos += v
+            else:
+                ax.barh(i, v, left=left_neg, color=c, height=0.5, edgecolor="white", linewidth=2, label=lab if i == 0 else None)
+                left_neg += v
+        ax.annotate(f"saving {d.loc[rule, 'saving']:.0f}", (left_pos, i), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=9, color=INK)
+    ax.set_yticks(range(len(rules)), [RULE_LAB[r] for r in rules])
+    ax.invert_yaxis()
+    ax.set_xlabel("EUR M per year, coordinated case, sloped design")
+    ax.set_xlim(0, 270)
+    ax.legend(loc="lower right", fontsize=8.5)
+    save(fig, "fig_cp3_c1_value_of_information")
+
+
+def c2() -> None:
+    d = pd.read_csv(RES / "v3_c2_firmness.csv")
+    d = d[(d.design == "sloped") & (d.case == "coordinated")]
+    nl = chr(10)
+    pick = [("V1 bring your own firmness", 1.0, "V1 own firm capacity" + nl + "(all new sites)"),
+            ("V2 adequacy-only interruptible contract (proposal)", 1.0,
+             "V2 interruptible contract" + nl + "(proposal, all new sites)"),
+            ("V3 existing backup counts", 0.5, "V3 existing backup" + nl + "(0.5 GW derated)")]
+    bars = [("consumer_saving_cisaf", "Consumer cost saving", GREEN), ("dc_cost", "Cost borne by data centres", VERMILLION),
+            ("system_saving_cisaf", "System resource cost saving", BLUE)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    w = 0.26
+    for i, (v, lvl, lab) in enumerate(pick):
+        s = d[(d.variant == v) & (d.level == lvl)].set_index("bid_rule")
+        for j, (col, blab, c) in enumerate(bars):
+            lo, hi = sorted([float(s.loc["default", col]), float(s.loc["Belgian-calibrated", col])])
+            x = i + (j - 1) * w
+            ax.bar(x, hi, w, color=c, alpha=0.5 if hi != lo else 1.0, label=blab if i == 0 else None)
+            ax.bar(x, lo, w, color=c)
+            txt = f"{lo:.0f}" if round(lo) == round(hi) else f"{lo:.0f} to {hi:.0f}"
+            ax.annotate(txt, (x, hi), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    ax.set_xticks(range(len(pick)), [p[2] for p in pick], fontsize=8.5)
+    ax.set_ylabel("EUR M per year")
+    ax.set_title("Against the CISAF-compliant baseline, coordinated case, both bid-rule ends (light = range)", fontsize=9, loc="left")
+    ax.legend(loc="upper right", fontsize=8)
+    ax.set_ylim(0, 62)
+    save(fig, "fig_cp3_c2_firmness")
+
+
+def c3() -> None:
+    d = pd.read_csv(RES / "v3_c3_reservation.csv")
+    d = d[(d.design == "sloped") & (d.case == "coordinated")].sort_values("e")
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    for rule, g in d.groupby("bid_rule"):
+        ax.plot(g.e * 100, g.over_cost, "-o", color=RULE_COL[rule], lw=2, ms=6, label=RULE_LAB[rule])
+        for x, y in zip(g.e * 100, g.over_cost):
+            ax.annotate(f"{y:.0f}", (x, y), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8.5)
+    ax.axvline(57, color=GREY, lw=1, ls="--")
+    ax.annotate("AEP Ohio: 57% of\nrequested MW left", (57, 120), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.axvline(-42, color=GREY, lw=1, ls=":")
+    ax.annotate("Counterpoint: forecast\nrises (85% / 60%)", (-42, 120), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.set_xlabel("Share of the queued new-site MW behind MVZ high that leaves (%)")
+    ax.set_ylabel("Over-forecast cost (EUR M per year)")
+    ax.set_ylim(0, 240)
+    ax.legend(loc="lower left", fontsize=8.5)
+    save(fig, "fig_cp3_c3_reservation")
+
+
+def c4() -> None:
+    d = pd.read_csv(RES / "v3_c4_scans.csv")
+    d = d[d.scan == "demand scale"]
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    ax.plot(d.dc_2030_p50, d.share_coord_need * 100, "-o", color=BLUE, lw=2, ms=5, label="Coordinated need returns")
+    ax.plot(d.dc_2030_p50, d.share_reach_mvz_high * 100, "-s", color=VERMILLION, lw=2, ms=5, label="Demand reaches MVZ high (20.0 TWh)")
+    bt = pd.read_csv(RES / "v3_backtest_corrected.csv")
+    x_bt = float(bt[bt.correction == "mean"].dc_2030_p50.iat[0])
+    ax.axvline(x_bt, color=GREY, lw=1, ls="--")
+    ax.annotate(f"Back-test-corrected\nmedian {x_bt:.1f} TWh", (x_bt, 92), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    x0 = float(d.dc_2030_p50.iat[0])
+    ax.axvline(x0, color=GREY, lw=1, ls=":")
+    ax.annotate(f"Model median\n{x0:.1f} TWh", (x0, 70), xytext=(4, 0), textcoords="offset points", fontsize=8.5)
+    ax.set_xlabel("Median data-centre use in 2030 (TWh), all draws scaled together")
+    ax.set_ylabel("Share of draws (%)")
+    ax.set_ylim(0, 105)
+    ax.legend(loc="center right", fontsize=8.5)
+    save(fig, "fig_cp3_c4_flip_demand")
+
+
+def cisaf() -> None:
+    """Compliant policies against the reference: T-4 and T-1 cost at the default bid rule, Belgian-calibrated total
+    as a marker."""
+    d = pd.read_csv(RES / "v3_cisaf_policies.csv")
+    d = d[(d.design == "sloped") & d.t1_new]
+    names = [("Buy MVZ high at T-4 (100%, not compliant)", "Reference: 100% at T-4" + chr(10) + "(not compliant)"),
+             ("MVZ high target, 90.0% at T-4, top-up to MVZ high", "Baseline: 90% at T-4," + chr(10) + "top-up to MVZ high"),
+             ("MVZ high target, 90.0% at T-4, top-up to the evidence", "90% at T-4," + chr(10) + "top-up to the evidence"),
+             ("Best compliant T-4 share, top-up to the evidence", "Best share in the band," + chr(10) + "top-up to the evidence")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.7), sharey=True)
+    for ax, case in zip(axes, ("coordinated", "only NL")):
+        g = d[d.case == case]
+        y = np.arange(len(names))
+        for i, (pol, _) in enumerate(names):
+            a = g[(g.policy == pol) & (g.bid_rule == "default")].iloc[0]
+            b = g[(g.policy == pol) & (g.bid_rule == "Belgian-calibrated")].iloc[0]
+            ax.barh(i, a.t4_cost, color=BLUE, height=0.55, label="T-4 cost (default bids)" if i == 0 else None)
+            ax.barh(i, a.t1_cost, left=a.t4_cost, color=SKY, height=0.55, edgecolor="white", linewidth=2,
+                    label="T-1 cost (default bids)" if i == 0 else None)
+            ax.plot(b.total, i, "D", color=ORANGE, ms=7, markeredgecolor="white",
+                    label="Total, Belgian-calibrated bids" if i == 0 else None)
+            txt = f"{a.total:,.0f}" if round(a.total) == round(b.total) else f"{a.total:,.0f} to {b.total:,.0f}"
+            ax.annotate(txt, (max(a.total, b.total), i), xytext=(8, 0), textcoords="offset points", va="center",
+                        fontsize=8, color=INK)
+        ax.set_yticks(y, [n[1] for n in names], fontsize=8)
+        ax.set_title("Coordinated" if case == "coordinated" else "Only NL", fontsize=9.5, loc="left")
+        ax.set_xlabel("Expected cost (EUR M per year)")
+        ax.set_xlim(0, 1450)
+        ax.grid(axis="y", visible=False)
+    axes[0].invert_yaxis()
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    save(fig, "fig_5_9_cisaf")
+
+
+def trigger() -> None:
+    """The CBS trigger for the brief: CBS 2018 to 2025, model fan, back-test-corrected band, trigger band, MVZ high."""
+    from src.backtest_demand import CBS_GWH
+    fan = pd.read_csv(RES / "dash_dc_fan.csv")
+    fan = fan[(fan.view == "visible") & (fan.year <= 2030)]
+    paths = pd.read_csv(RES / "dash_mvz_paths.csv")
+    hi = paths[(paths.scenario == "high") & (paths.year <= 2030)]
+    trig = pd.read_csv(RES / "v3_cbs_trigger.csv")
+    t = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share").cbs_trigger_twh
+    lo_t, hi_t = float(t.loc[0.25]), float(t.loc[0.0])
+    bt = pd.read_csv(RES / "v3_backtest_corrected.csv").set_index("correction").loc["mean"]
+    c10, c50, c90 = (float(bt[f"dc_2030_p{k}"]) for k in (10, 50, 90))
+    fig, ax = plt.subplots(figsize=(7.4, 3.3))
+    ax.fill_between([2029, 2030.7], lo_t, hi_t, color=VERM_FILL, lw=0, zorder=0)
+    ax.annotate("", xy=(2029, (lo_t + hi_t) / 2), xytext=(2024.5, (lo_t + hi_t) / 2),
+                arrowprops=dict(arrowstyle="->", color=VERMILLION, lw=1))
+    ax.text(2018.1, (lo_t + hi_t) / 2, f"2030 trigger: the Dutch need returns above {lo_t:.1f} (ICT 25%)"
+            + chr(10) + f"to {hi_t:.1f} TWh (ICT 0%) in TenneT's coordinated run", va="center", ha="left", fontsize=8,
+            color=VERMILLION)
+    ax.fill_between(fan.year, fan.p10, fan.p90, color=SKY, alpha=0.35, lw=0, label="Model P10 to P90")
+    ax.plot(fan.year, fan.p50, color=BLUE, lw=2.2, label="Model P50 (visible routes)")
+    ax.errorbar([2030.25], [c50], yerr=[[c50 - c10], [c90 - c50]], fmt="D", color=BLUE, mfc="white", ms=6,
+                elinewidth=5, ecolor=SKY, capsize=0, label="Back-test-corrected 2030," + chr(10) + "P50 and P10 to P90")
+    ax.plot(hi.year, hi.twh, ":", marker="^", color=MVZ_HIGH, ms=6, lw=1.2,
+            label="MVZ high growth on the CBS 2025 base" + chr(10) + "(published 2028 and 2030, lines between)")
+    ys = sorted(y for y in CBS_GWH if 2018 <= y <= 2025)
+    ax.plot(ys, [CBS_GWH[y] / 1000 for y in ys], "o", color=INK, ms=5, label="CBS measured")
+    ax.set_xlim(2017.6, 2030.7)
+    ax.set_ylim(0, 21.5)
+    ax.set_xticks(range(2018, 2031, 2))
+    ax.set_ylabel("Data-centre use (TWh a year)")
+    ax.legend(loc="upper left", fontsize=7.5, ncol=2, columnspacing=1.2)
+    fig.tight_layout()
+    save(fig, "fig_brief_trigger")
 
 
 def main() -> None:
@@ -732,6 +989,7 @@ def main() -> None:
     fig_archetypes()
     fig_levers()
     fig_waterfall()
+    fig_xb_reg()
     fig_tornado()
     fig_mvz_paths()
     fig_timeline()
@@ -744,6 +1002,12 @@ def main() -> None:
     fig_identity()
     fig_split_schematic()
     fig_single_node()
+    c1()
+    c2()
+    c3()
+    c4()
+    cisaf()
+    trigger()
 
 
 if __name__ == "__main__":

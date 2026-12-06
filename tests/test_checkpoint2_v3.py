@@ -47,3 +47,17 @@ def test_plant_list_shares_sum_to_one_and_have_sources():
     for inc in (True, False):
         assert t1.owner_shares(inc).sum() == pytest.approx(1.0)
     assert all(src for *_, src in t1.PLANTS)
+
+
+def test_cost_vertical_uses_canonical_supply_stack():
+    assert not hasattr(c2, "_stack")
+    if not pr.MVZ_CAPACITY.exists():
+        pytest.skip("local mvz2026_capacity.csv missing")
+    m = pr.Market(r_exist=c2.R_BELGIAN)
+    # In coordinated at P50 (~13.9 GW), Gas units above 25 kEUR/MW are marginal under r=0.28,
+    # so cost_based exemption allows them to clear above 25 while closing_only caps them at 25.
+    v = pr.target_volume(np.array([0.8]), "coordinated", m)
+    c_closing = float(c2.cost_vertical(v, m, 25.0, "exempt", exemption="closing_only")[0])
+    c_cost_based = float(c2.cost_vertical(v, m, 25.0, "exempt", exemption="cost_based")[0])
+    assert c_cost_based > c_closing
+    assert c_closing == pytest.approx(float(v[0] * 25.0))

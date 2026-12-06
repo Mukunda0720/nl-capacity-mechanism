@@ -45,3 +45,14 @@ def test_identity_flow_based_and_ntc():
     assert df.max_abs_diff_flow.max() < 1e-7
     assert df.max_abs_diff_u.max() < 1e-7
     assert df.eens_c_not_firm.sum() > df.eens_b.sum()          # the identity needs perfect firmness
+
+
+def test_r2_trimmed_helpers_and_inlined_dc_constants():
+    from src import adequacy as aq
+    from src import headline as hl
+    assert not hasattr(aq, "required_ocgt")
+    assert not hasattr(aq, "required_battery4h")
+    assert not hasattr(hl, "flex_savings")
+    assert not hasattr(hl, "connection_sweep")
+    assert hasattr(dc, "DC_SHARE") and hasattr(dc, "CONCENTRATION") and hasattr(dc, "NL_EXIT_SHARE")
+    assert not hasattr(dc, "sp")

@@ -40,7 +40,7 @@ pr.supply_curve = lru_cache(maxsize=None)(lambda m: _curve(m))
 def t4_stage(target: np.ndarray, m: pr.Market) -> tuple[np.ndarray, np.ndarray]:
     """Cleared T-4 volume (GW) and cost (EUR M) for T-4 target volumes, under the market's pricing design."""
     target = np.atleast_1d(np.asarray(target, float))
-    if m.pricing == "sloped":
+    if m.pricing in ("sloped", "voll_sloped"):
         return pr.settle(target, m)
     return target, target * pr.clear(target, m)[0]
 

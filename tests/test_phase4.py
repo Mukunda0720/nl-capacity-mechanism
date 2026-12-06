@@ -147,3 +147,23 @@ def test_combined_lolp_hits_target():
     comb = rng.normal(100_000, 8_000, (4, 2000))
     w = sc.combined_lolp(comb, target=10.0, sigma=1700.0)
     assert w.sum() / 4 == pytest.approx(10.0, rel=1e-3)
+
+
+def test_voll_sloped_demand_and_t4_stage():
+    m_sl = pr.Market(pricing="sloped")
+    m_v69 = pr.Market(pricing="voll_sloped", voll=pr.VOLL)
+    m_v30 = pr.Market(pricing="voll_sloped", voll=30_000.0)
+    assert pr.demand_widths(m_sl) == (0.5, 0.5)
+    assert pr.demand_widths(m_v30)[1] > pr.demand_widths(m_v69)[1] > 0.5
+
+    v = np.array([13.0, 14.8, 17.5])
+    q1, c1 = pr.settle(v, m_v69)
+    q2, c2 = rv.t4_stage(v, m_v69)
+    assert np.allclose(q1, q2)
+    assert np.allclose(c1, c2)
+
+    import pandas as pd
+    dr = pd.read_csv(pr.RESULTS / "procurement_designs.csv")
+    markets = set(dr["market"].unique())
+    assert "pay-as-clear, VoLL-sloped (68.9 kEUR/MWh)" in markets
+    assert "pay-as-clear, VoLL-sloped (30.0 kEUR/MWh)" in markets

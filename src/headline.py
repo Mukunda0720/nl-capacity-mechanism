@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from src import allocation as al
@@ -48,46 +47,10 @@ def headline() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def connection_sweep() -> pd.DataFrame:
-    """EUR per household (main rule) per connection level and pricing design. TenneT buys for MVZ high in all rows.
-    The data-centre group carries the P50 draw plus the extra MW."""
-    d = pd.read_csv(RESULTS / "procurement_designs.csv")
-    draws = pd.read_csv(RESULTS / "volume_draws_dy2029_30.csv.gz")
-    dc0 = pr.vol.MVZ_REF_2025 + (float(draws.dc_twh.median()) - pr.vol.CBS_2025_TWH)
-    rows = []
-    for extra, grp in d.groupby("extra_mw"):
-        s = al.household_share(dc0 + extra * 8.76 / 1000, MAIN_RULE)
-        per = lambda c: c * 1e6 * s / al.HOUSEHOLDS
-        for _, r in grp.iterrows():
-            rows.append(dict(extra_mw=extra, design=r.market, case=r.case, household_share=s,
-                             eur_buy_mvz_high=per(r.cost_h_meur), eur_own_need_p50=per(r.cost_i_p50),
-                             over_forecast_eur=per(r.over_cost_mean), price_share=r.price_share))
-    return pd.DataFrame(rows)
-
-
-def flex_savings() -> pd.DataFrame:
-    e = pd.read_csv(RESULTS / "allocation_eur_per_archetype.csv")
-    e = e[e.rule.isin(RULES)].pivot_table(index=["case", "rule"], columns="archetype", values="eur")
-    out = pd.DataFrame(index=e.index)
-    out["EV: smart vs unmanaged"] = e["+ EV unmanaged"] - e["+ EV smart (avoids 17 to 23 h)"]
-    out["HP: flexible vs not"] = e["+ heat pump"] - e["+ heat pump, flexible"]
-    out["battery: PV+battery vs PV"] = e["+ PV"] - e["+ PV and home battery"]
-    out["ranking"] = np.where(out["battery: PV+battery vs PV"] > out["EV: smart vs unmanaged"],
-                              "battery saves more", "smart EV saves more")
-    return out.reset_index()
-
-
 def main() -> None:
     h = headline()
     h.to_csv(RESULTS / "headline.csv", index=False)
-    f = flex_savings()
-    f.to_csv(RESULTS / "headline_flex_savings.csv", index=False)
     print(h.round(2).to_string(index=False))
-    print(f.round(2).to_string(index=False))
-    c = connection_sweep()
-    c.to_csv(RESULTS / "headline_connection_sweep.csv", index=False)
-    print(c[c.design.isin(["pay-as-clear, stepped supply", "pay-as-bid", "pay-as-clear, sloped demand"])].round(2)
-          .to_string(index=False))
 
 
 if __name__ == "__main__":

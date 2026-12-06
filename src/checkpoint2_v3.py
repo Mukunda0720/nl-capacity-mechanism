@@ -75,26 +75,24 @@ def bid_range(gaps: np.ndarray) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ 2. cap with an exemption for closing units
-def _stack(m: pr.Market) -> pd.DataFrame:
-    s = pr.supply_curve(replace(m, ipc=None)).copy()
-    s["exempt"] = s.block == "Retiring gas kept"
-    return s
-
-
-def cost_vertical(v: np.ndarray, m: pr.Market, ipc: float | None, mode: str) -> np.ndarray:
+def cost_vertical(v: np.ndarray, m: pr.Market, ipc: float | None, mode: str,
+                  exemption: str = "closing_only") -> np.ndarray:
     """Cost (EUR M) of a vertical-demand auction for volumes v (GW derated).
 
+    exemption: 'closing_only' (only Retiring gas kept exempt, default for T-4 sensitivity) or
+               'cost_based' (July 2026 HLD: any unit with cost bid > ipc exempt).
     mode 'none'    cap applies to every existing bid, pay-as-clear (as in src.procurement with ipc)
-         'exempt'  closing units are exempt from the cap and stay in the pay-as-clear auction: their bid can set
-                   the price for everyone
-         'hybrid'  closing units are exempt and paid their own bid, outside the clearing price. Capped units are
+         'exempt'  exempt units stay in the pay-as-clear auction: their bid can set the price for everyone
+         'hybrid'  exempt units are paid their own bid, outside the clearing price. Capped units are
                    paid the highest accepted capped bid, or net-CONE if new build is needed. New build is paid net-CONE.
          'hybrid_nc' as hybrid, but the exempt units, paid as bid and needed as a group, bid up to net-CONE (the
                    price of the alternative, new build). The lower bound of the hybrid's saving.
     """
-    s = _stack(m)
+    from src import design_direction as dd
+    eff_ex = "none" if mode == "none" else exemption
+    s = dd.supply_stack(m, ipc, exemption=eff_ex, mothball=0.0)
     nc = pr.net_cone(m)
-    capped = s.bid if ipc is None else np.where(s.exempt & (mode != "none"), s.bid, np.minimum(s.bid, ipc))
+    capped = s.bid.to_numpy() if ipc is None else np.minimum(s.bid.to_numpy(), s.cap.to_numpy())
     s = s.assign(eff=capped).sort_values("eff", kind="stable").reset_index(drop=True)
     cum = s.gw.cumsum().to_numpy()
     out = []

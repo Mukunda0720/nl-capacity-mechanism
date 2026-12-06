@@ -237,37 +237,20 @@ def required_firm(s: System, import_mw: float, dc_mw: float | None = None, targe
     return hi
 
 
-def required_ocgt(s: System, import_mw: float, dc_mw: float, lo=-8000.0, hi=25000.0, tol=10.0) -> float:
-    """New OCGT nameplate MW (two-state outages) to reach LOLE 4 h."""
-    r0 = residual(s, import_mw, dc_mw=dc_mw)
-    a = ocgt_availability(s.year)
-    f = lambda x: metrics(dispatch(r0 - x * a if x >= 0 else r0 - x, s))["lole"]
-    while hi - lo > tol:
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if f(mid) > LOLE_STANDARD else (lo, mid)
-    return hi
-
-
-def required_battery4h(s: System, import_mw: float, dc_mw: float, lo=0.0, hi=40000.0, tol=20.0) -> float:
-    """New 4-hour battery MW (on top of MVZ batteries) to reach LOLE 4 h; nan if 0 MW already meets it."""
-    r0 = residual(s, import_mw, dc_mw=dc_mw)
-    f = lambda x: metrics(dispatch(r0, s, extra_batt_mw=x))["lole"]
-    if f(lo) <= LOLE_STANDARD:
-        return float("nan")
-    while hi - lo > tol:
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if f(mid) > LOLE_STANDARD else (lo, mid)
-    return hi
-
-
-# ------------------------------------------------------------------ Phase 3 checkpoint: calibration diagnostics
 def response_curve(year: int, import_mw: float, added=(-1500, -1000, -500, 0, 250, 500, 1000, 2000, 3700)) -> pd.DataFrame:
     s = mvz_system(year, "high")
     return pd.DataFrame([dict(year=year, added_firm_mw=f, **run(s, import_mw, add_firm_mw=f)) for f in added])
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import sys
+    args = sys.argv[1:] if argv is None else argv
     RESULTS.mkdir(exist_ok=True)
+    if "--all-years" not in args:
+        curve = response_curve(2030, 3050.0)
+        curve.to_csv(RESULTS / "adequacy_response_curve.csv", index=False)
+        print(curve.round(2).to_string(index=False))
+        return
     tg = mvz_targets().set_index(["year", "scenario"])
     rows, curves = [], []
     for y in YEARS:

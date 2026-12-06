@@ -35,6 +35,8 @@ RESULTS = ROOT / "results"
 VOLL = 68_887.0                    # SOURCED: EUR/MWh, ACM 2022 (Ecorys/SEO), cited by Guidehouse/Frontier Jan 2026
 LOLE_STD = 4.0                     # SOURCED: Dutch reliability standard, h/yr
 SHORT_COST = LOLE_STD * VOLL / 1e3  # kEUR per MW short per year: marginal EENS per MW ~ LOLE at the standard
+K_EXP = float(np.log(10.8 / 4.0) / 3.7)  # DERIVED: TenneT coupled LOLE slope (GW^-1), MVZ 2030 high 10.8 -> 4.0 h over 3.7 GW
+DSR_SHED_DERATE = 0.85             # WORKING: ERAA-aligned availability for dedicated industrial DSR shedding
 BE_Y4_2029 = (4689.57, 27.33)      # SOURCED: Elia Y-4 2029-30 auction report, MW derated, kEUR/MW/yr
 BE_Y1_2026 = (4555.56, 14.01)      # SOURCED: Elia Y-1 2026-27 auction report
 CABINET_RANGE = (300.0, 600.0)     # SOURCED: MEUR/yr, Kamerbrief 19 June 2026
@@ -53,14 +55,15 @@ class Market:
     r_ret: float = 0.25         # WORKING: same, for units the MVZ expects to close
     ret_available: float = 1.0  # WORKING: share of the 3.4 GW retiring gas that can be kept by a contract
     rent_new: float = 0.15      # WORKING: share of new-OCGT gross CONE earned in the energy market
-    derate_source: str = "mvz"  # "mvz" in-shortage contributions, or "elia" (gas 1-FOR, batteries 0.32)
-    pricing: str = "clear"      # "clear" pay-as-clear, vertical demand | "bid" pay-as-bid | "sloped" pay-as-clear,
-                                # Belgian-style sloped demand curve. The Dutch rule is not decided.
+    derate_source: str = "mvz"  # "mvz" in-shortage, "mvz_dsr_split" (DSR shed 0.85), or "elia" (gas 1-FOR, batt 0.32)
+    pricing: str = "clear"      # "clear" pay-as-clear vertical | "bid" pay-as-bid | "sloped" fixed-width sloped |
+                                # "voll_sloped" VoLL-derived sloped demand curve.
     ipc: float | None = None    # cap on existing units' bids, kEUR/MW/yr (Belgian intermediate price cap idea). Sweep
     cap_factor: float = 1.5     # SOURCED range 1.25-1.5: global price cap = net-CONE x factor (Guidehouse/Frontier 2026)
     d_a: float = 0.5            # WORKING: GW below target where the sloped demand curve reaches the global cap (point A)
     d_c: float = 0.5            # WORKING: GW above target where the sloped demand curve reaches zero (point C)
     capex_scale: float = 1.0    # SENSITIVITY: multiplier on the ERAA 2025 new-OCGT investment cost (1.3 and 1.5 swept)
+    voll: float = VOLL          # SOURCED: EUR/MWh value of lost load used by "voll_sloped" demand curve
 
 
 def gross_cone(capex_scale: float = 1.0) -> float:
@@ -73,14 +76,26 @@ def net_cone(m: Market) -> float:
     return gross_cone(m.capex_scale) * (1 - m.rent_new) / (1 - OCGT_FOR)
 
 
+def demand_widths(m: Market) -> tuple[float, float]:
+    """Sloped demand curve widths (d_a, d_c) in GW around target volume."""
+    if m.pricing == "voll_sloped":
+        d_c = net_cone(m) / (K_EXP * LOLE_STD * (m.voll / 1000.0))
+        d_a = (m.cap_factor - 1.0) * d_c
+        return float(d_a), float(d_c)
+    return float(m.d_a), float(m.d_c)
+
+
 def deratings(source: str = "mvz", year: int = 2030) -> dict[str, float]:
     """Share of installed capacity that counts as firm.
 
     mvz: the MVZ 2026 average contribution during Dutch shortages (figure 4-6 data), per technology, linear between
-    2028 and 2035 (the only two years published). elia: 1 - forced outage rate, batteries 0.32 (4 h, Elia 2025).
+    2028 and 2035 (the only two years published). mvz_dsr_split: MVZ deratings except DSR shedding set to
+    DSR_SHED_DERATE (0.85, ERAA-aligned) with shifting kept implicit. elia: 1 - FOR, batteries 0.32 (4 h, Elia 2025).
     """
     if source == "elia":
         return dict(Gas=1 - 0.055, Nuclear=1 - 0.03, Other=1 - 0.064, Battery=0.32, DSR=1.0)
+    if source not in ("mvz", "mvz_dsr_split"):
+        raise ValueError(f"Unknown derate_source: {source!r}")
     firm = pd.read_csv(PROCESSED / "mvz2026_firm_capacity.csv")
     cap = pd.read_csv(PROCESSED / "mvz2026_capacity.csv")
     inst = lambda y, kinds, techs=None: cap[(cap.year == y) & cap.kind.isin(kinds) &
@@ -95,6 +110,8 @@ def deratings(source: str = "mvz", year: int = 2030) -> dict[str, float]:
         s = {y: firm[(firm.year == y) & (firm.sector == ftech)].firm_gw.sum() / inst(y, kinds, techs) for y in (2028, 2035)}
         out[name] = s[2028] + (s[2035] - s[2028]) * (year - 2028) / 7
     out["Nuclear"] = 1.0
+    if source == "mvz_dsr_split":
+        out["DSR"] = DSR_SHED_DERATE
     return out
 
 
@@ -105,7 +122,7 @@ MVZ_CAPACITY = PROCESSED / "mvz2026_capacity.csv"
 def _saved_curve(m: Market) -> pd.DataFrame:
     """Fallback for the public dashboard: the base curve saved by the pipeline, with only the cap applied.
     The TenneT extracts are not redistributed, so other Market settings need the full pipeline."""
-    base = Market(pricing=m.pricing, ipc=m.ipc, cap_factor=m.cap_factor, d_a=m.d_a, d_c=m.d_c)
+    base = Market(pricing=m.pricing, ipc=m.ipc, cap_factor=m.cap_factor, d_a=m.d_a, d_c=m.d_c, voll=m.voll)
     if m != base:
         raise FileNotFoundError("Market sweeps need data/processed/mvz2026_*.csv. Run python -m src.io.extract_mvz.")
     df = pd.read_csv(BASE_CURVE)[["block", "gw", "bid"]]
@@ -173,16 +190,18 @@ def load_gaps() -> np.ndarray:
 
 
 def target_volume(gap: np.ndarray, case: str, m: Market) -> np.ndarray:
-    return e_exist(m) + CASES[case] - gap
+    base_m = replace(m, derate_source="mvz") if m.derate_source == "mvz_dsr_split" else m
+    return e_exist(base_m) + CASES[case] - gap
 
 
 def _demand_price(q: np.ndarray, v: np.ndarray, m: Market) -> np.ndarray:
     """Belgian-style sloped demand: global cap up to point A (v - d_a), down to net-CONE at the target v (point B),
     down to zero at point C (v + d_c)."""
     nc, cap = net_cone(m), net_cone(m) * m.cap_factor
-    return np.where(q <= v - m.d_a, cap,
-                    np.where(q <= v, cap + (nc - cap) * (q - v + m.d_a) / m.d_a,
-                             np.maximum(nc * (1 - (q - v) / m.d_c), 0.0)))
+    d_a, d_c = demand_widths(m)
+    return np.where(q <= v - d_a, cap,
+                    np.where(q <= v, cap + (nc - cap) * (q - v + d_a) / d_a,
+                             np.maximum(nc * (1 - (q - v) / d_c), 0.0)))
 
 
 def _supply_price(q: np.ndarray, m: Market) -> np.ndarray:
@@ -207,8 +226,9 @@ def settle(v: np.ndarray, m: Market) -> tuple[np.ndarray, np.ndarray]:
         return v, v * clear(v, m)[0]
     if m.pricing == "bid":
         return v, _bid_cost(v, m)
+    d_a, d_c = demand_widths(m)
     step = 0.002
-    grid = np.arange(-m.d_a - 0.2, m.d_c + step, step)
+    grid = np.arange(-d_a - 0.2, d_c + step, step)
     q = np.maximum(v[:, None] + grid[None, :], 0.0)
     ok = _demand_price(q, v[:, None], m) >= _supply_price(q, m) - 1e-9
     last = ok.shape[1] - 1 - np.argmax(ok[:, ::-1], axis=1)
@@ -350,7 +370,11 @@ DESIGNS: list[tuple[str, Market]] = [
     (f"{name}{'' if ipc is None else f', existing capped at {ipc:.0f}'}", Market(pricing=pr, ipc=ipc))
     for pr, name in (("clear", "pay-as-clear, stepped supply"), ("bid", "pay-as-bid"),
                      ("sloped", "pay-as-clear, sloped demand"))
-    for ipc in (None, 25.0, 30.0)]
+    for ipc in (None, 25.0, 30.0)
+] + [
+    ("pay-as-clear, VoLL-sloped (68.9 kEUR/MWh)", Market(pricing="voll_sloped", voll=VOLL)),
+    ("pay-as-clear, VoLL-sloped (30.0 kEUR/MWh)", Market(pricing="voll_sloped", voll=30_000.0)),
+]
 
 
 def design_runs(gaps: np.ndarray) -> pd.DataFrame:
