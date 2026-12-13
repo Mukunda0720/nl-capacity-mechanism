@@ -61,6 +61,7 @@ numbers), **working** (no public value, swept).
 | ERAA 2025 other data | …/ERAA_2025_OtherData.zip | outages | **NL gas forced outage rate 5.9–6.2%**, coal 8%, nuclear 3% |
 | ERAA 2025 demand data (442 MB) | …/ERAA_2025_DemandData.zip | hourly demand shape, 36 climate years | see section 7 |
 | ERAA 2025 NTCs | …/ERAA_2025_NTCs.zip | import cap sanity check | |
+| JAO Core Publication Tool API (`maxNetPos`, `netPos`, `shadowPrices`) | https://publicationtool.jao.eu/core/api | public keyless API | empirical 2024–2026 winter NL Core Flow-Based import headroom (`-minNL`) & binding CNECs (`src/jao_fbmc_check.py` → `results/jao_fbmc_*.csv`) | 2,928 winter hours; stressed NL-import P10–P50: 3.21–4.49 GW; >=2.5 GW in 97.2% of stressed NL-import hours, >=3.7 GW in 77.4% |
 | ACER Decision 06/2026 Annex Ib | acer.europa.eu | input assumptions | |
 
 ## 6. Households and allocation

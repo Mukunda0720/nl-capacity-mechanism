@@ -358,6 +358,89 @@ def _y1_late2026_section(case: str) -> None:
             "Delta vs derog. (EUR M)": st.column_config.NumberColumn(format="%+.0f"),
         })
 
+        if (ui.RES / "jao_fbmc_summary.csv").exists():
+            st.divider()
+            st.markdown("#### Empirical Core Flow-Based cross-check (JAO, 2024–2026 winters)")
+            st.caption(
+                "Tests whether 2.5 to 3.7 GW of NL import headroom is empirically available inside the live Core "
+                "Flow-Based domain (`-minNL`) during winter stress and Dunkelflaute hours, rather than assuming static NTCs."
+            )
+            jf_sum = ui.csv("jao_fbmc_summary.csv")
+            st_row = jf_sum[jf_sum["slice"] == "NL net importing & stressed"].iloc[0]
+            all_st = jf_sum[jf_sum["slice"] == "Stressed (shadowPrice >= 50 EUR/MWh)"].iloc[0]
+            ui.metrics([
+                (
+                    "Stressed NL max import (P10–P50)",
+                    f"{float(st_row.p10_gw):.2f} to {float(st_row.p50_gw):.2f} GW",
+                    f"Across {int(st_row.n_hours):,} stressed hours when NL was net importing (mean {float(st_row.mean_gw):.2f} GW).",
+                ),
+                (
+                    "Stressed hours >= 2.5 GW MEC",
+                    f"{float(st_row.share_ge_2_5_gw) * 100:.1f}%",
+                    f"{float(all_st.share_ge_2_5_gw) * 100:.1f}% across all {int(all_st.n_hours):,} stressed winter hours (2.5 GW removes the Only-NL shortfall).",
+                ),
+                (
+                    "Stressed hours >= 3.7 GW MEC",
+                    f"{float(st_row.share_ge_3_7_gw) * 100:.1f}%",
+                    f"{float(all_st.share_ge_3_7_gw) * 100:.1f}% across all stressed winter hours (65.1% in Winter 2025-26 stressed hours).",
+                ),
+            ])
+            fig_j = go.Figure()
+            fig_j.add_trace(go.Bar(
+                y=jf_sum["slice"],
+                x=jf_sum["p50_gw"] - jf_sum["p10_gw"],
+                base=jf_sum["p10_gw"],
+                orientation="h",
+                name="P10 to P50 NL max import (GW)",
+                marker_color=ui.SKY,
+                opacity=0.65,
+                customdata=np.c_[jf_sum["p10_gw"], jf_sum["p50_gw"], jf_sum["share_ge_2_5_gw"] * 100, jf_sum["share_ge_3_7_gw"] * 100, jf_sum["n_hours"]],
+                hovertemplate=(
+                    "<b>%{y}</b> (n=%{customdata[4]:.0f} h)<br>"
+                    "P10–P50 max import: %{customdata[0]:.2f} – %{customdata[1]:.2f} GW<br>"
+                    "Hours >= 2.5 GW: %{customdata[2]:.1f}% | >= 3.7 GW: %{customdata[3]:.1f}%<extra></extra>"
+                ),
+            ))
+            fig_j.add_trace(go.Scatter(
+                y=jf_sum["slice"],
+                x=jf_sum["p50_gw"],
+                mode="markers+text",
+                name="Median (P50)",
+                marker=dict(color=ui.BLUE, size=9),
+                text=[f"{v:.2f} GW" for v in jf_sum["p50_gw"]],
+                textposition="middle right",
+                cliponaxis=False,
+                hoverinfo="skip",
+            ))
+            fig_j.add_vline(x=2.5, line=dict(color=ui.GREEN, width=1.8, dash="dash"),
+                            annotation_text="2.5 GW (Only-NL gap = 0)", annotation_position="top")
+            fig_j.add_vline(x=3.7, line=dict(color=ui.VERMILLION, width=1.8, dash="dot"),
+                            annotation_text="3.7 GW (MVZ shortage import)", annotation_position="bottom right")
+            fig_j.update_yaxes(autorange="reversed")
+            fig_j.update_xaxes(title_text="Empirical NL Core FBMC max import headroom, -minNL (GW)",
+                               range=[0, max(float(jf_sum["p50_gw"].max()) * 1.18, 11.5)])
+            ui.hero(
+                fig_j,
+                "Empirical Core FBMC supports 2.5 GW in 97–99% of stressed winter hours, while 3.7 GW binds in ~23–35%",
+                "P10 to P50 range of NL Core Flow-Based maximum import headroom across 2,928 winter hours (2024–2026). "
+                "Caveat: reflects today's grid and Core commercial domain, not 2030 reinforcements or ACER's CRM MEC methodology.",
+                "JAO Core Publication Tool API (maxNetPos, netPos, shadowPrices), results/jao_fbmc_summary.csv",
+                height=390,
+                legend=True,
+            )
+            if (ui.RES / "jao_fbmc_binding_cnecs.csv").exists():
+                cnecs = ui.csv("jao_fbmc_binding_cnecs.csv").rename(columns={
+                    "tso": "TSO", "cnec_name": "Binding CNEC", "binding_hours": "Binding hours",
+                    "mean_shadow_price": "Mean shadow price (EUR/MWh)", "max_shadow_price": "Max shadow price (EUR/MWh)",
+                    "mean_nl_max_import_gw": "Mean NL max import (GW)",
+                })
+                with st.expander("Top binding Core CNECs during stressed NL import hours"):
+                    st.dataframe(cnecs, hide_index=True, width="stretch", column_config={
+                        "Mean shadow price (EUR/MWh)": st.column_config.NumberColumn(format="%.1f"),
+                        "Max shadow price (EUR/MWh)": st.column_config.NumberColumn(format="%.1f"),
+                        "Mean NL max import (GW)": st.column_config.NumberColumn(format="%.2f"),
+                    })
+
     with t_reg:
         reg = ui.dd_regulatory(case=case, ipc=ipc, bid_rule=bid_rule).copy()
         reg = reg[reg.bids == bids].copy()

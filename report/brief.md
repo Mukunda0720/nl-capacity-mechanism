@@ -1,29 +1,37 @@
 ---
 title: "Data-centre demand and the Dutch capacity mechanism"
 subtitle: "A two-page brief for market design"
-author: "Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. Public data only."
+author: "Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft) · December 2026 · Public data only"
 documentclass: article
 classoption: [10pt, a4paper]
-geometry: "margin=1.7cm"
-linestretch: 1.0
+geometry: "margin=1.65cm"
+linestretch: 1.05
 colorlinks: true
-urlcolor: blue
+urlcolor: tudelftnavy
+linkcolor: tudelftnavy
 header-includes:
+  - \usepackage{xcolor}
+  - \definecolor{tudelftcyan}{HTML}{00A6D6}
+  - \definecolor{tudelftnavy}{HTML}{0C2340}
+  - \definecolor{slatebg}{HTML}{F3F7FA}
+  - \usepackage{microtype}
+  - \usepackage{booktabs}
   - \usepackage{graphicx}
   - \usepackage{float}
   - \usepackage{caption}
   - \captionsetup{font=small,labelfont=bf}
   - \usepackage{titling}
-  - \setlength{\droptitle}{-2.2cm}
-  - \pretitle{\begin{center}\Large\bfseries}
-  - \posttitle{\end{center}\vspace{-0.6em}}
-  - \preauthor{\begin{center}\small}
-  - \postauthor{\end{center}\vspace{-1.2em}}
+  - \setlength{\droptitle}{-2.3cm}
+  - \pretitle{\begin{center}\Large\bfseries\color{tudelftnavy}}
+  - \posttitle{\end{center}\vspace{0.15em}}
+  - \preauthor{\begin{center}\small\color{black!75}}
+  - \postauthor{\end{center}\vspace{0.1em}\noindent{\color{tudelftcyan}\rule{\textwidth}{1.2pt}}\vspace{-0.4em}}
   - \predate{}
   - \postdate{}
   - \usepackage{etoolbox}
   - \AtBeginEnvironment{longtable}{\small}
-  - \setlength{\parskip}{0.35em}
+  - \renewcommand{\arraystretch}{1.18}
+  - \setlength{\parskip}{0.32em}
   - \setlength{\parindent}{0pt}
 ---
 
@@ -36,7 +44,7 @@ header-includes:
 **3. The pricing rule, like for like (Range).** Pay-as-bid is the published design direction (TenneT, 6 July 2026), with an intermediate price cap (IPC) for existing units and an exemption above it. Pay-as-cleared is the CISAF fast-track design and the position argued by Energie-Nederland at TenneT's 18 November 2026 sounding board (design notes due 31 March 2027). Both columns below use the same volumes, all bought at Y-1, symmetric 30% mothballing (16.40 GW domestic stack), IPC of 30 kEUR/MW/yr, cost-based exemption above it, and vertical demand.
 
 | EUR M a year | Pay-as-bid (published design direction) | Pay-as-cleared (CISAF fast track, Energie-Nederland) |
-|:----------------------------------------|:------------------------------------|:--------|
+|:--------------------------------------------|:---------------------------|:---------------------------|
 | Coordinated, bought for MVZ high | 224 to 450 | 514 |
 | Only NL (1-yr Y-1 auction / incl. EUR 452 M shortfall) | 280 to 506 (732 to 958) | 1,481 (1,932) |
 | Saving from sizing Y-1 to evidence, coordinated | **25 to 128** | **56 to 196** |
@@ -45,7 +53,7 @@ header-includes:
 
 *Rent multiplier (s/(s+f)), VoLL, and payback.* Crossing the closing-gas step under pay-as-clear makes 85.7% (EUR 162 M of EUR 189 M) of over-forecast cost pure rent transfer (5.98:1 per EUR 1 of capacity). Physical capacity passes as insurance (6.5x-7.1x) at ACM's 68.9 kEUR/MWh VoLL, whereas consumer cost sits at 0.93x-1.02x and drops to 0.40x-0.45x at 30 kEUR/MWh peer-EU VoLL. Removing systematic bias (EUR 189 M/yr) outweighs stochastic spread (EUR 1.8 M/yr) by ~100x. Endogenous reliability-option pass-through restores cost-based net cost to EUR 224 to 317 M, whereas blocking pass-through at the IPC leaves an uncompensated EUR 156 to 243 M missing-money wedge.
 
-*Market power and cross-border Y-1 entry (Conditional).* Buying 100% at Y-1 makes the largest owner (RWE, or EP Netherlands on confirmed plants) pivotal in every draw; the IPC caps its mark-up at EUR 16 to 53 M above cost-based bids (vs 91 to 201 without IPC), whereas evidence-sized T-1 under Y-4/Y-1 cuts pivotal draws to at most 8%. TenneT's 18 Nov explicit Y-1 cross-border proposal (MEC up to 3.7 GW) adds EUR 52 to 129 M in the coordinated case while eliminating the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW.
+*Market power and cross-border Y-1 entry (Conditional).* Buying 100% at Y-1 makes the largest owner (RWE, or EP Netherlands on confirmed plants) pivotal in every draw; the IPC caps its mark-up at EUR 16 to 53 M above cost-based bids (vs 91 to 201 without IPC), whereas evidence-sized T-1 under Y-4/Y-1 cuts pivotal draws to at most 8%. TenneT's 18 Nov explicit Y-1 cross-border proposal (MEC up to 3.7 GW) adds EUR 52 to 129 M in the coordinated case while eliminating the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW. An empirical check of 2,928 winter hours in JAO Core Flow-Based Market Coupling (2024–2026) confirms at least 2.5 GW of NL import headroom in 97–99% of stressed hours (P10–P50: 3.21–4.49 GW when NL imports, with TenneT's Meeden phase-shifter PST MEE 2 among the top binding border elements), whereas 3.7 GW tightens in 23–35% of stressed hours.
 
 **4. Policy options for data-centre load (Exploratory).** Tested on later delivery years (75% to 90% at Y-4, from 2032-33). *Own firm capacity*, as Ireland's CRU requires, cuts consumer cost by EUR 40 to 47 M against the compliant baseline because TenneT stops buying for forecast load (data centres bear EUR 12 M). Against a top-up sized to the evidence, it saves only EUR 2 to 12 M of system cost while coordinated need is zero, or cuts consumer cost by EUR 7 to 16 M and changes system cost by EUR +8 to -1 M when the ICT share and back-test correction return the need. *The time-duration-linked transport right* (Staatscourant 2024, 23594) curtails up to ~1,310 hours/yr (break-even EUR 46 per MWh), so it is no adequacy product. *An adequacy-only interruptible contract*, curtailed ~4 scarcity hours/yr, breaks even at EUR 13,800 to 14,700/MWh and is currently missing. *A queue charge* (Spain) cleans the queue but moves over-forecast cost by only EUR 21 M. Counting backup gensets needs a permit change under Bal article 4.54.
 

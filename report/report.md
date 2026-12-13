@@ -5,27 +5,48 @@ author: "Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft)"
 date: "December 2026"
 documentclass: report
 classoption: [11pt, a4paper, oneside]
-geometry: "margin=2.5cm"
+geometry: "top=2.5cm, bottom=2.5cm, left=2.6cm, right=2.4cm, headheight=14pt"
 linestretch: 1.15
 numbersections: true
 toc-depth: 2
 colorlinks: true
-linkcolor: blue
-urlcolor: blue
+linkcolor: tudelftnavy
+urlcolor: tudelftnavy
+citecolor: tudelftnavy
 header-includes:
-  - \usepackage{amsmath}
-  - \usepackage{graphicx}
-  - \usepackage{xurl}
-  - \usepackage{etoolbox}
-  - \AtBeginEnvironment{longtable}{\small}
-  - \usepackage{float}
-  - \usepackage{placeins}
-  - \usepackage{caption}
-  - \captionsetup{font=small,labelfont=bf,width=0.95\textwidth}
-  - \usepackage{titlesec}
-  - \titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter}{0.8em}{}
-  - \titlespacing*{\chapter}{0pt}{-10pt}{18pt}
-  - \renewcommand{\arraystretch}{1.15}
+  - |
+    ```{=latex}
+    \usepackage{xcolor}
+    \definecolor{tudelftcyan}{HTML}{00A6D6}
+    \definecolor{tudelftnavy}{HTML}{0C2340}
+    \usepackage{microtype}
+    \usepackage{booktabs}
+    \usepackage{amsmath}
+    \usepackage{graphicx}
+    \usepackage{xurl}
+    \usepackage{etoolbox}
+    \AtBeginEnvironment{longtable}{\small}
+    \usepackage{float}
+    \usepackage{placeins}
+    \usepackage{caption}
+    \captionsetup{font=small,labelfont=bf,width=0.95\textwidth}
+    \usepackage{titlesec}
+    \titleformat{\chapter}[hang]{\normalfont\huge\bfseries\color{tudelftnavy}}{\color{tudelftcyan}\thechapter}{0.8em}{}[\vspace{4pt}{\color{tudelftcyan}\titlerule[0.8pt]}]
+    \titlespacing*{\chapter}{0pt}{-12pt}{18pt}
+    \titleformat{\section}{\normalfont\Large\bfseries\color{tudelftnavy}}{\thesection}{0.7em}{}
+    \titleformat{\subsection}{\normalfont\large\bfseries\color{tudelftnavy}}{\thesubsection}{0.6em}{}
+    \usepackage{fancyhdr}
+    \pagestyle{fancy}
+    \fancyhf{}
+    \fancyhead[L]{\small\color{black!65}\nouppercase{\leftmark}}
+    \fancyhead[R]{\small\color{black!65}Dutch Capacity Mechanism --- Public Study}
+    \fancyfoot[C]{\small\color{black!70}\thepage}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \renewcommand{\headrule}{\hbox to\headwidth{\color{tudelftcyan!70}\leaders\hrule height \headrulewidth\hfill}}
+    \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{black!70}\thepage}\renewcommand{\headrulewidth}{0pt}}
+    \renewcommand{\arraystretch}{1.18}
+    \setlength{\parskip}{0.35em}
+    ```
 ---
 
 \begin{center}
@@ -66,7 +87,7 @@ Most of the pay-as-bid range comes from the shading assumption. In the coordinat
 4. *Policy options for data-centre load (Exploratory).* We test these on the design for later delivery years, from 2032-33, when the main auction buys 75% to 90% at Y-4 (the compliant baseline). Requiring new data centres to bring their own firm capacity, as Ireland's CRU now does, lowers consumer cost by EUR 40 to 47 M against the compliant baseline, mostly because TenneT stops buying for forecast load. Data centres bear EUR 12 M. Against a top-up already sized to the evidence, own firm capacity saves only EUR 2 to 12 M of system cost, because the coordinated need is zero on our model up to the trigger. That changes if the ICT share and the back-test correction bring the need back. It then cuts consumer cost by EUR 7 to 16 M and changes system cost by EUR +8 to -1 M, so it roughly breaks even (Section \ref{policy-options-for-data-centre-load-rq2}). The existing time-duration-linked transport right is a congestion product with up to about 1,310 curtailed hours a year. Its break-even value of lost computing is EUR 46 per MWh, so it is no adequacy product. An adequacy-only interruptible contract would be curtailed about 4 hours a year, with a break-even of EUR 13,800 to 14,700 per MWh. It does not exist in the Netherlands today and is our proposal. A charge on queue holders, as in Spain, cleans the queue but barely changes the over-forecast cost, by EUR 21 M at an Ohio-level exit, because the auction is sized on MVZ, not on the queue.
 5. *Who pays (Range).* The planned rule puts at least 90% of the cost on consumption in the scarcest 1% to 5% of hours. With no price series for 2029-30, we put that 90% on the loss-of-load weight of the combined region (R2 combined) as the closest proxy, and the rest per kWh. Households use 23% of electricity but would pay 32% under this rule, 27% to 29% if the 90% falls on the literal top 100 or top 500 combined hours, and 27% if small users pay through ACM's tariff windows. Under the design direction the average household pays EUR 8.4 to 16.8 in the coordinated case (EUR 19.2 under pay-as-cleared), and EUR 10.4 to 18.9 under pay-as-bid and EUR 55.2 under pay-as-cleared in the only-NL auction (plus EUR 16.9 of unserved shortfall value, or EUR 40.5 clear under a multi-year backstop). The rule moves an all-electric renter's bill by EUR 4.4 to 8.8 against a charge per kWh. A home battery saves its owner EUR 3.1 to 6.3 and smart EV charging EUR 2.3 to 4.6, so the planned rule is a usable signal for household flexibility. If small users pay through the ACM windows instead, smart charging earns EUR 0.1 to 0.2.
 
-**What it means (systemic affordability and regulatory stakes).** Dividing capacity-market totals by 8.47 million households turns major market-design choices into single-digit euros per year (`EUR 0.9 to 4.8` for sizing, `EUR 2.4 to 10.8` for pricing), creating a "coffee-money trap" that obscures systemic risks just as ACM's 2027 network tariffs rise by roughly `+20%` (`~EUR 89/yr` electricity, `~EUR 140/yr` combined with gas; ACM, 2026b). Five systemic metrics give TenneT sharper leverage: (1) **Inframarginal rent containment:** under `coordinated` pay-as-clear (`default`), `85.7%` (`EUR 162 M` of `EUR 189 M/yr`) of over-forecast cost is pure transfer (`c`), or `EUR 6.0` of rent per `EUR 1` of extra firm capacity (`5.98:1`), while the 2029-30 pricing, shading, and IPC stake (`EUR 64 to 290 M/yr`) dwarfs stochastic demand uncertainty (`EUR 1.8 M/yr`). (2) **Actuarial insurance and VoLL reset:** physical insurance (`a + b`) returns `6.5x to 7.1x` at ACM's `68.9 kEUR/MWh` VoLL, whereas consumer cost (`a + b + c`) sits at `0.93x to 1.02x` and drops underwater (`0.40x to 0.45x`) at peer-EU VoLL (`30 kEUR/MWh`), a critical sensitivity given ACM's 3 November 2026 new national VoLL study. (3) **Unilateral EU leakage (`+EUR 966 M/yr` auction / `+EUR 1,418 M/yr` social under 1-year Y-1, `+EUR 572 M/yr` with multi-year backstop):** `Only NL` nearly triples pay-as-cleared auction cost (`EUR 514 M` to `EUR 1,481 M`) unless cross-border relief of at least `2.5 GW` removes the `1.64 GW` shortfall, while evidence-sized T-1 top-ups cut later Y-4/Y-1 pivotal-supplier draws from `20-80%` to `<=8%`. (4) **Value of Information:** `89.2%` (`EUR 189 M/yr`) of coordinated two-stage savings comes from eliminating systematic forecast bias versus `0.86%` (`EUR 1.8 M/yr`) from stochastic demand uncertainty. (5) **Cost-causation and state-aid collision:** flat data-centre load lowers their scarcity share (`7.9%` to `6.7%`) while shifting cost onto households (`23.3%` to `31.6%`) and SMEs (`37.1%` under `R3`), and departing from CISAF Annex I (pay-as-bid, 100% Y-1, cost-justified IPC exemption) risks a 24-month CEEAG Section 4.8 review alongside the October 2026 EC consultation challenge to Dutch gas unprofitability (where viable closing gas cuts shaded cost by `EUR 103 M/yr` while premature Article 22 exit creates a `0.4 to 1.6 GW` shortfall).
+**What it means (systemic affordability and regulatory stakes).** Dividing capacity-market totals by 8.47 million households turns major market-design choices into single-digit euros per year (EUR 0.9 to 4.8 for sizing, EUR 2.4 to 10.8 for pricing), creating a "coffee-money trap" that obscures systemic risks just as ACM's 2027 network tariffs rise by roughly +20% (~EUR 89/yr electricity, ~EUR 140/yr combined with gas; ACM, 2026b). Five systemic metrics give TenneT sharper leverage: (1) **Inframarginal rent containment:** under coordinated pay-as-clear (default), 85.7% (EUR 162 M of EUR 189 M/yr) of over-forecast cost is pure transfer (c), or EUR 6.0 of rent per EUR 1 of extra firm capacity (5.98:1), while the 2029-30 pricing, shading, and IPC stake (EUR 64 to 290 M/yr) dwarfs stochastic demand uncertainty (EUR 1.8 M/yr). (2) **Actuarial insurance and VoLL reset:** physical insurance (a + b) returns 6.5x to 7.1x at ACM's 68.9 kEUR/MWh VoLL, whereas consumer cost (a + b + c) sits at 0.93x to 1.02x and drops underwater (0.40x to 0.45x) at peer-EU VoLL (30 kEUR/MWh), a critical sensitivity given ACM's 3 November 2026 new national VoLL study. (3) **Unilateral EU leakage (+EUR 966 M/yr auction / +EUR 1,418 M/yr social under 1-year Y-1, +EUR 572 M/yr with multi-year backstop):** Only NL nearly triples pay-as-cleared auction cost (EUR 514 M to EUR 1,481 M) unless cross-border relief of at least 2.5 GW removes the 1.64 GW shortfall, while evidence-sized T-1 top-ups cut later Y-4/Y-1 pivotal-supplier draws from 20-80% to <=8%. (4) **Value of Information:** 89.2% (EUR 189 M/yr) of coordinated two-stage savings comes from eliminating systematic forecast bias versus 0.86% (EUR 1.8 M/yr) from stochastic demand uncertainty. (5) **Cost-causation and state-aid collision:** flat data-centre load lowers their scarcity share (7.9% to 6.7%) while shifting cost onto households (23.3% to 31.6%) and SMEs (37.1% under R3), and departing from CISAF Annex I (pay-as-bid, 100% Y-1, cost-justified IPC exemption) risks a 24-month CEEAG Section 4.8 review alongside the October 2026 EC consultation challenge to Dutch gas unprofitability (where viable closing gas cuts shaded cost by EUR 103 M/yr while premature Article 22 exit creates a 0.4 to 1.6 GW shortfall).
 
 **Questions the analysis raises.** How far would bids under pay-as-bid move towards the clearing price, which decides how much the pricing rule matters? How close is CBS data-centre use to the trigger of about 10.8 to 13.7 TWh each year? Which run sizes the first volume? The only-NL run drives auction cost to EUR 280 to 506 M under pay-as-bid (with EUR 452 M unserved shortfall) and EUR 1,481 M under pay-as-cleared. Could the Y-1 volume for 2029-30 be sized to the evidence rather than to MVZ high? Where will the IPC be set, now that it bounds both shaded bids and market power while the whole volume is bought at Y-1? How will explicit Y-1 cross-border entry, Article 22 CO2 limits, and endogenous payback pass-through be handled? Would an adequacy-only interruptible contract be an option before data centres are asked for their own firm capacity? Would published connection lead times outside the congested areas make MVZ low testable? Will small users pay on the scarcest hours or through the ACM windows?
 
@@ -888,7 +909,19 @@ Table: Payback obligation on generation at a strike of 500 EUR/MWh, capped at ea
 
 Holding bids fixed makes a payback look like a free discount (net cost EUR 23 to 201 M at zero infra-cap hours, or EUR 6 to 107 M with 6.8 infra-cap hours). Once bidders pass expected payback through and prove missing money above the IPC (`endogenous_ipc_exempt`), net cost under cost-based pay-as-bid converges identically back to the no-payback gross baseline (EUR 224.1 M default, EUR 316.6 M Belgian), while gross payments climb to EUR 473 to 660 M under pay-as-bid and EUR 781 to 881 M under pay-as-cleared. Blocking pass-through at the IPC (`endogenous_ipc_capped`) keeps gross outlays down only by leaving an uncompensated missing-money wedge of **EUR 73 to 160 M a year (`h_infra = 0`) to EUR 156 to 243 M a year (`h_infra = 6.8`)** in the coordinated case (EUR 196 to 283 M in only NL), pushing thermal capacity below cost recovery. The RO therefore functions as a consumer hedge against scarcity price spikes rather than an expected cost reduction.
 
-**Cross-border participation and November 18 shift.** *Tier: Exploratory.* We model both the July 2026 derogation and TenneT's 18 November 2026 shift toward explicit Y-1 cross-border entry across maximum entry capacities (`MEC` of 1.5, 2.5, and 3.7 GW) and Belgian benchmark prices (`14.01 to 25.39 kEUR/MW/yr`, `results/dd_cross_border.csv` and Figure \ref{fig:xbreg}, left). Grossing up demand under EU Regulation 2019/943 Article 26 (`Nov18_explicit_Y1_XB`, `V = 14.80 + MEC`) raises coordinated auction outlay at `MEC = 3.7 GW` by **+EUR 52 to 94 M/yr** (cost-based pay-as-bid), **+EUR 111 M/yr** (shaded, IPC 30), and **+EUR 129 M/yr** (pay-as-cleared, EUR 643 M vs. 514 M). Under an un-grossed only-NL requirement (`OnlyNL_with_XB_relief`), admitting foreign Y-1 capacity eliminates the 1.64 GW shortfall completely once `MEC >= 2.5 GW`, dropping total social cost from EUR 1,932 M to **EUR 627 M (`MEC = 2.5 GW`) and EUR 418 to 458 M (`MEC = 3.7 GW`)** under pay-as-cleared (saving EUR 1,305 to 1,514 M/yr) and raising median RSI from 0.70 to 0.84 to 0.91. In later Y-4/Y-1 auctions under CISAF Annex I footnote 6 (`results/v3_cisaf_xb.csv`), capping Y-4 at `max(0, 0.90 - MEC/V_H)` gives a 75.0% Y-4 / 25.0% Y-1 split at `MEC = 2.22 GW` (matching TenneT's 18 November default) and removes all T-1 new build in only NL, saving EUR 192 to 277 M/yr on the sloped curve.
+**Cross-border participation and November 18 shift.** *Tier: Exploratory.* We model both the July 2026 derogation and TenneT's 18 November 2026 shift toward explicit Y-1 cross-border entry across maximum entry capacities (MEC of 1.5, 2.5, and 3.7 GW) and Belgian benchmark prices (14.01 to 25.39 kEUR/MW/yr, `results/dd_cross_border.csv` and Figure \ref{fig:xbreg}, left). Grossing up demand under EU Regulation 2019/943 Article 26 (`Nov18_explicit_Y1_XB`, V = 14.80 + MEC) raises coordinated auction outlay at MEC = 3.7 GW by **+EUR 52 to 94 M/yr** (cost-based pay-as-bid), **+EUR 111 M/yr** (shaded, IPC 30), and **+EUR 129 M/yr** (pay-as-cleared, EUR 643 M vs. 514 M). Under an un-grossed only-NL requirement (`OnlyNL_with_XB_relief`), admitting foreign Y-1 capacity eliminates the 1.64 GW shortfall completely once MEC >= 2.5 GW, dropping total social cost from EUR 1,932 M to **EUR 627 M (MEC = 2.5 GW) and EUR 418 to 458 M (MEC = 3.7 GW)** under pay-as-cleared (saving EUR 1,305 to 1,514 M/yr) and raising median RSI from 0.70 to 0.84 to 0.91. In later Y-4/Y-1 auctions under CISAF Annex I footnote 6 (`results/v3_cisaf_xb.csv`), capping Y-4 at max(0, 0.90 - MEC/V_H) gives a 75.0% Y-4 / 25.0% Y-1 split at MEC = 2.22 GW (matching TenneT's 18 November default) and removes all T-1 new build in only NL, saving EUR 192 to 277 M/yr on the sloped curve.
+
+**Empirical Core Flow-Based cross-check (JAO, 2024–2026 winters).** *Tier: Conditional (current grid).* To test whether 2.5 to 3.7 GW of NL import headroom is empirically deliverable under Flow-Based Market Coupling when neighbouring markets are tight, we query 2,928 peak-winter hours (Nov–Jan 2024–25, Dec–Jan 2025–26, and Nov–Dec 2026) from the JAO Core Publication Tool API (`maxNetPos`, `netPos`, and `shadowPrices`; `src/jao_fbmc_check.py`, Joint Allocation Office, 2026). Using the Core sign convention (`max_import_gw = -minNL / 1000`), Table \ref{tab:jao_fbmc} shows that **2.5 GW** of NL import headroom is available in **97.2% to 98.5%** of stressed winter hours (and 100% during the Nov/Dec 2024 Dunkelflaute and Jan 2025 cold spell), whereas **3.7 GW** tightens in **23% to 35%** of stressed hours (dropping to 65.1% in Winter 2025–26). Among binding Core CNECs during stressed NL import hours, TenneT's Meeden phase-shifting transformer (`PST MEE 2`) ranks third overall (48 binding hours, mean shadow price EUR 158.5/MWh, max EUR 409.2/MWh, mean NL max import 4.09 GW), alongside French (`Rte`) and German (`TennetGmbh`, `50Hertz`) constraints. Caveat: historical 2024–2026 Core FBMC reflects today's grid and commercial domain rather than 2030 reinforcements or ACER's official CRM MEC methodology.
+
+| Winter slice (JAO Core FBMC, 2024–2026) | Hours | P10 max import (GW) | Median (GW) | >= 2.5 GW | >= 3.7 GW |
+|---|---:|---:|---:|---:|---:|
+| All winter hours (2024–2026) | 2,928 | 3.21 | 5.20 | 98.7% | 76.9% |
+| Stressed (shadow price >= 50 EUR/MWh) | 2,397 | 3.15 | 4.88 | 98.5% | 73.9% |
+| NL net importing & stressed | 318 | 3.21 | 4.49 | 97.2% | 77.4% |
+| Dec 2024 Dunkelflaute (Dec 10–14) | 120 | 3.61 | 5.12 | 100.0% | 85.8% |
+| Winter 2025–26 stressed | 949 | 3.11 | 4.08 | 99.1% | 65.1% |
+
+Table: Empirical NL Core Flow-Based maximum import headroom (`-minNL`) across 2,928 winter hours (2024–2026). Source: JAO Core Publication Tool API, `results/jao_fbmc_summary.csv`. \label{tab:jao_fbmc}
 
 **Regulatory and market sensitivities for 2029-30.** *Tier: Exploratory.* Figure \ref{fig:xbreg} (right) and `results/dd_regulatory.csv` quantify five structural risks under the 2029-30 design direction at IPC 30. (1) **SDE++ cumulation exclusion:** forcing `Waste & other RES` to bid EUR 0 cuts coordinated shaded pay-as-bid by **-EUR 32.4 M/yr** (-EUR 37.5 M under pay-as-cleared, -EUR 97.5 M in only NL). (2) **Closing-gas viability (EC consultation):** if closing gas earns `r_ret = 0.50` as claimed in the October 2026 Market Reform Plan dispute (`gas_viable_no_exit`), coordinated shaded pay-as-bid drops **-EUR 102.8 M/yr** (EUR 343 M vs. 446 M) and pay-as-cleared drops **-EUR 171.5 M/yr**. (3) **Article 22 CO2 limits or irreversible exit:** excluding half of retiring gas preserves coordinated feasibility while widening only NL's shortfall to 2.64 GW, whereas 100% retiring-gas exclusion (`art22_no_retiring` / `gas_irreversible_exit`) triggers a **0.40 GW coordinated shortfall** and spikes pay-as-cleared to EUR 1,300 M (+EUR 785 M), rising to a **1.60 GW shortfall** if 1.2 GW of older OCGT is also non-compliant. (4) **ERAA 0.85 DSR shedding split:** separating explicit shedding at 0.85 derating expands DSR supply from 0.34 to 0.68 GW, trimming coordinated cost-based bids by EUR 9.5 to 8.5 M and narrowing only NL's shortfall from 1.64 to **1.30 GW**. (5) **VoLL-sloped demand:** replacing vertical demand with a VoLL-derived sloped curve at zero Y-1 new-build adds **+EUR 14.2 M/yr** at 68.9 kEUR/MWh (`+32.5 M` at 30.0 kEUR/MWh) in the coordinated case while capping pay-as-cleared only-NL auction outlay at EUR 570 M (-EUR 911 M, though the 1.64 GW physical shortfall remains).
 
@@ -1390,6 +1423,8 @@ Flexcity. (2026). *CRM: presentation for COGEN Vlaanderen* (21 May 2026). https:
 Guidehouse & Frontier Economics. (2026). *Onderzoek naar capaciteitsmechanismen voor Nederland* (January 2026). https://zoek.officielebekendmakingen.nl/blg-1234978.pdf
 
 IEA. (2025). *Energy and AI* (April 2025). International Energy Agency. https://www.iea.org/reports/energy-and-ai/executive-summary (accessed 1 December 2026)
+
+Joint Allocation Office. (2026). *Core Flow-Based Market Coupling Publication Tool API* (`maxNetPos`, `netPos`, `shadowPrices`, 2024–2026 winter dataset accessed 13 December 2026). https://publicationtool.jao.eu/core/api
 
 Joint Consumer Advocates. (2024). *Complaint of the Joint Consumer Advocates against PJM Interconnection, L.L.C.* (FERC Docket EL24-118-000, 29 July 2024). https://pjm.com/-/media/documents/ferc/filings/2024/20240729-el24-118-000.ashx (accessed 1 December 2026)
 
