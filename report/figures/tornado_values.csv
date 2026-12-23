@@ -1,10 +1,10 @@
 assumption,a,b,lo,hi,base,span
 DSR ERAA 0.85 split vs MVZ blended ratio,444.21,445.81,444.21,445.81,445.81,1.6
-Bid rule under shaded PAB (r = 0.50 / 0.28),445.81,450.32,445.81,450.32,445.81,4.51
-SDE++ support exclusion (Waste & RES bid EUR 0),413.42,445.81,413.42,445.81,445.81,32.39
+Bid rule under shaded PAB (50% / 28% energy share),445.81,450.32,445.81,450.32,445.81,4.51
+SDE++ exclusion (Waste & RES CRM = EUR 0),413.42,445.81,413.42,445.81,445.81,32.39
 VoLL-sloped demand curve (vertical / 30 kEUR/MWh),445.81,478.34,445.81,478.34,445.81,32.53
 Intermediate price cap IPC (25 / 30 kEUR/MW),373.82,445.81,373.82,445.81,445.81,71.98
 Explicit Y-1 cross-border entry (MEC 0 / 3.7 GW),445.81,556.81,445.81,556.81,445.81,111.0
 Sizing Y-1 volume to evidence vs MVZ high,318.02,445.81,318.02,445.81,445.81,127.79
-Closing gas viable (r_ret=0.5) / Art. 22 0% ret. (social),342.96,542.12,342.96,542.12,445.81,199.16
+Closing gas viable (50% energy share) / Art. 22 0% ret. proxy (social),342.96,542.12,342.96,542.12,445.81,199.16
 Pricing & bid shading (cost PAB / pay-as-clear),224.12,514.44,224.12,514.44,445.81,290.32

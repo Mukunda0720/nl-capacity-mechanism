@@ -361,9 +361,16 @@ def _y1_late2026_section(case: str) -> None:
         if (ui.RES / "jao_fbmc_summary.csv").exists():
             st.divider()
             st.markdown("#### Empirical Core Flow-Based cross-check (JAO, 2024–2026 winters)")
+            st.markdown(":gray-badge[:material/science: Exploratory: Core commercial grid domain only]")
             st.caption(
-                "Tests whether 2.5 to 3.7 GW of NL import headroom is empirically available inside the live Core "
-                "Flow-Based domain (`-minNL`) during winter stress and Dunkelflaute hours, rather than assuming static NTCs."
+                "**Exploratory check.** Tests whether 2.5 to 3.7 GW of NL import headroom appears inside the live Core "
+                "Flow-Based domain (`-minNL`) during winter hours, rather than assuming static NTCs. "
+                "Here `-minNL` measures the grid domain corner (commercial import headroom) rather than foreign "
+                "generation availability during shared scarcity. "
+                "`Stressed (shadowPrice >= 50 EUR/MWh)` covers 2,397/2,928 hours (82% = routine Core congestion, not "
+                "system scarcity; `NL net importing & stressed` is 318 hours). In all three named Dunkelflaute / "
+                "cold-spell episodes (Nov 2024, Dec 2024, Jan 2025), `mean_realized_import_gw` is negative "
+                "(-3.2 to -4.2 GW: -4.16, -3.21, and -3.78 GW, meaning NL was net exporting)."
             )
             jf_sum = ui.csv("jao_fbmc_summary.csv")
             st_row = jf_sum[jf_sum["slice"] == "NL net importing & stressed"].iloc[0]
@@ -372,17 +379,17 @@ def _y1_late2026_section(case: str) -> None:
                 (
                     "Stressed NL max import (P10–P50)",
                     f"{float(st_row.p10_gw):.2f} to {float(st_row.p50_gw):.2f} GW",
-                    f"Across {int(st_row.n_hours):,} stressed hours when NL was net importing (mean {float(st_row.mean_gw):.2f} GW).",
+                    f"Exploratory grid domain corner (-minNL) across {int(st_row.n_hours):,} stressed hours when NL was net importing (mean {float(st_row.mean_gw):.2f} GW).",
                 ),
                 (
                     "Stressed hours >= 2.5 GW MEC",
                     f"{float(st_row.share_ge_2_5_gw) * 100:.1f}%",
-                    f"{float(all_st.share_ge_2_5_gw) * 100:.1f}% across all {int(all_st.n_hours):,} stressed winter hours (2.5 GW removes the Only-NL shortfall).",
+                    f"{float(all_st.share_ge_2_5_gw) * 100:.1f}% across all {int(all_st.n_hours):,}/2,928 routine-congestion winter hours (82% of sample; 2.5 GW removes the Only-NL shortfall if foreign supply is available).",
                 ),
                 (
                     "Stressed hours >= 3.7 GW MEC",
                     f"{float(st_row.share_ge_3_7_gw) * 100:.1f}%",
-                    f"{float(all_st.share_ge_3_7_gw) * 100:.1f}% across all stressed winter hours (65.1% in Winter 2025-26 stressed hours).",
+                    f"{float(all_st.share_ge_3_7_gw) * 100:.1f}% across all {int(all_st.n_hours):,}/2,928 routine-congestion hours (65.1% in Winter 2025-26 stressed hours).",
                 ),
             ])
             fig_j = go.Figure()
@@ -421,8 +428,14 @@ def _y1_late2026_section(case: str) -> None:
                                range=[0, max(float(jf_sum["p50_gw"].max()) * 1.18, 11.5)])
             ui.hero(
                 fig_j,
-                "Empirical Core FBMC supports 2.5 GW in 97–99% of stressed winter hours, while 3.7 GW binds in ~23–35%",
-                "P10 to P50 range of NL Core Flow-Based maximum import headroom across 2,928 winter hours (2024–2026). "
+                "Exploratory Core FBMC check is consistent with 2.5 GW grid headroom in 97–99% of stressed hours, while 3.7 GW binds in ~23–35%",
+                "Exploratory: empirical Core FBMC is consistent with (grid domain only; NL was net exporting in the "
+                "2024-25 Dunkelflaute episodes and this does not prove foreign generation availability) 2.5 GW of "
+                "commercial import headroom across 2,928 winter hours (2024–2026). `-minNL` measures the grid domain "
+                "corner rather than foreign generation availability during shared scarcity. "
+                "`Stressed (shadowPrice >= 50 EUR/MWh)` covers 2,397/2,928 hours (82% = routine Core congestion, not "
+                "system scarcity); in Nov 2024 (-4.16 GW), Dec 2024 (-3.21 GW), and Jan 2025 (-3.78 GW), "
+                "`mean_realized_import_gw` is negative (-3.2 to -4.2 GW, meaning NL was net exporting). "
                 "Caveat: reflects today's grid and Core commercial domain, not 2030 reinforcements or ACER's CRM MEC methodology.",
                 "JAO Core Publication Tool API (maxNetPos, netPos, shadowPrices), results/jao_fbmc_summary.csv",
                 height=390,

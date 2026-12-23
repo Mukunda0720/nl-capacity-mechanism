@@ -1,7 +1,7 @@
 # Data sources
 
 All inputs are public. Files land in `data/raw/` through `python -m src.io.download`, which also writes
-`data/raw/checksums.json` (SHA-256 per file). Access date for everything below: 30 November 2026.
+`data/raw/checksums.json` (SHA-256 per file). Access date for everything below: 30 November 2026 (TenneT Sounding Board archives and ACM 2027 tariff decision verified 13 December 2026).
 
 Status codes used in the assumptions table: **sourced** (read from a document), **derived** (computed from sourced
 numbers), **working** (no public value, swept).
@@ -31,6 +31,24 @@ numbers), **working** (no public value, swept).
 | Guidehouse and Frontier Economics, "Onderzoek naar capaciteitsmechanismen voor Nederland" (Jan 2026) | zoek.officielebekendmakingen.nl/blg-1234978.pdf | VoLL, rough cost | **VoLL NL 68,887 EUR/MWh (ACM 2022, Ecorys/SEO)**; rough CM cost ~EUR 1,250 M/yr at 25 GW x 50 EUR/kW (no derating) |
 | Kamervragen Kops (ah-1256869) | officielebekendmakingen | context | |
 | Solar Magazine i43987, i44005, i44074, i44075, i45264 | solarmagazine.nl | quotes | **Joost Greunsven: ~400 MW short in 2030 "even if other European countries also act"**; 1–2 GWh batteries equivalent |
+
+### TenneT CRM Sounding Board ("Technische Klankbordgroep Capaciteitsmechanisme")
+
+- **Landing page:** `https://www.tennet.eu/nl/de-elektriciteitsmarkt/nederlandse-markt/capaciteitsmechanisme` (*Capaciteitsmechanisme landingspagina | TenneT*). Also linked on that page: *High-level design CRM* (6 Jul 2026, `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-07/High-level%20design%20CRM%20-%20Final.pdf`) and *Session 5 slides* (18 Nov 2026, `1.15 MiB`, `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-11/Website%20Klankbordgroep%2018-11.pdf`).
+- **Local storage:** Downloaded `.zip` archives and 31 extracted PDFs (including nested `Homework questions 29-10.zip` in Session 4) are stored in `data/raw/tennet_klankbordgroep/`, which is gitignored via `.gitignore`.
+
+| Session | Meeting date | S3 Archive URL & filename | Size / SHA-256 | Contents |
+|---|---|---|---|---|
+| **Session 1 (Kick-off)** | 27 Aug 2026 | `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-09/Documenten%20Technische%20Klankbordsessie%20270826.zip` (`Documenten Technische Klankbordsessie 270826.zip`) | `4,973,365` B (`4.74 MiB`), SHA-256 `247996f6101b488ed604402e5a1e309ce072c5c27c4d18c3d47d790282dc9373` | 9 PDFs: minutes (`NC 20260827 Klankbordgroep capaciteitsmechanisme.pdf`), TenneT & EZK kick-off slides, 6 stakeholder inputs |
+| **Session 2** | 17 Sep 2026 | `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-10/Slides%2C%20notulen%20en%20voorbereiding%20TKBS%202.zip` (`Slides, notulen en voorbereiding TKBS 2.zip`) | `3,185,121` B (`3.04 MiB`), SHA-256 `f4a454629ea4aee40dc1ad4d565e416ffde4ae3196a2397ff5c8842403620ca3` | 9 PDFs: minutes (`Notulen 20260917 Klankbordgroep Energiemarktcapaciteit.pdf`), TenneT slides, 7 stakeholder prep inputs |
+| **Session 3** | 8 Oct 2026 | `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-11/Notulen%2C%20slides%2C%20vraagstukken%20ter%20voorbereiding%20TKBS%203.zip` (`Notulen, slides, vraagstukken ter voorbereiding TKBS 3.zip`) | `4,547,865` B (`4.34 MiB`), SHA-256 `d8b25acb5588f48abc3fe277493cba561c4b27bb101e595df0461c34e6127ee7` | 9 PDFs: minutes (`20261008 Klankbordgroep.pdf`), TenneT/EZK/ACM slides, 5 homework notes, Elia Auction Process & IPC Design Notes |
+| **Session 4** | 29 Oct 2026 (Dec upload) | `https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-12/20261029%20Klankbordgroep%20Capaciteitsmechanisme.zip` (`20261029 Klankbordgroep Capaciteitsmechanisme.zip`) | `3,126,504` B (`2.98 MiB`), SHA-256 `d744ca100b39f29950259fe755453ef9a6846415ac8ccfcd374e17286fa6b1a2` | 4 PDFs: minutes (`NC 20261029 Klankbordgroep Capaciteitsmechanisme.pdf`), TenneT slides, nested `Homework questions 29-10.zip` (de-rating & XB participation) |
+
+**What Sessions 1–4 establish on key model parameters (and why `src/design_direction.py` working assumptions stand):**
+- **IPC level:** Addressed qualitatively in Sessions 1, 3, and 4 (unaddressed in Session 2). TenneT and ACM favour a uniform IPC plus an ex-ante ACM missing-money derogation up to the GPC for IPC-bound 1-year CMUs (matching the model's cost-based exemption), while deferring numeric IPC/GPC values to a future calibration report (final design notes scheduled for 31 March 2027). No EUR/MW-yr value is published, so 30 kEUR/MW/yr (swept at 25) stands as a working assumption.
+- **Bid shading:** Addressed as *strategisch biedgedrag* / strategic bidding in Sessions 1, 3, and 4 (not on Session 2's agenda, aside from a passing VNO-NCW literature question on strike price vs bidding); the literal phrase "bid shading" is absent and no empirical shading factor is quantified. TenneT defends pay-as-bid while conceding in Session 4 (slide 15) *"Strategic bidding may weaken this link"*, noting in Session 3 (minutes, p. 6) that mixing 1-year and multi-year contracts leaves *"de optie om strategisch te bieden"*, and distributing Elia's IPC note describing rational shading toward the clearing price. Reporting both cost-based and shaded bounds stands.
+- **Y-1 contract length:** Session 4 (`XB participation homework TKB 29-10.pdf`, slide 8) explicitly restricts cross-border capacity in Y-1 auctions to **1-year contracts only** (*"No multi-year contracts for foreign capacities"*). Domestically, Sessions 1, 3, and 4 confirm 100% Y-1 procurement for the first three transition delivery years, a 1-year delivery window (1 Nov–31 Oct), and CISAF CAPEX-linked multi-year contracts (+1 yr per EUR 25,000/MW-derated, capped at 8 yrs fossil / 15 yrs non-fossil). Domestic Y-1 multi-year eligibility was not explicitly closed, while Session 4 minutes (pp. 4–5) warn even Y-4 lead times are tight for new build (triggering a TenneT lead-time study)—supporting 1-yr Y-1 non-bankability as primary with the 15-year multi-year backstop as sensitivity.
+- **Auxiliary confirmations:** Session 2 confirms EU CO2 limits (`550 g CO2/kWh`, `< 350 kg CO2/kWe/yr` pre-Jul 2019) and payback exemption for storage and DSR; Session 3 confirms SDE++ and CfD are placed on the exclusion list without temporary opt-out.
 
 ## 3. Scenarios
 
@@ -73,6 +91,7 @@ numbers), **working** (no public value, swept).
 | MFFBAS standard profiles 2026 v1.01 (energiedatawijzer.nl) | energiedatawijzer.nl/app/uploads/…/Profielen-elektriciteit-2026-v1.01.zip | household shapes | E1A/E1B/E1C, AZI/AMI, offtake and feed-in, 15 min |
 | ACM change order on small-user time-dependent tariff, ACM/UIT/683602 (21 Jul 2026) | acm.nl/…/wijzigingsopdracht-voorstel-volume-en-tijdsafhankelijke-tarieven… | **R3 windows** | month x hour matrix W1–W5; winter peak block 17–22 h. Saved as `data/processed/acm_small_user_tariff_windows.csv`. Weight values per W not yet published |
 | Netbeheer NL tariff proposal annex 5 (BR-2026-2242) | acm.nl | R3 | share of kWh per W category for E1A/E1B |
+| ACM, "ACM stelt tarieven netbeheerders 2027 vast" (27 Nov 2026), Case `ACM/26/202096` (`Tarievenbesluiten 2027`, dated 13 Nov 2026; TenneT `ACM/UIT/1125474`) | `https://www.acm.nl/nl/publicaties/acm-stelt-tarieven-netbeheerders-2027-vast` (EN: `https://www.acm.nl/en/publications/acm-sets-2027-tariffs-system-operators`) | 2027 household network-tariff context | **~20% average regional DSO transport tariff increase (~EUR 89/yr electricity, ~EUR 52/yr natural gas, ~EUR 140/yr combined)**; transport tariffs ~30% of average household energy bill; direct TenneT HS connections ~+20% |
 | Berenschot, "Financiële effecten tijdsafhankelijke nettarieven voor huishoudens" (21 Aug 2026) | tweedekamer.nl 2026D43639 | archetypes | |
 | Kabinetsreactie TDT (15 Sep 2026) | eerstekamer.nl | archetypes | |
 | ElaadNL Charging Profiles Generator (exported by hand 30 Nov 2026, tool update Nov 2025). Charge point, home, car_bev, 11 kW, 100 profiles, 2030, middle scenario, seed 123. Stored in `data/raw/elaad/` | elaad.nl/en/data/tools-dashboards | **EV profile, unmanaged and smart (17–23 h, 4 kW base, ramp 1 kW/h, no pooling)** | about 2,070 kWh per car per year. Smart delivers 98.1% of the unmanaged energy (1.9% unmet). Winter 17–22 h load falls 40% (62 → 37 kW per 100 cars). 100-car peak falls 155 → 114 kW and moves to midnight. ElaadNL disclaimer: indicative, valid 24 months |
@@ -122,6 +141,7 @@ The repository holds the code and the derived results, not the raw inputs. To re
 | ElaadNL exports | No | Generator terms do not cover redistribution |
 | Capacity map, OPSD, Energy-Charts, TDTR (`data/raw/reused/`) | No | Mixed or unclear terms |
 | Saved news pages (`data/raw/web/`) and copied article text | No | Copyright |
+| TenneT Sounding Board archives (`data/raw/tennet_klankbordgroep/`) | No | Public TenneT S3 zips (~15.1 MiB, 31 PDFs); gitignored and linked in Section 2 |
 
 The dashboard reads only `results/`. It needs none of the uncommitted files.
 

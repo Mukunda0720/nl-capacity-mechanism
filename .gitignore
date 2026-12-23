@@ -13,6 +13,7 @@ __pycache__/
 data/raw/elia/
 # saved news pages are kept locally for the record but not republished
 data/raw/web/
+data/raw/tennet_klankbordgroep/
 data/interim/
 # redistribution unclear: regenerate with the scripts in src/io (see DATA_SOURCES.md, "Rebuild the data")
 data/processed/mvz2026_*.csv

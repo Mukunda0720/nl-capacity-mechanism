@@ -703,13 +703,13 @@ def fig_xb_reg() -> None:
     from src import procurement as pr
     short_p = pr.SHORT_COST
     levs = [
-        ("gas_viable_no_exit", "Closing gas viable (r_ret=0.50)", 0.0),
-        ("sde_excluded", "SDE++ units bid EUR 0", 0.0),
+        ("gas_viable_no_exit", "Closing gas viable (50% energy share)", 0.0),
+        ("sde_excluded", "SDE++ CRM payment EUR 0", 0.0),
         ("dsr_eraa_split_0.85", "DSR shedding ERAA 0.85", 0.0),
         ("voll_sloped_68.9", "VoLL-sloped (68.9 kEUR/MWh)", 0.0),
         ("voll_sloped_30.0", "VoLL-sloped (30.0 kEUR/MWh)", 0.0),
-        ("art22_no_retiring", "Art. 22: 0% retiring gas (incl. shortfall)", 1.0),
-        ("art22_plus_1.2gw_ocgt", "Art. 22 + 1.2 GW OCGT excl. (incl. shortfall)", 1.0),
+        ("art22_no_retiring", "Art. 22: 0% retiring gas proxy (incl. shortfall)", 1.0),
+        ("art22_plus_1.2gw_ocgt", "Art. 22 proxy + 1.2 GW OCGT excl. (incl. shortfall)", 1.0),
     ]
     labels, deltas = [], []
     for key, lab, use_short in levs:
@@ -763,13 +763,13 @@ def tornado_rows() -> pd.DataFrame:
 
     rows = [
         ("Pricing & bid shading (cost PAB / pay-as-clear)", pab_cost, clear_cost),
-        ("Closing gas viable (r_ret=0.5) / Art. 22 0% ret. (social)", viable, art22_noret),
+        ("Closing gas viable (50% energy share) / Art. 22 0% ret. proxy (social)", viable, art22_noret),
         ("Sizing Y-1 volume to evidence vs MVZ high", ev_cost, base),
         ("Explicit Y-1 cross-border entry (MEC 0 / 3.7 GW)", base, xb_nov18),
         ("Intermediate price cap IPC (25 / 30 kEUR/MW)", ipc25_cost, base),
-        ("SDE++ support exclusion (Waste & RES bid EUR 0)", sde_ex, base),
+        ("SDE++ exclusion (Waste & RES CRM = EUR 0)", sde_ex, base),
         ("VoLL-sloped demand curve (vertical / 30 kEUR/MWh)", base, voll30),
-        ("Bid rule under shaded PAB (r = 0.50 / 0.28)", base, be_shaded),
+        ("Bid rule under shaded PAB (50% / 28% energy share)", base, be_shaded),
         ("DSR ERAA 0.85 split vs MVZ blended ratio", dsr85, base),
     ]
     df = pd.DataFrame(rows, columns=["assumption", "a", "b"])
@@ -795,9 +795,10 @@ def fig_tornado() -> None:
     ax.text(base, len(df) - 0.3, f"shaded PAB base {base:,.0f}", ha="center", fontsize=8.5)
     ax.set_yticks(y)
     ax.set_yticklabels(df.assumption, fontsize=8)
-    ax.set_xlabel("Systemic annual cost (EUR M per year, coordinated 2029-30 Y-1, IPC 30, default r = 0.5)")
+    ax.set_xlabel("Systemic annual cost (EUR M per year)\ncoordinated 2029-30 Y-1, IPC 30, default 50% energy share", fontsize=9)
     ax.set_xlim(175, 600)
     ax.grid(axis="y", visible=False)
+    fig.tight_layout()
     save(fig, "fig_7_1_tornado")
 
 
