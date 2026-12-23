@@ -3,7 +3,7 @@ title: "Data-centre demand and the Dutch capacity mechanism"
 subtitle: "A two-page brief for market design"
 author: "Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft) · December 2026 · Public data only"
 documentclass: article
-classoption: [10pt, a4paper]
+classoption: [11pt, a4paper]
 geometry: "margin=1.65cm"
 linestretch: 1.05
 colorlinks: true
@@ -15,6 +15,7 @@ header-includes:
   - \definecolor{tudelftnavy}{HTML}{0C2340}
   - \definecolor{slatebg}{HTML}{F3F7FA}
   - \usepackage{microtype}
+  - \usepackage{needspace}
   - \usepackage{booktabs}
   - \usepackage{graphicx}
   - \usepackage{float}
@@ -35,40 +36,54 @@ header-includes:
   - \setlength{\parindent}{0pt}
 ---
 
-**The question.** TenneT's MVZ 2026 has Dutch data-centre use rising from 8.5 TWh in 2025 to 20.0 TWh in 2030 (high), while CBS measured 5.7 TWh in 2025. Using public data and 10,000 Monte Carlo draws, we quantify systemic cost (EUR M/yr), rent transfers, state-aid timing, and tariff incidence for 2029-30 (100% Y-1), comparing pay-as-bid (July 2026 design direction, cost-based to IPC-shaded across default and Belgian-calibrated bid rules) like for like against pay-as-cleared (CISAF fast track / Energie-Nederland). At the 32% planned household share over 8.47 M households, unilateral Only-NL social cost (EUR 1,418 M * 32% / 8.47 M) is ~EUR 53/household (not single-digit), coordinated pricing (EUR 64 to 290 M/yr) reaches EUR 10.8/household (EUR 2.4 to 10.8), and only coordinated sizing (EUR 25 to 128 M/yr) is single-digit (EUR 0.9 to 4.8/household), vs ~EUR 89/yr (+20%) 2027 electricity grid-tariff increases (~EUR 140/yr with gas; ACM, Nov 2026), so systemic metrics lead. Caveat: the CBS trigger holds non-DC MVZ sectors fixed, and auction savings are partial-equilibrium upper bounds holding energy rents constant.
+**In short**
 
-**1. A trigger to watch (Robust).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when CBS-measured data-centre use passes about **10.8 to 13.7 TWh in 2030**, against **5.7 TWh today**. The lower end applies if a quarter of MVZ's 'Datacenters & ICT' growth is ICT rather than data centres. The trigger rests only on TenneT's runs and the identity below. Our bottom-up model puts 2030 use at 9.4 TWh on the routes visible in public data (Figure 1). On our model as published the Dutch need stays at zero if none of that category is ICT, and returns in only 6% of draws if a quarter is. A back-test against CBS shows that the model runs low. Corrected for that error, the need probably returns if a quarter of the category is ICT (70% of draws in 2030) and rarely if none is (4%). The split of that category decides it. If a split of this category is published, it would settle the question. So the trigger, not our forecast, is the number to track each year.
+- TenneT's Dutch capacity need in the coordinated run depends on data-centre growth. It is there only if data-centre use passes about 10.8 to 13.7 TWh in 2030, against 5.7 TWh in 2025.
+- Whether that happens depends largely on a split that is not public: how much of MVZ's 'Datacenters & ICT' growth is data centres.
+- Pay-as-bid costs less than pay-as-cleared in our estimates. In the coordinated run most of the difference disappears if bidders bid up towards the expected clearing price.
 
-**2. The identity holds in TenneT's model (Robust).** One MW of flat load needs exactly one MW of perfectly firm capacity, under transfer limits and under flow-based coupling, because the network sees a zone only through its net position. So the identity moves TenneT's published needs with any demand level. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our median draw.
+**The question.** TenneT's Monitor Voorzieningszekerheid 2026 (MVZ 2026) has Dutch data-centre use rising from 8.5 TWh in 2025 to 20.0 TWh in 2030 in the high scenario ("MVZ high"). Statistics Netherlands (CBS) measured 5.7 TWh in 2025. This brief asks what that uncertainty means for the first capacity auction, for delivery year 2029-30. It uses TenneT's two published runs with added capacity: the coordinated run, where neighbouring countries add capacity too, and the only-NL run, where only the Netherlands does. All data is public. Each finding is marked by how firmly it holds, from Robust to Exploratory.
 
-**3. The pricing rule, like for like (Range).** Pay-as-bid is the published design direction (TenneT, 6 July 2026), whereas pay-as-cleared is the CISAF fast-track design argued by Energie-Nederland at TenneT's 18 Nov 2026 sounding board (design notes due 31 March 2027). Both columns use identical 100% Y-1 volumes, 30% mothballing (16.40 GW domestic stack), 30 kEUR/MW/yr IPC with cost-based exemption above it, and vertical demand.
+**1. A trigger to watch (Robust).** At MVZ high the coordinated run has a Dutch need of 0.4 GW. At lower data-centre use that need disappears. It returns only when CBS-measured data-centre use passes about **10.8 to 13.7 TWh in 2030**, against **5.7 TWh in 2025**. The lower end applies if a quarter of the growth in MVZ's 'Datacenters & ICT' category is ICT rather than data centres. The trigger rests on TenneT's runs and on finding 2, with all other demand as in MVZ. It does not depend on our own forecast.
 
-| EUR M a year | Pay-as-bid (published design direction) | Pay-as-cleared (CISAF fast track, Energie-Nederland) |
-|:--------------------------------------------|:---------------------------|:---------------------------|
+Our demand model, built from public connection data, puts 2030 use at 9.4 TWh (Figure 1). On that forecast the need stays at zero if none of the category's growth is ICT, and returns in only 6% of draws if a quarter is. A back-test shows that the model runs low. Corrected for that, the need probably returns if a quarter is ICT (70% of draws in 2030) and rarely if none is (4%). The split of the category decides it, and MVZ does not publish it.
+
+**2. One MW of flat load needs one MW of firm capacity (Robust).** This holds in TenneT's model under transfer limits and under flow-based coupling, because the network sees a zone only through its net position. It lets the published needs be restated for any data-centre forecast. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our median forecast.
+
+**3. The pricing rule matters most if bidders bid their costs (Range, on exploratory costs).** Pay-as-bid is the published design direction (TenneT, 6 July 2026). Pay-as-cleared is the pricing rule in the EU's CISAF framework and the preference Energie-Nederland stated in the sounding board (minutes of 29 October 2026). We compare them on the same volumes, all bought one year ahead (Y-1), with an intermediate price cap (IPC) for existing units and an exemption for units that need more. TenneT has not published an IPC level, so the 30 kEUR/MW a year is our assumption.
+
+| Auction cost, EUR M a year | Pay-as-bid | Pay-as-cleared |
+|:--------------------------------------------------------|:-----------------|:-----------------|
 | Coordinated, bought for MVZ high | 224 to 450 | 514 |
-| Only NL (1-yr Y-1 auction / incl. EUR 452 M shortfall) | 280 to 506 (732 to 958) | 1,481 (1,932) |
-| Saving from sizing Y-1 to evidence, coordinated | **25 to 128** | **56 to 196** |
+| Only NL, 1-year Y-1 (no new build; leaves 1.64 GW short) | 280 to 506 | 1,481 |
+| Only NL, if new capacity can be contracted at Y-1 | 378 to 605 | 1,086 |
+| Saving from sizing to our forecast instead, coordinated | **25 to 128** | **56 to 196** |
 
-*Pricing stake, Y-1 bankability, and EU timeline.* Coordinated pay-as-cleared less pay-as-bid is EUR 198 to 290 M/yr with cost-based bids and EUR 64 to 69 M/yr with full bid shading (shading moves cost by EUR 134 to 222 M, the bid rule by EUR 5 to 92 M). Without coordination (only NL), 1-year Y-1 contracts cannot finance new build, leaving 1.64 GW unserved (EUR 452 M = 1.64 GW x 4 h x VoLL, 90.3 kEUR/MW global cap binding; EUR 378 to 605 M pay-as-bid / EUR 1,086 M cleared with a 15-year backstop). Departing from CISAF Annex I may require a full CEEAG review (24 months in Belgium) alongside the Q3 2027 approval / 2028 tender schedule; the Oct 2026 EC consultation tested closing-gas missing money (viable closing gas cuts shaded cost by EUR 103 M; an illustrative older-gas proxy for Article 22 exclusion leaves a 0.4 to 1.6 GW shortfall; SDE++ CRM-payment exclusion saves EUR 32 M).
+In the coordinated case pay-as-cleared costs EUR 198 to 290 M a year more if bidders bid their costs, but only EUR 64 to 69 M more if they bid up towards the expected clearing price ("shading"). Shading alone moves the cost by EUR 134 to 222 M, against EUR 5 to 92 M for our choice of cost-based bid levels. With full shading the two rules cost nearly the same. How far bidders would shade is not known.
 
-*TenneT sounding board (Sessions 1–4, Aug–Oct 2026).* Across all four sessions, no numeric IPC or GPC value is set (deferred to calibration); Session 3 favours a uniform IPC with ex-ante ACM derogation for 1-year units. Sessions 1, 3, and 4 acknowledge strategic bidding (bid shading) under pay-as-bid (mitigated via transparency, competition, REMIT, and price caps) without quantifying a shading factor, motivating our cost-to-shaded bounds. TenneT reiterates a 100% Y-1 transition (first 3 delivery years, 1 Nov–31 Oct), restricts foreign capacity to Y-1 1-year contracts only (Session 4), leaves domestic Y-1 multi-year eligibility open, and commits to a lead-time study after parties question even Y-4.
+The only-NL need is larger than the existing fleet, so its cost depends on whether new capacity can come through a Y-1 auction. One year is short to build, and the July design allows contracts of up to 15 years without saying whether Y-1 auctions will offer them. The first only-NL row leaves out the value of the missing 1.64 GW.
 
-*Market power and cross-border Y-1 entry (Conditional).* Buying 100% at Y-1 makes the largest owner (RWE, or EP Netherlands on confirmed plants) pivotal in every draw; the IPC caps its mark-up at EUR 16 to 53 M above cost-based bids (vs 91 to 201 without IPC). TenneT's 18 Nov explicit Y-1 cross-border proposal (MEC up to 3.7 GW) adds EUR 52 to 129 M in the coordinated case and eliminates the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW.
+*Market power (Conditional).* With all volume at Y-1 the largest owner is pivotal in every draw, so the auction cannot fill without it. Under pay-as-bid the IPC limits its mark-up to EUR 16 to 53 M a year above cost-based bids, against 91 to 201 without an IPC.
 
-*JAO Core FBMC cross-check (Exploratory).* Across 2,928 winter hours (2024–2026), stressed hours (shadowPrice >= 50 EUR/MWh) cover 2,397/2,928 hours (82% = routine Core congestion, not scarcity), and mean realized NL import is negative (-3.2 to -4.2 GW; NL net exporting) in all three 2024–25 Dunkelflaute episodes (Nov 2024, Dec 2024, Jan 2025). In 97–99% of stressed hours, the -minNL grid-domain corner (commercial import headroom inside Core FBMC; P10–P50: 3.21–4.49 GW when NL imports, PST MEE 2 top-binding; 3.7 GW tightens in 23–35%) reaches >= 2.5 GW, which is consistent with (grid domain only; NL was net exporting in the 2024-25 Dunkelflaute episodes and this does not prove foreign generation availability) TenneT's 2.5 GW threshold.
+**4. Options for data-centre load (Exploratory).** Requiring new data centres to bring *their own firm capacity*, as in Ireland, lowers consumer cost by EUR 40 to 47 M a year in later delivery years, mostly because less is bought for forecast load. If the volume already follows the evidence, the system saves only EUR 2 to 12 M. The existing *time-duration-linked transport right* can curtail up to about 1,310 hours a year, so it beats an onsite gas unit only if lost computing is worth less than EUR 46 per MWh. For an *interruptible contract for scarcity only*, about 4 hours a year, that limit is EUR 13,800 to 14,700 per MWh. This product does not exist in the Netherlands today.
 
-**4. Policy options for data-centre load (Exploratory).** Tested on later delivery years (75% to 90% at Y-4, from 2032-33). *Own firm capacity*, as Ireland's CRU requires, cuts consumer cost by EUR 40 to 47 M against the compliant baseline because TenneT stops buying for forecast load (data centres bear EUR 12 M). Against a top-up sized to the evidence, it saves only EUR 2 to 12 M of system cost while coordinated need is zero, or cuts consumer cost by EUR 7 to 16 M and changes system cost by EUR +8 to -1 M when the ICT share and back-test correction return the need. *The time-duration-linked transport right* (Staatscourant 2024, 23594) curtails up to ~1,310 hours/yr (break-even EUR 46 per MWh), so it is no adequacy product. *An adequacy-only interruptible contract*, curtailed ~4 scarcity hours/yr, breaks even at EUR 13,800 to 14,700/MWh and is currently missing. *A queue charge* (Spain) cleans the queue but moves over-forecast cost by only EUR 21 M. Counting backup gensets needs a permit change under Bal article 4.54.
+**5. Who pays (Range).** The design direction puts at least 90% of the cost on the scarcest hours. Households use 23% of electricity and would pay 32%, or 27% if small users pay through ACM's proposed tariff windows. In the coordinated case that is EUR 8.4 to 16.8 a year for the average household under pay-as-bid and EUR 19.2 under pay-as-cleared, excluding VAT.
 
-**5. Who pays and tariff incidence (Range).** The planned rule puts >=90% of cost on the scarcest 1%-5% of hours (R2 combined proxy). Flat data-centre load lowers their scarcity share (7.9% to 6.7%), while households use 23% of electricity and would pay 32%, or 27% if small users pay through ACM's tariff windows (R3). Yet R3 lowers household share by shifting +5.6 pp onto SMEs (37.1%), erodes 95.5% of evening-avoiding EV scarcity signals, misses 19-29% of morning scarcity (07:00-10:00), and flags 60,000+ medically dependent households facing higher evening tariffs (Berenschot, 2026).
+\needspace{6\baselineskip}
 
-**Questions for TenneT's design team.** (1) Where do you expect bids to shade under pay-as-bid (EUR 64 M vs 290 M pricing stake)? (2) Could TenneT publish the MVZ 'Datacenters & ICT' split and track CBS against the 10.8 to 13.7 TWh trigger? (3) In 2029-30 Y-1 sizing, how will coordinated vs only-NL volumes and explicit cross-border MEC interact? (4) How does the design balance CISAF fast-track timing against IPC exemptions and EC scrutiny of closing gas? (5) How will ACM's 2029 TDT align with morning scarcity and vulnerable households?
+**Where TenneT's view would help most**
+
+1. Can the split of 'Datacenters & ICT' between data centres and ICT be shared or published?
+2. Is our reading of the two added-capacity runs right?
+3. Can new capacity get a multi-year contract in the Y-1 auctions?
+4. What evidence is there on how far bidders would shade under pay-as-bid?
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_brief_trigger.png}
-\caption{The trigger to watch. CBS-measured data-centre use 2018 to 2025, our model's P50 and P10 to P90 on visible routes, the back-test-corrected 2030 band, the 2030 trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base. TWh a year.}
+\caption{The trigger to watch, TWh a year. CBS-measured data-centre use 2018 to 2025, our model's median (P50) and P10 to P90, the same for 2030 corrected for the back-test, the trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base.}
 \end{figure}
 
 \vfill
 
-\small Version v3.2, 13 December 2026. Report, code and data: [github.com/Mukunda0720/nl-capacity-mechanism](https://github.com/Mukunda0720/nl-capacity-mechanism). Dashboard: [nl-capacity-mechanism.streamlit.app](https://nl-capacity-mechanism.streamlit.app). The cost results rest on a public supply curve and are exploratory. Contact: Mukunda Badarinath, [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments welcome.
+\small \textbf{Limits.} The cost results rest on a public supply curve and assumed bids. They hold energy-market income constant, so the savings are upper bounds. Report, code and data: [github.com/Mukunda0720/nl-capacity-mechanism](https://github.com/Mukunda0720/nl-capacity-mechanism). Dashboard: [nl-capacity-mechanism.streamlit.app](https://nl-capacity-mechanism.streamlit.app). Contact: Mukunda Badarinath, [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Version v3.3, 23 December 2026.

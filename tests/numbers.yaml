@@ -164,6 +164,33 @@ numbers:
     round: 0
     text: "1,481"
     docs: [brief, readme, overview, report]
+  - id: my_only_nl_low
+    value: 378
+    file: dd_costs.csv
+    column: cost_mvz_high
+    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
+    agg: min
+    round: 0
+    text: "378 to 605"
+    docs: [brief, readme, report]
+  - id: my_only_nl_high
+    value: 605
+    file: dd_costs.csv
+    column: cost_mvz_high
+    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
+    agg: max
+    round: 0
+    text: "378 to 605"
+    docs: [brief, readme, report]
+  - id: my_only_nl_clear
+    value: 1086
+    file: dd_costs.csv
+    column: cost_mvz_high
+    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
+    agg: max
+    round: 0
+    text: "1,086"
+    docs: [brief, readme, report]
   - id: pc_stake_low
     value: 64
     file: dd_pricing.csv
@@ -307,7 +334,7 @@ numbers:
     agg: max
     round: 1
     text: {brief: "EUR 19.2 under pay-as-cleared", readme: "EUR 19.2 under pay-as-cleared", report: "19.2 EUR under pay-as-cleared"}
-    docs: [readme, report]
+    docs: [brief, readme, report]
   - id: pc_bill_only_nl
     value: 55.2
     file: dd_pricing.csv
@@ -640,7 +667,7 @@ numbers:
     agg: min
     round: 1
     text: "8.4 to 16.8"
-    docs: [readme, report]
+    docs: [brief, readme, report]
   - id: dd_bill_high
     value: 16.8
     file: dd_household.csv
@@ -649,7 +676,7 @@ numbers:
     agg: max
     round: 1
     text: "8.4 to 16.8"
-    docs: [readme, report]
+    docs: [brief, readme, report]
   - id: dd_bill_only_nl_low
     value: 10.4
     file: dd_household.csv
@@ -935,7 +962,7 @@ numbers:
     filter: *v1_default
     round: 0
     text: "bear EUR 12 M"
-    docs: [brief]
+    docs: [report]
   - id: own_firm_system_ev_default
     value: 2
     file: v3_c2_firmness.csv
@@ -958,16 +985,16 @@ numbers:
     column: consumer_saving_cisaf_ev
     filter: &v1c_default {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: default}
     round: 0
-    text: "7 to 16"
-    docs: [brief]
+    text: "EUR 7 to 16 M"
+    docs: [report]
   - id: own_firm_corrected_consumer_belgian
     value: 16
     file: v3_c2_firmness_corrected.csv
     column: consumer_saving_cisaf_ev
     filter: &v1c_belgian {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
     round: 0
-    text: "7 to 16"
-    docs: [brief]
+    text: "EUR 7 to 16 M"
+    docs: [report]
   - id: own_firm_corrected_system_default
     value: 8
     file: v3_c2_firmness_corrected.csv
@@ -975,8 +1002,8 @@ numbers:
     filter: *v1c_default
     scale: -1
     round: 0
-    text: "+8 to -1"
-    docs: [brief]
+    text: "EUR +8 to -1 M"
+    docs: [report]
   - id: own_firm_corrected_system_belgian
     value: -1
     file: v3_c2_firmness_corrected.csv
@@ -984,8 +1011,8 @@ numbers:
     filter: *v1c_belgian
     scale: -1
     round: 0
-    text: "+8 to -1"
-    docs: [brief]
+    text: "EUR +8 to -1 M"
+    docs: [report]
   - id: break_even_tdtr
     value: 46
     file: v3_c2_firmness.csv
@@ -1018,7 +1045,7 @@ numbers:
     minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: default}
     round: 0
     text: "only EUR 21 M"
-    docs: [brief]
+    docs: [report]
   - id: queue_charge_belgian
     value: 21
     file: v3_c3_reservation.csv
@@ -1027,7 +1054,7 @@ numbers:
     minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
     round: 0
     text: "only EUR 21 M"
-    docs: [brief]
+    docs: [report]
 
   # ---- 5. Who pays --------------------------------------------------------------------------------
   - id: energy_share_households
