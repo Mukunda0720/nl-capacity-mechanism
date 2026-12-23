@@ -391,7 +391,7 @@ def render() -> None:
     with r1c1, st.container(border=True, height="stretch"):
         st.markdown("**1. Trigger & 1:1 Identity** " + ui.badge_md("threshold"))
         st.markdown(
-            "Coordinated 0.4 GW need returns at **10.8 to 13.7 TWh if none is** ICT "
+            "Coordinated 0.4 GW need returns at **10.8 TWh (25% ICT) to 13.7 TWh if none is** ICT "
             "(**6% of draws** published; **in 70% of draws** / **in 4% if none is** back-test-corrected); "
             "Only-NL need falls from **3.64 to 2.79 GW** via 1:1 flat-load identity."
         )

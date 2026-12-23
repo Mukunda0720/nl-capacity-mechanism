@@ -204,17 +204,17 @@ Tests: `python -m pytest` runs 602 tests, including every dashboard page headles
 
 ## The dashboard
 
-Seven pages, each built for a quick scan: a headline that states the finding, big metrics, interactive Plotly charts, plain-English takeaways, and tables and caveats in expanders below.
+Seven pages, each built for a quick scan: a headline that states the finding, systemic metrics (`EUR M/yr`, `GW`, `%`), interactive Plotly charts, plain-English takeaways, and tables and caveats in expanders below.
 
-1. **Overview.** Five findings in two minutes (CBS trigger gauge, identity, 2029–30 like-for-like pricing, data-centre policy options, who pays) plus the chain from forecast to household bill and systemic stakes.
+1. **Overview.** Three-KPI executive strip (`EUR M/yr` and `GW`), the CBS trigger gauge, a 4-step chain from data-centre forecast to systemic cost and rent transfer, 2x2 finding cards, and a late-2026 design levers preview.
 2. **Data-centre demand.** New load needed for MVZ high and low against visible routes, the contracted-pool sweep (reacting to ICT share), and the demand fan to 2035.
 3. **The 400 MW.** The CBS trigger gauge, threshold X below which the coordinated Dutch need is zero, and coordinated vs. only-NL need curves.
-4. **Price and auction design.** Supply curve, the (a)/(b)/(c) split of over-forecast cost, 2029–30 design-direction comparison, and demand-curve width sensitivity.
+4. **Price and auction design.** Supply curve, the (a)/(b)/(c) split of over-forecast cost, 2029–30 design-direction tornado comparison, Y-1 bankability, cross-border Y-1 with empirical JAO Core FBMC cross-check, regulatory sensitivities, and reliability-option payback.
 5. **Procurement policy.** CISAF 75%–90% Y-4/Y-1 policies, data centres covering their own load (C2), queue charges (C3), and strategic Value-of-Information & sensitivity diagnostics.
-6. **Who pays.** Group shares under each allocation rule, household archetypes, and weather-bootstrapped household levers.
+6. **Cost allocation & tariff distortion.** Sector cost shares (`EUR M/yr` and `%`) across allocation rules and ACM tariff-window peak-signal distortion for flexibility.
 7. **How it works.** The method in one picture, caveats, assumptions, validation and downloads.
 
-The sidebar has five presets and a reset button. Every choice is stored in the link, so a copied URL reopens the same view. Shared colours, number formats and the glossary live in `app/ui.py`.
+The sidebar has six presets, synced sliders, and a reset button. Every choice is stored in the link, so a copied URL reopens the same view. Shared colours, number formats and the glossary live in `app/ui.py`.
 
 ## How to run
 

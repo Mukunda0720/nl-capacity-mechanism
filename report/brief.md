@@ -48,7 +48,7 @@ header-includes:
 
 Our demand model, built from public connection data, puts 2030 use at 9.4 TWh (Figure 1). On that forecast the need stays at zero if none of the category's growth is ICT, and returns in only 6% of draws if a quarter is. A back-test shows that the model runs low. Corrected for that, the need probably returns if a quarter is ICT (70% of draws in 2030) and rarely if none is (4%). The split of the category decides it, and MVZ does not publish it.
 
-**2. One MW of flat load needs one MW of firm capacity (Robust).** This holds in TenneT's model under transfer limits and under flow-based coupling, because the network sees a zone only through its net position. It lets the published needs be restated for any data-centre forecast. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our median forecast.
+**2. One MW of flat load needs one MW of firm capacity (Robust).** This holds in TenneT's model under transfer limits and under flow-based coupling, because the network sees a zone only through its net position. It lets the published needs be restated for any data-centre forecast. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our visible-routes median.
 
 **3. The pricing rule matters most if bidders bid their costs (Range, on exploratory costs).** Pay-as-bid is the published design direction (TenneT, 6 July 2026). Pay-as-cleared is the pricing rule in the EU's CISAF framework and the preference Energie-Nederland stated in the sounding board (minutes of 29 October 2026). We compare them on the same volumes, all bought one year ahead (Y-1), with an intermediate price cap (IPC) for existing units and an exemption for units that need more. TenneT has not published an IPC level, so the 30 kEUR/MW a year is our assumption.
 
@@ -57,11 +57,11 @@ Our demand model, built from public connection data, puts 2030 use at 9.4 TWh (F
 | Coordinated, bought for MVZ high | 224 to 450 | 514 |
 | Only NL, 1-year Y-1 (no new build; leaves 1.64 GW short) | 280 to 506 | 1,481 |
 | Only NL, if new capacity can be contracted at Y-1 | 378 to 605 | 1,086 |
-| Saving from sizing to our forecast instead, coordinated | **25 to 128** | **56 to 196** |
+| Saving from sizing to our visible-routes forecast, coordinated | **25 to 128** | **56 to 196** |
 
 In the coordinated case pay-as-cleared costs EUR 198 to 290 M a year more if bidders bid their costs, but only EUR 64 to 69 M more if they bid up towards the expected clearing price ("shading"). Shading alone moves the cost by EUR 134 to 222 M, against EUR 5 to 92 M for our choice of cost-based bid levels. With full shading the two rules cost nearly the same. How far bidders would shade is not known.
 
-The only-NL need is larger than the existing fleet, so its cost depends on whether new capacity can come through a Y-1 auction. One year is short to build, and the July design allows contracts of up to 15 years without saying whether Y-1 auctions will offer them. The first only-NL row leaves out the value of the missing 1.64 GW.
+The only-NL need is larger than the existing fleet, so its cost depends on whether new capacity can come through a Y-1 auction. One year is short to build, and the July design allows contracts of up to 15 years without saying whether Y-1 auctions will offer them. The first only-NL row leaves out the value of the missing 1.64 GW; the shortfall pushes pay-as-cleared to the global price cap (90.3 kEUR/MW) whereas new capacity clears at net CONE (60.2 kEUR/MW). Sizing savings above use our visible-routes forecast before back-test correction.
 
 *Market power (Conditional).* With all volume at Y-1 the largest owner is pivotal in every draw, so the auction cannot fill without it. Under pay-as-bid the IPC limits its mark-up to EUR 16 to 53 M a year above cost-based bids, against 91 to 201 without an IPC.
 
