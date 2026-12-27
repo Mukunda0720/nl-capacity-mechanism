@@ -405,9 +405,9 @@ def supply_curve_data(
     Combines the precomputed 2029-30 Y-1 cost rows (dd_costs.csv / dd_cross_border.csv)
     with the stepped supply stack from src/procurement.py.
     """
-    cap_key = "25" if np.isclose(float(ipc), 25.0) else "30"
+    # Keep uncapped cost-based bids on the plotted stack so exempt closing gas shows its true 34.8 kEUR/MW/yr bid
     design_key = "bid" if bids in ("cost", "shaded") else "stepped"
-    sp = v1_calc.supply_points(design_key, cap_key, float(ict_share), dm.POLICIES[0], int(extra_mw), case)
+    sp = v1_calc.supply_points(design_key, "none", float(ict_share), dm.POLICIES[0], int(extra_mw), case)
 
     # Pull exact 2029-30 Y-1 clearing metrics from dd_costs.csv
     dd = v1_ui.csv("dd_costs.csv")

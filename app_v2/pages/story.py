@@ -84,45 +84,48 @@ def _render_act1_tipping_point(hm: dict[str, float], tech: bool) -> None:
         showarrow=False, font=dict(color=theme.CORAL, size=12),
     )
 
-    # PBL KEV 2026 benchmark band (8.1-19.4 TWh, central 15.6 TWh) cleanly along y=0.14
+    # PBL KEV 2026 official projection band (8.1-19.4 TWh, central 15.6 TWh) on its own lower track
+    kev_y = -0.22
     fig.add_trace(
         go.Scatter(
             x=[kev_lo, kev_hi],
-            y=[0.14, 0.14],
+            y=[kev_y, kev_y],
             mode="lines",
             line=dict(color="#6B46C1", width=4),
             showlegend=False,
             hovertemplate=f"PBL KEV 2026 range: {kev_lo:.1f}-{kev_hi:.1f} TWh (56 [29-70] PJ)<extra></extra>",
         )
     )
+    for cap_x in (kev_lo, kev_hi):
+        fig.add_shape(
+            type="line",
+            x0=cap_x, x1=cap_x, y0=kev_y - 0.05, y1=kev_y + 0.05,
+            line=dict(color="#6B46C1", width=2.5),
+        )
     fig.add_trace(
         go.Scatter(
             x=[kev_mid],
-            y=[0.14],
+            y=[kev_y],
             mode="markers",
-            marker=dict(color="#6B46C1", size=11, symbol="star", line=dict(width=1.2, color="#FFFFFF")),
+            marker=dict(color="#6B46C1", size=12, symbol="star", line=dict(width=1.2, color="#FFFFFF")),
             showlegend=False,
             hovertemplate=f"PBL KEV 2026 (2030): {kev_mid:.1f} [{kev_lo:.1f}-{kev_hi:.1f}] TWh<extra></extra>",
         )
     )
     fig.add_annotation(
         x=kev_mid,
-        y=0.14,
-        ax=52,
-        ay=24,
-        arrowhead=0,
-        arrowwidth=1,
-        arrowcolor="#6B46C1",
-        xanchor="left",
-        text=f"PBL KEV 2026: {kev_mid:.1f} [{kev_lo:.1f}-{kev_hi:.1f}]",
+        y=-0.40,
+        showarrow=False,
+        xanchor="center",
+        text=f"PBL KEV 2026 (government projection): {kev_mid:.1f} [{kev_lo:.1f}-{kev_hi:.1f}] TWh",
         font=dict(size=11, color="#553C9A"),
     )
 
     # Reference benchmarks on CBS-definition axis with staggered 2-tier leader annotations
     refs = [
         (cbs25, f"CBS 2025: {cbs25:.1f}", theme.SLATE, "square", -8, 22, "right"),
-        (mod50, f"Visible-routes floor: {mod50:.1f}", theme.NAVY, "circle", -12, 48, "center"),
-        (bt50, f"Back-test P50: {bt50:.1f}", theme.CYAN, "circle-open", 16, 22, "left"),
+        (mod50, f"Visible-routes floor: {mod50:.1f}", theme.NAVY, "circle", 0, 32, "center"),
+        (bt50, f"Back-test P50: {bt50:.1f}", theme.CYAN, "circle-open", 14, 22, "left"),
         (
             mvz_cbs,
             f"MVZ High (CBS-rebased): {mvz_cbs:.1f}",
@@ -198,12 +201,12 @@ def _render_act1_tipping_point(hm: dict[str, float], tech: bool) -> None:
         borderpad=4,
     )
 
-    fig.update_yaxes(visible=False, range=[-0.38, 1.24])
+    fig.update_yaxes(visible=False, range=[-0.54, 1.24])
     fig.update_xaxes(range=[2.8, 25.8], dtick=2.5, automargin=True)
     theme.plotly_layout(
         fig,
         title="",
-        height=320,
+        height=355,
         legend=False,
         x_title="2030 DC electricity demand — CBS definition (TWh/yr)",
     )

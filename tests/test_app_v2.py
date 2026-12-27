@@ -344,6 +344,9 @@ def test_clearing_curve_keeps_closing_gas_block_up_to_16_4_gw() -> None:
     assert max(float(x) for x in supply_trace.x) >= 16.35, (
         f"Expected closing-gas block truncated at ~16.4 GW, got max x = {max(supply_trace.x)}"
     )
+    assert max(float(y) for y in supply_trace.y) >= 34.0, (
+        f"Expected exempt closing-gas bid at 34.8 kEUR/MW/yr, got max y = {max(supply_trace.y)}"
+    )
     assert sc["target_gw"] <= max(float(x) for x in supply_trace.x)
 
 

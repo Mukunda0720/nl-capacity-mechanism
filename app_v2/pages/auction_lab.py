@@ -190,7 +190,7 @@ def _build_clearing_figure(
             fill="toself",
             fillcolor="rgba(27, 138, 90, 0.22)",
             line=dict(width=0),
-            name="Underlying plant bid cost (infra-marginal)",
+            name="Underlying plant bids",
             hoverinfo="skip",
         ))
 
@@ -203,7 +203,7 @@ def _build_clearing_figure(
                 fill="toself",
                 fillcolor="rgba(0, 166, 214, 0.20)",
                 line=dict(width=0),
-                name="Clearing-price margin above plant bid (transfer)",
+                name="Clearing-price margin (transfer)",
                 hoverinfo="skip",
             ))
         elif bids == "shaded":
