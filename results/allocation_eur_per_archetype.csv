@@ -1,0 +1,211 @@
+rule,archetype,eur,eur_incl_vat,case
+R0 per kWh,"base (2,650 kWh)",18.90493422158518,22.874970408118067,only NL
+R0 per kWh,+ EV unmanaged,33.67250644333443,40.74373279643466,only NL
+R0 per kWh,+ EV smart (avoids 17 to 23 h),33.388163569465924,40.399677919053765,only NL
+R0 per kWh,+ heat pump,40.30674633154369,48.77116306116787,only NL
+R0 per kWh,"+ heat pump, flexible",40.30674632981626,48.77116305907767,only NL
+R0 per kWh,+ PV,10.793674619310835,13.06034628936611,only NL
+R0 per kWh,+ PV and home battery,4.28600464557343,5.18606562114385,only NL
+R1 top 50 NL,"base (2,650 kWh)",23.01015751854063,27.84229059743416,only NL
+R1 top 50 NL,+ EV unmanaged,43.686784114873824,52.86100877899732,only NL
+R1 top 50 NL,+ EV smart (avoids 17 to 23 h),35.90954348919807,43.450547621929665,only NL
+R1 top 50 NL,+ heat pump,51.52357166685176,62.34352171689063,only NL
+R1 top 50 NL,"+ heat pump, flexible",48.68233085329442,58.905620332486244,only NL
+R1 top 50 NL,+ PV,21.56555908506273,26.0943264929259,only NL
+R1 top 50 NL,+ PV and home battery,12.176598759283337,14.733684498732837,only NL
+R1 top 50 combined,"base (2,650 kWh)",25.36248004096546,30.688600849568203,only NL
+R1 top 50 combined,+ EV unmanaged,49.364368107257576,59.73088540978166,only NL
+R1 top 50 combined,+ EV smart (avoids 17 to 23 h),38.95271196393212,47.13278147635786,only NL
+R1 top 50 combined,+ heat pump,56.05737762188785,67.8294269224843,only NL
+R1 top 50 combined,"+ heat pump, flexible",51.865939992513184,62.75778739094095,only NL
+R1 top 50 combined,+ PV,23.606362063827472,28.56369809723124,only NL
+R1 top 50 combined,+ PV and home battery,10.287256643646996,12.447580538812865,only NL
+R1 top 100 NL,"base (2,650 kWh)",23.356524602262912,28.26139476873812,only NL
+R1 top 100 NL,+ EV unmanaged,45.00639300178122,54.457735532155276,only NL
+R1 top 100 NL,+ EV smart (avoids 17 to 23 h),37.090023709588856,44.878928688602514,only NL
+R1 top 100 NL,+ heat pump,51.34201868840345,62.12384261296817,only NL
+R1 top 100 NL,"+ heat pump, flexible",48.49777738776078,58.68231063919054,only NL
+R1 top 100 NL,+ PV,21.553726553133586,26.08000912929164,only NL
+R1 top 100 NL,+ PV and home battery,11.741254638178871,14.206918112196433,only NL
+R1 top 100 combined,"base (2,650 kWh)",24.592402688755325,29.75680725339394,only NL
+R1 top 100 combined,+ EV unmanaged,48.003914390027056,58.08473641193274,only NL
+R1 top 100 combined,+ EV smart (avoids 17 to 23 h),38.599698049027836,46.705634639323684,only NL
+R1 top 100 combined,+ heat pump,54.84577137029686,66.3633833580592,only NL
+R1 top 100 combined,"+ heat pump, flexible",51.07810240733984,61.80450391288121,only NL
+R1 top 100 combined,+ PV,22.44507799894892,27.158544378728195,only NL
+R1 top 100 combined,+ PV and home battery,10.210056516696508,12.354168385202774,only NL
+R1 top 200 NL,"base (2,650 kWh)",23.122182118756257,27.97784036369507,only NL
+R1 top 200 NL,+ EV unmanaged,45.156000901481285,54.63876109079235,only NL
+R1 top 200 NL,+ EV smart (avoids 17 to 23 h),38.1466024388328,46.15738895098769,only NL
+R1 top 200 NL,+ heat pump,50.51641273163201,61.12485940527473,only NL
+R1 top 200 NL,"+ heat pump, flexible",47.922308438137456,57.98599321014632,only NL
+R1 top 200 NL,+ PV,20.973294236131895,25.377686025719594,only NL
+R1 top 200 NL,+ PV and home battery,11.060083970736983,13.382701604591748,only NL
+R1 top 200 combined,"base (2,650 kWh)",23.709022604058973,28.687917350911356,only NL
+R1 top 200 combined,+ EV unmanaged,46.311051246254145,56.036372007967515,only NL
+R1 top 200 combined,+ EV smart (avoids 17 to 23 h),38.220849976708614,46.24722847181742,only NL
+R1 top 200 combined,+ heat pump,53.26918741401015,64.45571677095228,only NL
+R1 top 200 combined,"+ heat pump, flexible",50.05523815631416,60.566838169140134,only NL
+R1 top 200 combined,+ PV,21.185854538280747,25.634883991319704,only NL
+R1 top 200 combined,+ PV and home battery,9.979432670991315,12.075113531899492,only NL
+R1 top 500 NL,"base (2,650 kWh)",21.910192547545485,26.511332982530035,only NL
+R1 top 500 NL,+ EV unmanaged,42.86201590301621,51.863039242649606,only NL
+R1 top 500 NL,+ EV smart (avoids 17 to 23 h),38.70441800951266,46.83234579151031,only NL
+R1 top 500 NL,+ heat pump,47.85970456235521,57.910242520449806,only NL
+R1 top 500 NL,"+ heat pump, flexible",46.024362233455264,55.689478302480865,only NL
+R1 top 500 NL,+ PV,19.480808124219703,23.57177783030584,only NL
+R1 top 500 NL,+ PV and home battery,9.630273302602275,11.652630696148751,only NL
+R1 top 500 combined,"base (2,650 kWh)",22.236193083040554,26.90579363047907,only NL
+R1 top 500 combined,+ EV unmanaged,43.186152989167624,52.25524511689282,only NL
+R1 top 500 combined,+ EV smart (avoids 17 to 23 h),37.77617283644509,45.70916913209856,only NL
+R1 top 500 combined,+ heat pump,50.24140089369184,60.79209508136712,only NL
+R1 top 500 combined,"+ heat pump, flexible",48.008070638189736,58.08976547220958,only NL
+R1 top 500 combined,+ PV,19.240674417957738,23.28121604572886,only NL
+R1 top 500 combined,+ PV and home battery,8.9436075475543,10.821765132540703,only NL
+R2 combined,"base (2,650 kWh)",26.607045303595594,32.19452481735067,only NL
+R2 combined,+ EV unmanaged,52.17452739867001,63.13117815239071,only NL
+R2 combined,+ EV smart (avoids 17 to 23 h),39.99460198315644,48.393468399619294,only NL
+R2 combined,+ heat pump,58.5597987496115,70.85735648702992,only NL
+R2 combined,"+ heat pump, flexible",53.477089216657916,64.70727795215608,only NL
+R2 combined,+ PV,25.47877976879411,30.82932352024087,only NL
+R2 combined,+ PV and home battery,9.350342487295002,11.313914409626951,only NL
+"R2 combined, outage spread x3","base (2,650 kWh)",26.415169282091952,31.96235483133126,only NL
+"R2 combined, outage spread x3",+ EV unmanaged,51.536060484152856,62.35863318582496,only NL
+"R2 combined, outage spread x3",+ EV smart (avoids 17 to 23 h),39.66921753966172,47.999753222990684,only NL
+"R2 combined, outage spread x3",+ heat pump,58.25880055863126,70.49314867594381,only NL
+"R2 combined, outage spread x3","+ heat pump, flexible",53.360477022613466,64.5661771973623,only NL
+"R2 combined, outage spread x3",+ PV,25.219907112509553,30.51608760613656,only NL
+"R2 combined, outage spread x3",+ PV and home battery,9.511956598606641,11.509467484314035,only NL
+R2 NL single node,"base (2,650 kWh)",23.113556702207884,27.96740360967154,only NL
+R2 NL single node,+ EV unmanaged,43.74380730860373,52.93000684341051,only NL
+R2 NL single node,+ EV smart (avoids 17 to 23 h),38.16343682471101,46.177758557900326,only NL
+R2 NL single node,+ heat pump,52.800527721065066,63.88863854248873,only NL
+R2 NL single node,"+ heat pump, flexible",50.75169999211792,61.40955699046268,only NL
+R2 NL single node,+ PV,20.481671653463263,24.78282270069055,only NL
+R2 NL single node,+ PV and home battery,19.474325192098807,23.563933482439555,only NL
+"R3 windows ACM draft, large on R2 combined","base (2,650 kWh)",22.503225733979487,27.22890313811518,only NL
+"R3 windows ACM draft, large on R2 combined",+ EV unmanaged,42.900437945461356,51.90952991400824,only NL
+"R3 windows ACM draft, large on R2 combined",+ EV smart (avoids 17 to 23 h),41.77562239456016,50.54850309741779,only NL
+"R3 windows ACM draft, large on R2 combined",+ heat pump,46.32876893781732,56.05781041475896,only NL
+"R3 windows ACM draft, large on R2 combined","+ heat pump, flexible",45.4236416625676,54.962606411706794,only NL
+"R3 windows ACM draft, large on R2 combined",+ PV,16.92157387048797,20.47510438329044,only NL
+"R3 windows ACM draft, large on R2 combined",+ PV and home battery,6.8882243006627295,8.334751403801903,only NL
+"R3 windows steep, large on R2 combined","base (2,650 kWh)",23.67017203819225,28.64090816621262,only NL
+"R3 windows steep, large on R2 combined",+ EV unmanaged,47.55316929219541,57.539334843556446,only NL
+"R3 windows steep, large on R2 combined",+ EV smart (avoids 17 to 23 h),44.81935895391946,54.23142433424255,only NL
+"R3 windows steep, large on R2 combined",+ heat pump,47.665483547003035,57.675235091873674,only NL
+"R3 windows steep, large on R2 combined","+ heat pump, flexible",45.85077630358011,55.47943932733193,only NL
+"R3 windows steep, large on R2 combined",+ PV,18.77824466058398,22.721676039306615,only NL
+"R3 windows steep, large on R2 combined",+ PV and home battery,7.64270182953674,9.247669213739455,only NL
+"R3 windows peak only, large on R2 combined","base (2,650 kWh)",29.38833779929023,35.55988873714118,only NL
+"R3 windows peak only, large on R2 combined",+ EV unmanaged,67.88852585162759,82.14511628046938,only NL
+"R3 windows peak only, large on R2 combined",+ EV smart (avoids 17 to 23 h),52.85347845650531,63.95270893237142,only NL
+"R3 windows peak only, large on R2 combined",+ heat pump,55.53973981440313,67.20308517542779,only NL
+"R3 windows peak only, large on R2 combined","+ heat pump, flexible",47.694318891640926,57.71012585888552,only NL
+"R3 windows peak only, large on R2 combined",+ PV,28.506510856615215,34.49287813650441,only NL
+"R3 windows peak only, large on R2 combined",+ PV and home battery,12.895012956003676,15.602965676764446,only NL
+R0 per kWh,"base (2,650 kWh)",8.957074247682154,10.838059839695406,coordinated
+R0 per kWh,+ EV unmanaged,15.95388467282445,19.304200454117584,coordinated
+R0 per kWh,+ EV smart (avoids 17 to 23 h),15.819164276382574,19.141188774422915,coordinated
+R0 per kWh,+ heat pump,19.097158199149487,23.107561420970878,coordinated
+R0 per kWh,"+ heat pump, flexible",19.097158198331034,23.10756141998055,coordinated
+R0 per kWh,+ PV,5.113995311345916,6.187934326728558,coordinated
+R0 per kWh,+ PV and home battery,2.0306900508798935,2.457134961564671,coordinated
+R1 top 50 NL,"base (2,650 kWh)",10.902110894895692,13.191554182823786,coordinated
+R1 top 50 NL,+ EV unmanaged,20.698605156351356,25.04531223918514,coordinated
+R1 top 50 NL,+ EV smart (avoids 17 to 23 h),17.01378293429198,20.586677350493297,coordinated
+R1 top 50 NL,+ heat pump,24.411640448811198,29.53808494306155,coordinated
+R1 top 50 NL,"+ heat pump, flexible",23.065473113644238,27.909222467509526,coordinated
+R1 top 50 NL,+ PV,10.217666544278856,12.363376518577416,coordinated
+R1 top 50 NL,+ PV and home battery,5.769218654387363,6.98075457180871,coordinated
+R1 top 50 combined,"base (2,650 kWh)",12.016630905433313,14.540123395574309,coordinated
+R1 top 50 combined,+ EV unmanaged,23.388619349004216,28.3002294122951,coordinated
+R1 top 50 combined,+ EV smart (avoids 17 to 23 h),18.45562270251906,22.331303470048063,coordinated
+R1 top 50 combined,+ heat pump,26.559737664482792,32.13728257402418,coordinated
+R1 top 50 combined,"+ heat pump, flexible",24.573853047758124,29.73436218778733,coordinated
+R1 top 50 combined,+ PV,11.184589972386606,13.533353866587793,coordinated
+R1 top 50 combined,+ PV and home battery,4.8740567135589545,5.8976086234063345,coordinated
+R1 top 100 NL,"base (2,650 kWh)",11.066218087731693,13.390123886155349,coordinated
+R1 top 100 NL,+ EV unmanaged,21.323830012433376,25.801834315044385,coordinated
+R1 top 100 NL,+ EV smart (avoids 17 to 23 h),17.573089243323608,21.263437984421564,coordinated
+R1 top 100 NL,+ heat pump,24.325621450342922,29.434001954914933,coordinated
+R1 top 100 NL,"+ heat pump, flexible",22.978032497661324,27.803419322170203,coordinated
+R1 top 100 NL,+ PV,10.212060342967327,12.356593014990464,coordinated
+R1 top 100 NL,+ PV and home battery,5.562954534643831,6.731174986919036,coordinated
+R1 top 100 combined,"base (2,650 kWh)",11.651771660785474,14.098643709550423,coordinated
+R1 top 100 combined,+ EV unmanaged,22.744042392906923,27.520291295417376,coordinated
+R1 top 100 combined,+ EV smart (avoids 17 to 23 h),18.288366270457406,22.12892318725346,coordinated
+R1 top 100 combined,+ heat pump,25.98568397948952,31.442677615182316,coordinated
+R1 top 100 combined,"+ heat pump, flexible",24.200579083257622,29.282700690741724,coordinated
+R1 top 100 combined,+ PV,10.634378716962562,12.8675982475247,coordinated
+R1 top 100 combined,+ PV and home battery,4.837479634743389,5.8533503580395,coordinated
+R1 top 200 NL,"base (2,650 kWh)",10.955187655170931,13.255777062756826,coordinated
+R1 top 200 NL,+ EV unmanaged,21.394713573833087,25.887603424338035,coordinated
+R1 top 200 NL,+ EV smart (avoids 17 to 23 h),18.07369157366941,21.869166804139986,coordinated
+R1 top 200 NL,+ heat pump,23.93445299836878,28.960688128026224,coordinated
+R1 top 200 NL,"+ heat pump, flexible",22.70537785371517,27.473507202995354,coordinated
+R1 top 200 NL,+ PV,9.937054077502395,12.023835433777899,coordinated
+R1 top 200 NL,+ PV and home battery,5.240218884146095,6.340664849816775,coordinated
+R1 top 200 combined,"base (2,650 kWh)",11.233230082443738,13.592208399756922,coordinated
+R1 top 200 combined,+ EV unmanaged,21.941971320232906,26.549785297481815,coordinated
+R1 top 200 combined,+ EV smart (avoids 17 to 23 h),18.10886972883601,21.91173237189157,coordinated
+R1 top 200 combined,+ heat pump,25.23870547172826,30.538833620791195,coordinated
+R1 top 200 combined,"+ heat pump, flexible",23.715950523626034,28.6963001335875,coordinated
+R1 top 200 combined,+ PV,10.037764208843829,12.145694692701031,coordinated
+R1 top 200 combined,+ PV and home battery,4.72821107633133,5.7211354023609085,coordinated
+R1 top 500 NL,"base (2,650 kWh)",10.380952355036623,12.560952349594313,coordinated
+R1 top 500 NL,+ EV unmanaged,20.307833624213362,24.57247868529817,coordinated
+R1 top 500 NL,+ EV smart (avoids 17 to 23 h),18.337982124725016,22.18895837091727,coordinated
+R1 top 500 NL,+ heat pump,22.675716414167077,27.437616861142164,coordinated
+R1 top 500 NL,"+ heat pump, flexible",21.80613933353906,26.38542859358226,coordinated
+R1 top 500 NL,+ PV,9.22992075657455,11.168204115455206,coordinated
+R1 top 500 NL,+ PV and home battery,4.562780911366058,5.52096490275293,coordinated
+R1 top 500 combined,"base (2,650 kWh)",10.535409967371475,12.747846060519484,coordinated
+R1 top 500 combined,+ EV unmanaged,20.461408342488273,24.75830409441081,coordinated
+R1 top 500 combined,+ EV smart (avoids 17 to 23 h),17.89818366588004,21.65680223571485,coordinated
+R1 top 500 combined,+ heat pump,23.804153605493397,28.803025862647008,coordinated
+R1 top 500 combined,"+ heat pump, flexible",22.746011604909913,27.522674041940995,coordinated
+R1 top 500 combined,+ PV,9.116146468277703,11.03053722661602,coordinated
+R1 top 500 combined,+ PV and home battery,4.237441712656606,5.127304472314493,coordinated
+R2 combined,"base (2,650 kWh)",12.606300424131563,15.25362351319919,coordinated
+R2 combined,+ EV unmanaged,24.720060396403134,29.911273079647792,coordinated
+R2 combined,+ EV smart (avoids 17 to 23 h),18.94926558700241,22.928611360272917,coordinated
+R2 combined,+ heat pump,27.745373730563212,33.57190221398149,coordinated
+R2 combined,"+ heat pump, flexible",25.337208426603226,30.658022196189904,coordinated
+R2 combined,+ PV,12.071733202269506,14.606797174746102,coordinated
+R2 combined,+ PV and home battery,4.430150928762966,5.360482623803189,coordinated
+"R2 combined, outage spread x3","base (2,650 kWh)",12.515390413506097,15.143622400342377,coordinated
+"R2 combined, outage spread x3",+ EV unmanaged,24.41755759523025,29.5452446902286,coordinated
+"R2 combined, outage spread x3",+ EV smart (avoids 17 to 23 h),18.795099876333328,22.742070850363326,coordinated
+"R2 combined, outage spread x3",+ heat pump,27.60276211851381,33.399342163401705,coordinated
+"R2 combined, outage spread x3","+ heat pump, flexible",25.281958084655525,30.591169282433185,coordinated
+"R2 combined, outage spread x3",+ PV,11.949080482304575,14.458387383588535,coordinated
+"R2 combined, outage spread x3",+ PV and home battery,4.506722980139833,5.453134805969198,coordinated
+R2 NL single node,"base (2,650 kWh)",10.951100970946834,13.25083217484567,coordinated
+R2 NL single node,+ EV unmanaged,20.72562249341754,25.07800321703522,coordinated
+R2 NL single node,+ EV smart (avoids 17 to 23 h),18.081667631266747,21.878817833832763,coordinated
+R2 NL single node,+ heat pump,25.016656581348514,30.2701544634317,coordinated
+R2 NL single node,"+ heat pump, flexible",24.04593106208507,29.095576585122934,coordinated
+R2 NL single node,+ PV,9.704125471500031,11.741991820515038,coordinated
+R2 NL single node,+ PV and home battery,9.226849171999385,11.164487498119255,coordinated
+"R3 windows ACM draft, large on R2 combined","base (2,650 kWh)",10.661928856724948,12.900933916637188,coordinated
+"R3 windows ACM draft, large on R2 combined",+ EV unmanaged,20.326037818044195,24.594505759833474,coordinated
+"R3 windows ACM draft, large on R2 combined",+ EV smart (avoids 17 to 23 h),19.79310518330029,23.949657271793352,coordinated
+"R3 windows ACM draft, large on R2 combined",+ heat pump,21.95036588415832,26.559942719831565,coordinated
+"R3 windows ACM draft, large on R2 combined","+ heat pump, flexible",21.52152058308569,26.041039905533683,coordinated
+"R3 windows ACM draft, large on R2 combined",+ PV,8.01736688258575,9.701013927928756,coordinated
+"R3 windows ACM draft, large on R2 combined",+ PV and home battery,3.2636102179757356,3.94896836375064,coordinated
+"R3 windows steep, large on R2 combined","base (2,650 kWh)",11.214822856110445,13.569935655893637,coordinated
+"R3 windows steep, large on R2 combined",+ EV unmanaged,22.53048135848412,27.261882443765785,coordinated
+"R3 windows steep, large on R2 combined",+ EV smart (avoids 17 to 23 h),21.23521410751108,25.694609070088408,coordinated
+"R3 windows steep, large on R2 combined",+ heat pump,22.583695355824364,27.32627138054748,coordinated
+"R3 windows steep, large on R2 combined","+ heat pump, flexible",21.723895087459145,26.285913055825564,coordinated
+"R3 windows steep, large on R2 combined",+ PV,8.897049293826543,10.765429645530116,coordinated
+"R3 windows steep, large on R2 combined",+ PV and home battery,3.621078335300167,4.381504785713202,coordinated
+"R3 windows peak only, large on R2 combined","base (2,650 kWh)",13.924064511351386,16.848118058735174,coordinated
+"R3 windows peak only, large on R2 combined",+ EV unmanaged,32.16528338535154,38.91999289627537,coordinated
+"R3 windows peak only, large on R2 combined",+ EV smart (avoids 17 to 23 h),25.041744405683072,30.300510730876518,coordinated
+"R3 windows peak only, large on R2 combined",+ heat pump,26.31448315998659,31.84052462358377,coordinated
+"R3 windows peak only, large on R2 combined","+ heat pump, flexible",22.597357414620852,27.34280247169123,coordinated
+"R3 windows peak only, large on R2 combined",+ PV,13.506258804832276,16.342573153847052,coordinated
+"R3 windows peak only, large on R2 combined",+ PV and home battery,6.109600124388236,7.392616150509766,coordinated

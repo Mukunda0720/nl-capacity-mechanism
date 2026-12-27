@@ -1,0 +1,61 @@
+rule,item,weighted_mwh
+R0 per kWh,households,1090819223.5489657
+R0 per kWh,other small users,2077180474.564316
+R0 per kWh,industry,1879199999.9999983
+R0 per kWh,data centres per TWh,35999999.99999999
+R1 top 50 NL,households,9074196.417125583
+R1 top 50 NL,other small users,15290116.144598521
+R1 top 50 NL,industry,10726027.397260273
+R1 top 50 NL,data centres per TWh,205479.45205479456
+R1 top 50 combined,households,9500536.81635038
+R1 top 50 combined,other small users,13256435.552990913
+R1 top 50 combined,industry,10726027.397260273
+R1 top 50 combined,data centres per TWh,205479.45205479444
+R1 top 100 NL,households,17956361.260261655
+R1 top 100 NL,other small users,29440610.31728812
+R1 top 100 NL,industry,21452054.794520546
+R1 top 100 NL,data centres per TWh,410958.904109589
+R1 top 100 combined,households,18324180.913172994
+R1 top 100 combined,other small users,26504876.31379083
+R1 top 100 combined,industry,21452054.794520553
+R1 top 100 combined,data centres per TWh,410958.90410958906
+R1 top 200 NL,households,34659320.39031423
+R1 top 200 NL,other small users,56446296.117324375
+R1 top 200 NL,industry,42904109.5890411
+R1 top 200 NL,data centres per TWh,821917.8082191779
+R1 top 200 combined,households,34879418.66649214
+R1 top 200 combined,other small users,52583259.346029274
+R1 top 200 combined,industry,42904109.5890411
+R1 top 200 combined,data centres per TWh,821917.8082191781
+R1 top 500 NL,households,79343905.04189935
+R1 top 500 NL,other small users,131980442.08901356
+R1 top 500 NL,industry,107260273.97260273
+R1 top 500 NL,data centres per TWh,2054794.520547945
+R1 top 500 combined,households,79898588.53462692
+R1 top 500 combined,other small users,127483556.22519223
+R1 top 500 combined,industry,107260273.9726027
+R1 top 500 combined,data centres per TWh,2054794.5205479448
+R2 combined,households,2201861.4689877685
+R2 combined,other small users,2869423.303769998
+R2 combined,industry,2316821.9178082156
+R2 combined,data centres per TWh,44383.56164383556
+"R2 combined, outage spread x3",households,2183773.495257885
+"R2 combined, outage spread x3",other small users,2879091.5097604794
+"R2 combined, outage spread x3",industry,2316821.917808221
+"R2 combined, outage spread x3",data centres per TWh,44383.561643835674
+R2 NL single node,households,1977895.247499077
+R2 NL single node,other small users,3233513.9719759882
+R2 NL single node,industry,2390712.328767123
+R2 NL single node,data centres per TWh,45799.08675799088
+windows ACM draft,households,544809942.222706
+windows ACM draft,other small users,938747644.5303253
+windows ACM draft,industry,878114120.5479453
+windows ACM draft,data centres per TWh,16822109.5890411
+windows steep,households,1631226882.3591015
+windows steep,other small users,2627528294.068693
+windows steep,industry,2473582808.2191777
+windows steep,data centres per TWh,47386643.835616425
+windows peak only,households,168988135.2388326
+windows peak only,other small users,200418136.95134297
+windows peak only,industry,195213698.63013703
+windows peak only,data centres per TWh,3739726.0273972615

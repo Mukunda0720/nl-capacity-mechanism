@@ -1,0 +1,31 @@
+{
+  "odata.metadata":"https://opendata.cbs.nl/ODataApi/OData/86290NED/$metadata#Cbs.OData.WebAPI.TypedDataSet","value":[
+    {
+      "ID":0,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2014JJ00","ParticuliereHuishoudens_1":7590228
+    },{
+      "ID":1,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2015JJ00","ParticuliereHuishoudens_1":7665198
+    },{
+      "ID":2,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2016JJ00","ParticuliereHuishoudens_1":7720787
+    },{
+      "ID":3,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2017JJ00","ParticuliereHuishoudens_1":7794075
+    },{
+      "ID":4,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2018JJ00","ParticuliereHuishoudens_1":7857914
+    },{
+      "ID":5,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2019JJ00","ParticuliereHuishoudens_1":7924691
+    },{
+      "ID":6,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2020JJ00","ParticuliereHuishoudens_1":7997800
+    },{
+      "ID":7,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2021JJ00","ParticuliereHuishoudens_1":8043443
+    },{
+      "ID":8,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2022JJ00","ParticuliereHuishoudens_1":8138591
+    },{
+      "ID":9,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2023JJ00","ParticuliereHuishoudens_1":8270244
+    },{
+      "ID":10,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2024JJ00","ParticuliereHuishoudens_1":8374404
+    },{
+      "ID":11,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2025JJ00","ParticuliereHuishoudens_1":8430352
+    },{
+      "ID":12,"LeeftijdReferentiepersoon":"10000","Huishoudenssamenstelling":"T001139","Kindertal":"T001501","RegioS":"NL01  ","Perioden":"2026JJ00","ParticuliereHuishoudens_1":8474674
+    }
+  ]
+}

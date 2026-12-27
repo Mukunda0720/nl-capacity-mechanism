@@ -1,0 +1,7 @@
+rule,household_share,default
+"Planned: 90% on R2 combined, 10% per kWh",0.2700972029808745,True
+100% on R2 combined,0.2779876217419878,False
+"90% on top 100 combined hours (about 1%), 10% per kWh",0.2514929333920535,False
+"90% on top 500 combined hours (about 6%), 10% per kWh",0.23184072994738675,False
+R3 ACM windows (sensitivity),0.2351224402751149,False
+Energy share,0.1990834341308543,False

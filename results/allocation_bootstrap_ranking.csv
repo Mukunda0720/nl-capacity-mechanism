@@ -1,0 +1,5 @@
+rule,share_resamples_battery_wins,weather_years_battery_wins,weather_years,weather_years_without_scarcity
+R2 combined,0.9998,25,36,0
+"R2 combined, outage spread x3",1.0,25,36,0
+R2 NL single node,0.0,4,36,3
+R1 top 100 combined,1.0,30,36,0

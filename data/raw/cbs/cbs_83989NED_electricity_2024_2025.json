@@ -1,0 +1,449 @@
+{
+  "odata.metadata":"https://opendata.cbs.nl/ODataApi/OData/83989NED/$metadata#Cbs.OData.WebAPI.TypedDataSet&$select=Sectoren,Perioden,FinaalEnergieverbruik_19,EigenVerbruik_17,VerliezenBijDistributie_18,TotaalVerbruik_7","value":[
+    {
+      "Sectoren":"E007022","Perioden":"2024JJ00","FinaalEnergieverbruik_19":372.3,"EigenVerbruik_17":31.0,"VerliezenBijDistributie_18":17.8,"TotaalVerbruik_7":-19.7
+    },{
+      "Sectoren":"E007022","Perioden":"2025JJ00","FinaalEnergieverbruik_19":382.0,"EigenVerbruik_17":32.6,"VerliezenBijDistributie_18":18.7,"TotaalVerbruik_7":-50.4
+    },{
+      "Sectoren":"800044 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":26.5,"VerliezenBijDistributie_18":17.8,"TotaalVerbruik_7":-252.6
+    },{
+      "Sectoren":"800044 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":28.1,"VerliezenBijDistributie_18":18.7,"TotaalVerbruik_7":-284.0
+    },{
+      "Sectoren":"305800 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":5.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":5.5
+    },{
+      "Sectoren":"305800 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":5.4,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":5.4
+    },{
+      "Sectoren":"E007211","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":0.3,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.3
+    },{
+      "Sectoren":"E007211","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":0.3,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.3
+    },{
+      "Sectoren":"E007205","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"E007205","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":0.7,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.3
+    },{
+      "Sectoren":"320300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":8.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.2
+    },{
+      "Sectoren":"320300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":9.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.4
+    },{
+      "Sectoren":"346700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":10.2,"VerliezenBijDistributie_18":17.8,"TotaalVerbruik_7":-268.2
+    },{
+      "Sectoren":"346700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":10.9,"VerliezenBijDistributie_18":18.7,"TotaalVerbruik_7":-300.5
+    },{
+      "Sectoren":"E007261","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":1.2,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":6.6
+    },{
+      "Sectoren":"E007261","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":1.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":7.1
+    },{
+      "Sectoren":"E007201","Perioden":"2024JJ00","FinaalEnergieverbruik_19":372.3,"EigenVerbruik_17":4.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":232.9
+    },{
+      "Sectoren":"E007201","Perioden":"2025JJ00","FinaalEnergieverbruik_19":382.0,"EigenVerbruik_17":4.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":233.6
+    },{
+      "Sectoren":"800045 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":109.4,"EigenVerbruik_17":0.7,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":83.0
+    },{
+      "Sectoren":"800045 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":111.3,"EigenVerbruik_17":0.7,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":88.0
+    },{
+      "Sectoren":"E007200","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.9
+    },{
+      "Sectoren":"E007200","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"306300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.9
+    },{
+      "Sectoren":"306300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"307300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"307300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"307610 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":24.8,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":20.5
+    },{
+      "Sectoren":"307610 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":24.7,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":20.8
+    },{
+      "Sectoren":"307600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":22.9,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":18.9
+    },{
+      "Sectoren":"307600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":22.6,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":19.0
+    },{
+      "Sectoren":"307700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.7,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.6
+    },{
+      "Sectoren":"307700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.6,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.5
+    },{
+      "Sectoren":"308100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"308100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"308300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.7,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.4
+    },{
+      "Sectoren":"308300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.8,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.5
+    },{
+      "Sectoren":"308700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.6
+    },{
+      "Sectoren":"308700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.5
+    },{
+      "Sectoren":"309000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":4.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.8
+    },{
+      "Sectoren":"309000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":4.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.1
+    },{
+      "Sectoren":"309300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.5,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.0
+    },{
+      "Sectoren":"309300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.6,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"309600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"309600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"310000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"310000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"311000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.1
+    },{
+      "Sectoren":"311000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.0
+    },{
+      "Sectoren":"311300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.7,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.4
+    },{
+      "Sectoren":"311300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.8,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.6
+    },{
+      "Sectoren":"312200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.2
+    },{
+      "Sectoren":"312200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.2
+    },{
+      "Sectoren":"312505 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.3
+    },{
+      "Sectoren":"312505 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.3
+    },{
+      "Sectoren":"312500 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.1
+    },{
+      "Sectoren":"312500 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"314000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"314000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"315200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.1
+    },{
+      "Sectoren":"315200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.1
+    },{
+      "Sectoren":"315800 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.0,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"315800 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.7,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.5
+    },{
+      "Sectoren":"317105 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":6.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.8
+    },{
+      "Sectoren":"317105 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":6.4,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.9
+    },{
+      "Sectoren":"317100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":5.4,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.0
+    },{
+      "Sectoren":"317100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":5.5,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.1
+    },{
+      "Sectoren":"318600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"318600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"320705 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":36.4,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":21.2
+    },{
+      "Sectoren":"320705 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":38.2,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":26.0
+    },{
+      "Sectoren":"320700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":34.6,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":19.4
+    },{
+      "Sectoren":"320700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":36.4,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":24.2
+    },{
+      "Sectoren":"320800 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":31.0,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":15.9
+    },{
+      "Sectoren":"320800 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":33.4,"EigenVerbruik_17":0.5,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":21.2
+    },{
+      "Sectoren":"320900 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":6.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.8
+    },{
+      "Sectoren":"320900 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":5.7,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.9
+    },{
+      "Sectoren":"321000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.3
+    },{
+      "Sectoren":"321000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.2
+    },{
+      "Sectoren":"321100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.4,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-0.6
+    },{
+      "Sectoren":"321100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":5.8,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.7
+    },{
+      "Sectoren":"321200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":12.5,"EigenVerbruik_17":0.3,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.9
+    },{
+      "Sectoren":"321200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":11.5,"EigenVerbruik_17":0.3,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.0
+    },{
+      "Sectoren":"321500 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.1,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.1
+    },{
+      "Sectoren":"321500 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.2,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.2
+    },{
+      "Sectoren":"E007023","Perioden":"2024JJ00","FinaalEnergieverbruik_19":6.4,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":5.4
+    },{
+      "Sectoren":"E007023","Perioden":"2025JJ00","FinaalEnergieverbruik_19":6.9,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":6.2
+    },{
+      "Sectoren":"E007024","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.5
+    },{
+      "Sectoren":"E007024","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.0
+    },{
+      "Sectoren":"323200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.8
+    },{
+      "Sectoren":"323200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.8
+    },{
+      "Sectoren":"323700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":5.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":5.4
+    },{
+      "Sectoren":"323700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":5.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":5.0
+    },{
+      "Sectoren":"324600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.5,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.3
+    },{
+      "Sectoren":"324600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.3
+    },{
+      "Sectoren":"324700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.4
+    },{
+      "Sectoren":"324700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.3
+    },{
+      "Sectoren":"E007025","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"E007025","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.1
+    },{
+      "Sectoren":"325500 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"325500 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"326400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"326400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"326700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.7
+    },{
+      "Sectoren":"326700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.7
+    },{
+      "Sectoren":"E007026","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007026","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007206","Perioden":"2024JJ00","FinaalEnergieverbruik_19":10.6,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":10.1
+    },{
+      "Sectoren":"E007206","Perioden":"2025JJ00","FinaalEnergieverbruik_19":11.3,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":10.9
+    },{
+      "Sectoren":"800047 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":7.5,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":7.0
+    },{
+      "Sectoren":"800047 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":7.2,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":6.8
+    },{
+      "Sectoren":"800048 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.1
+    },{
+      "Sectoren":"800048 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":4.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.1
+    },{
+      "Sectoren":"329200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.6
+    },{
+      "Sectoren":"329200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.7,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.7
+    },{
+      "Sectoren":"329300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.5
+    },{
+      "Sectoren":"329300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"E007027","Perioden":"2024JJ00","FinaalEnergieverbruik_19":11.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":10.1
+    },{
+      "Sectoren":"E007027","Perioden":"2025JJ00","FinaalEnergieverbruik_19":10.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":9.4
+    },{
+      "Sectoren":"330300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":5.7,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.8
+    },{
+      "Sectoren":"330300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":5.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":4.4
+    },{
+      "Sectoren":"332900 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"332900 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"334800 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"334800 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.0
+    },{
+      "Sectoren":"336500 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":3.0
+    },{
+      "Sectoren":"336500 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.9
+    },{
+      "Sectoren":"339205 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.4
+    },{
+      "Sectoren":"339205 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.4
+    },{
+      "Sectoren":"339200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"339200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.8
+    },{
+      "Sectoren":"340200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.6
+    },{
+      "Sectoren":"340200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.6
+    },{
+      "Sectoren":"341600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":1.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.2
+    },{
+      "Sectoren":"341600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":1.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.4
+    },{
+      "Sectoren":"342400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"342400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"999997 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-0.9
+    },{
+      "Sectoren":"999997 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-0.9
+    },{
+      "Sectoren":"350000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":4.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.5
+    },{
+      "Sectoren":"350000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":4.5,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.7
+    },{
+      "Sectoren":"E007028","Perioden":"2024JJ00","FinaalEnergieverbruik_19":16.7,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":16.7
+    },{
+      "Sectoren":"E007028","Perioden":"2025JJ00","FinaalEnergieverbruik_19":19.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":19.8
+    },{
+      "Sectoren":"E007029","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007029","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007030","Perioden":"2024JJ00","FinaalEnergieverbruik_19":10.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":10.6
+    },{
+      "Sectoren":"E007030","Perioden":"2025JJ00","FinaalEnergieverbruik_19":13.6,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":13.6
+    },{
+      "Sectoren":"E007031","Perioden":"2024JJ00","FinaalEnergieverbruik_19":6.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":6.1
+    },{
+      "Sectoren":"E007031","Perioden":"2025JJ00","FinaalEnergieverbruik_19":6.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":6.2
+    },{
+      "Sectoren":"E007032","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007032","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007033","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007033","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007034","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"E007034","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"E007035","Perioden":"2024JJ00","FinaalEnergieverbruik_19":246.2,"EigenVerbruik_17":3.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":133.1
+    },{
+      "Sectoren":"E007035","Perioden":"2025JJ00","FinaalEnergieverbruik_19":250.9,"EigenVerbruik_17":3.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":125.8
+    },{
+      "Sectoren":"E007036","Perioden":"2024JJ00","FinaalEnergieverbruik_19":136.5,"EigenVerbruik_17":3.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":101.4
+    },{
+      "Sectoren":"E007036","Perioden":"2025JJ00","FinaalEnergieverbruik_19":138.8,"EigenVerbruik_17":3.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":100.0
+    },{
+      "Sectoren":"344400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.7
+    },{
+      "Sectoren":"344400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.6
+    },{
+      "Sectoren":"348000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":8.5,"EigenVerbruik_17":2.9,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-5.4
+    },{
+      "Sectoren":"348000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":8.3,"EigenVerbruik_17":2.9,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-6.9
+    },{
+      "Sectoren":"348100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.2
+    },{
+      "Sectoren":"348100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.2
+    },{
+      "Sectoren":"348400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":2.7,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":2.0
+    },{
+      "Sectoren":"348400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":2.5,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":1.8
+    },{
+      "Sectoren":"348700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":3.2,"EigenVerbruik_17":2.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-9.4
+    },{
+      "Sectoren":"348700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":3.2,"EigenVerbruik_17":2.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-10.5
+    },{
+      "Sectoren":"349700 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.1,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"349700 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.0,"EigenVerbruik_17":0.0,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.0
+    },{
+      "Sectoren":"E007164","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.2,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-0.2
+    },{
+      "Sectoren":"E007164","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-0.3
+    },{
+      "Sectoren":"800053 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":127.2,"EigenVerbruik_17":0.2,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":106.1
+    },{
+      "Sectoren":"800053 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":129.6,"EigenVerbruik_17":0.1,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":106.3
+    },{
+      "Sectoren":"354200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"354200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"383100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"383100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"389100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"389100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"391600 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"391600 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"396300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"396300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"402000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"402000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"403300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"403300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"410200 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"410200 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"417400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"417400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"419000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"419000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"422400 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"422400 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"428100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"428100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"435500 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"435500 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"440900 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"440900 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"999998 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"999998 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007037","Perioden":"2024JJ00","FinaalEnergieverbruik_19":79.1,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":44.2
+    },{
+      "Sectoren":"E007037","Perioden":"2025JJ00","FinaalEnergieverbruik_19":80.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":39.7
+    },{
+      "Sectoren":"301000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":30.3,"EigenVerbruik_17":0.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-12.8
+    },{
+      "Sectoren":"301000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":31.0,"EigenVerbruik_17":0.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-14.2
+    },{
+      "Sectoren":"301100 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":30.3,"EigenVerbruik_17":0.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-12.8
+    },{
+      "Sectoren":"301100 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":31.0,"EigenVerbruik_17":0.8,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-14.2
+    },{
+      "Sectoren":"E007247","Perioden":"2024JJ00","FinaalEnergieverbruik_19":18.8,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-14.9
+    },{
+      "Sectoren":"E007247","Perioden":"2025JJ00","FinaalEnergieverbruik_19":18.9,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":-16.2
+    },{
+      "Sectoren":"E007248","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007248","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"304300 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"304300 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"305000 ","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"305000 ","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007038","Perioden":"2024JJ00","FinaalEnergieverbruik_19":0.3,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.3
+    },{
+      "Sectoren":"E007038","Perioden":"2025JJ00","FinaalEnergieverbruik_19":0.4,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":0.4
+    },{
+      "Sectoren":"E007039","Perioden":"2024JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    },{
+      "Sectoren":"E007039","Perioden":"2025JJ00","FinaalEnergieverbruik_19":null,"EigenVerbruik_17":null,"VerliezenBijDistributie_18":null,"TotaalVerbruik_7":null
+    }
+  ]
+}
