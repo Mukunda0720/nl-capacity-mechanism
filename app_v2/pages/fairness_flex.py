@@ -400,10 +400,10 @@ def render() -> None:
     )
 
     cost_scenarios = {
-        "Coordinated PAC (EUR 514 M/yr)": hm["coord_pac_meur"],
-        "Coordinated PAB (EUR 450 M/yr)": hm["coord_pab_high_meur"],
-        "Only-NL 15-yr (EUR 1,086 M/yr)": hm["only_nl_multiyear_pac_meur"],
-        "Only-NL 1-yr Cap (EUR 1,481 M/yr)": hm["only_nl_1yr_pac_meur"],
+        "Coord. PAC (EUR 514 M)": hm["coord_pac_meur"],
+        "Coord. PAB (EUR 450 M)": hm["coord_pab_high_meur"],
+        "Only-NL 15-yr (EUR 1,086 M)": hm["only_nl_multiyear_pac_meur"],
+        "Only-NL 1-yr (EUR 1,481 M)": hm["only_nl_1yr_pac_meur"],
     }
 
     with st.container(border=True):

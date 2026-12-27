@@ -329,8 +329,8 @@ def _render_act2_design_choices(hm: dict[str, float], tech: bool) -> None:
             f"EUR {hm['coord_pab_low_meur']:.0f} M",
             f"EUR {hm['coord_pab_high_meur']:.0f} M",
             f"EUR {hm['coord_pac_meur']:.0f} M",
-            f"EUR {hm['only_nl_1yr_pab_low_meur']:.0f}-{hm['only_nl_1yr_pab_high_meur']:.0f} M (+1.64 GW)",
-            f"EUR {hm['only_nl_1yr_pac_meur']:,.0f} M cap (+1.64 GW)",
+            f"EUR {hm['only_nl_1yr_pab_low_meur']:.0f}-{hm['only_nl_1yr_pab_high_meur']:.0f} M<br>(+1.64 GW)",
+            f"EUR {hm['only_nl_1yr_pac_meur']:,.0f} M cap<br>(+1.64 GW)",
         ]
         text_pos = ["outside", "outside", "outside", "outside", "inside"]
 
