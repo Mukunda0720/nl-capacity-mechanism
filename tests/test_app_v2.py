@@ -319,3 +319,60 @@ def test_plotly_layout_empty_title_omits_json_title() -> None:
     layout_json = json.loads(fig.to_json())["layout"]
     assert "title" not in layout_json
     assert "title" not in layout_json.get("legend", {})
+
+
+# --------------------------------------------------------------------------- 5. Public v2 polish & clearing-curve clip
+@pytest.mark.skipif(not (ROOT / "results" / "dd_costs.csv").exists(), reason="results/ missing")
+def test_clearing_curve_keeps_closing_gas_block_up_to_16_4_gw() -> None:
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from app_v2 import data_bridge as db  # noqa: E402
+    from app_v2.pages import auction_lab  # noqa: E402
+
+    sc = db.supply_curve_data(
+        case="coordinated",
+        y1_regime="1yr_non_bankable",
+        bids="clear",
+        ipc=30.0,
+        bid_rule="default",
+        mec_gw=0.0,
+    )
+    fig = auction_lab._build_clearing_figure(sc, "coordinated", "1yr_non_bankable", "clear", 0.0)
+    supply_trace = next(t for t in fig.data if getattr(t, "name", "") == "Supply stack (derated bids)")
+    assert max(float(x) for x in supply_trace.x) >= 16.35, (
+        f"Expected closing-gas block truncated at ~16.4 GW, got max x = {max(supply_trace.x)}"
+    )
+    assert sc["target_gw"] <= max(float(x) for x in supply_trace.x)
+
+
+@pytest.mark.skipif(not (ROOT / "results" / "dd_costs.csv").exists(), reason="results/ missing")
+def test_public_entrypoints_about_box_and_v1_backup() -> None:
+    for entry in (ROOT / "app" / "streamlit_app.py", ROOT / "app_v2" / "streamlit_app.py"):
+        at = AppTest.from_file(str(entry), default_timeout=120)
+        at.run()
+        assert not at.exception, [e.message for e in at.exception]
+        text = _all_text(at)
+        assert "Mukunda Badarinath" in text
+        assert "Not a substitute for TenneT's own models" in text
+        assert "brief.pdf" in text and "report.pdf" in text and "nl-capacity-mechanism" in text
+        assert "Four Open Questions for Market Design" in text
+
+    # v1 backup remains runnable
+    at_v1 = AppTest.from_file(str(ROOT / "app" / "streamlit_app_v1.py"), default_timeout=120)
+    at_v1.run()
+    assert not at_v1.exception, [e.message for e in at_v1.exception]
+
+
+def test_app_v2_no_v1_backup_or_imperative_takeaways() -> None:
+    forbidden = (
+        "v1 backup",
+        "four takeaways for tennet",
+        "publish the 'datacenters & ict' split",
+        "test bid-shading risk",
+    )
+    for py_file in (ROOT / "app_v2").rglob("*.py"):
+        low = py_file.read_text(encoding="utf-8").lower()
+        for phrase in forbidden:
+            assert phrase not in low, f"Forbidden phrase {phrase!r} found in {py_file}"

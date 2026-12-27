@@ -697,11 +697,11 @@ def _render_act4_flex_gap(hm: dict[str, float], tech: bool) -> None:
 
 
 def _render_act5_takeaways(hm: dict[str, float]) -> None:
-    """Act 5: 4 Takeaways for TenneT & Policy with jump buttons to the 3 deep-dive pages."""
+    """Act 5: 4 open questions for market design with jump buttons to the 3 deep-dive pages."""
     theme.section_header(
         5,
-        "Four Takeaways for TenneT & Market Design",
-        "Each takeaway links directly to the interactive lab where you can stress-test the underlying numbers.",
+        "Four Open Questions for Market Design",
+        "Where further public evidence or design clarity would move the numbers most. Each card links to the interactive lab.",
     )
 
     pages = st.session_state.get("_v2_pages", {})
@@ -709,11 +709,11 @@ def _render_act5_takeaways(hm: dict[str, float]) -> None:
     r1c1, r1c2 = st.columns(2, gap="medium")
     with r1c1, st.container(border=True, height="stretch"):
         st.markdown(theme.badge_pill("1. Forecast Transparency", "cyan"), unsafe_allow_html=True)
-        st.markdown("#### Publish the 'Datacenters & ICT' split")
+        st.markdown("#### Could the 'Datacenters & ICT' split be shared or published?")
         st.markdown(
-            "Whether the 0.40 GW coordinated Dutch capacity need returns in 2030 hinges on a single "
-            "undisclosed number: how much of MVZ's 'Datacenters & ICT' growth is ICT. Publishing that "
-            "split narrows the 10.8-13.7 TWh trigger band immediately."
+            "Whether the 0.40 GW coordinated Dutch capacity need returns in 2030 depends on one "
+            "undisclosed input: how much of MVZ's 'Datacenters & ICT' growth is ICT. Publishing that "
+            "split would narrow the 10.8-13.7 TWh trigger band directly."
         )
         if st.button("Explore Demand & Grid Reality", key="jump_demand_grid", width="stretch"):
             if "demand_grid" in pages:
@@ -721,11 +721,11 @@ def _render_act5_takeaways(hm: dict[str, float]) -> None:
 
     with r1c2, st.container(border=True, height="stretch"):
         st.markdown(theme.badge_pill("2. Contract Bankability", "coral"), unsafe_allow_html=True)
-        st.markdown("#### Clarify multi-year contracts and cross-border entry in Y-1")
+        st.markdown("#### Can new capacity or cross-border entry clear at Y-1?")
         st.markdown(
             "If the Netherlands acts alone with 1-year Y-1 contracts, 1.64 GW cannot be built in time, "
-            "pushing pay-as-cleared to the EUR 1,481 M/yr cap. Allowing multi-year contracts or explicit "
-            "cross-border entry (>= 2.5 GW MEC) closes that gap."
+            "pushing pay-as-cleared to the EUR 1,481 M/yr cap. Multi-year contracts or explicit "
+            "cross-border entry (>= 2.5 GW MEC) would remove that shortfall."
         )
         if st.button("Open the Auction Lab", key="jump_auction_1", width="stretch"):
             if "auction_lab" in pages:
@@ -736,11 +736,11 @@ def _render_act5_takeaways(hm: dict[str, float]) -> None:
     r2c1, r2c2 = st.columns(2, gap="medium")
     with r2c1, st.container(border=True, height="stretch"):
         st.markdown(theme.badge_pill("3. Auction Pricing Rule", "amber"), unsafe_allow_html=True)
-        st.markdown("#### Test bid-shading risk before locking in pay-as-bid")
+        st.markdown("#### How far would bidders shade under pay-as-bid?")
         st.markdown(
-            "Pay-as-bid saves up to EUR 290 M/yr if plants bid their true going-forward costs, "
+            "Pay-as-bid costs up to EUR 290 M/yr less if plants bid their going-forward costs, "
             "but if bidders shade up toward the expected clearing price, most of the gap to "
-            "pay-as-cleared (EUR 514 M/yr; 343 to 686 M/yr across closing-gas income) disappears."
+            "pay-as-cleared (EUR 514 M/yr; 343 to 686 M/yr across closing-gas income) narrows sharply."
         )
         if st.button("Test Pricing Rules in Auction Lab", key="jump_auction_2", width="stretch"):
             if "auction_lab" in pages:
@@ -748,15 +748,15 @@ def _render_act5_takeaways(hm: dict[str, float]) -> None:
 
     with r2c2, st.container(border=True, height="stretch"):
         st.markdown(theme.badge_pill("4. Fairness & Flexibility", "emerald"), unsafe_allow_html=True)
-        st.markdown("#### Pair fair peak allocation with a scarcity-only flex contract")
+        st.markdown("#### How should peak allocation and scarcity flexibility fit together?")
         hh_use_pct = hm["hh_energy_share"] * 100.0
         hh_r3_pct = hm["hh_cost_share_r3"] * 100.0
         hh_pl_pct = hm["hh_cost_share_planned"] * 100.0
         st.markdown(
             f"Peak-weighted charging shifts household cost share from ~{hh_use_pct:.0f}% of electricity use to "
             f"{hh_r3_pct:.0f}-{hh_pl_pct:.0f}% of CRM cost (ACM 8 Oct draft weights to planned 90/10). Meanwhile, "
-            f"unlocking data-centre flexibility requires a 4 h/yr scarcity product (~EUR 14,000/MWh break-even) "
-            f"rather than 1,310 h/yr TDTR85 (~EUR 46/MWh)."
+            f"an adequacy-only 4 h/yr scarcity contract breaks even around EUR 14,000/MWh, "
+            f"compared with ~EUR 46/MWh for 1,310 h/yr TDTR85."
         )
         if st.button("Explore Fairness & Flex Contracts", key="jump_fairness_flex", width="stretch"):
             if "fairness_flex" in pages:

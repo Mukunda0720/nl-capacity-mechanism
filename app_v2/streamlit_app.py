@@ -1,10 +1,9 @@
-"""Dutch Capacity Mechanism Dashboard v2 — Executive Story & Interactive Labs.
+"""Dutch Capacity Mechanism Dashboard — Executive Story & Interactive Labs.
 
 Run locally:
-    streamlit run app_v2/streamlit_app.py
+    streamlit run app/streamlit_app.py   (or streamlit run app_v2/streamlit_app.py)
 
 Reads only precomputed public results/ via app_v2/data_bridge.py.
-The original v1 analytical dashboard remains untouched at app/streamlit_app.py.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ AUDIENCE_MODES = ("Plain-English Story", "Technical Deep-Dive")
 
 
 def _render_sidebar() -> None:
-    """Minimal, uncluttered sidebar with 1-click Audience Mode toggle and v1 backup note."""
+    """Minimal, uncluttered sidebar with 1-click Audience Mode toggle."""
     if "audience_mode" not in st.session_state:
         st.session_state["audience_mode"] = AUDIENCE_MODES[0]
 
@@ -68,7 +67,8 @@ def _render_sidebar() -> None:
         st.divider()
         st.caption(
             "**Model & Data Basis:** TenneT MVZ 2026, ERAA 2025, CBS StatLine, ACM 2027 tariffs, "
-            "and JAO Core FBMC. All monetary figures are systemic (EUR M/yr or EUR/MWh)."
+            "and JAO Core FBMC. All monetary figures are systemic (EUR M/yr or EUR/MWh). "
+            "Built from public data only. Not a substitute for TenneT's own models."
         )
 
 
@@ -107,6 +107,7 @@ def main() -> None:
     nav = st.navigation(list(pages.values()))
     _render_sidebar()
     nav.run()
+    theme.render_about_box()
 
 
 if __name__ == "__main__":

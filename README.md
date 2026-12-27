@@ -268,8 +268,9 @@ DATA_SOURCES.md ("Rebuild the data") gives every step and the licence of each so
 ## Repository
 
 ```
-app/streamlit_app.py      dashboard (v1 multi-tab analytical view)
-app_v2/streamlit_app.py   dashboard (v2 executive story & interactive labs)
+app/streamlit_app.py      live dashboard launcher (runs Dashboard v2 in app_v2/)
+app/streamlit_app_v1.py   multi-tab technical reference view (app/views/)
+app_v2/                   executive story & interactive labs (live public app)
 src/                      model, pipeline and io/ download and extract scripts
 tests/                    pytest suite
 results/                  derived outputs the dashboard reads

@@ -544,3 +544,22 @@ def plotly_layout(
         yaxis_kwargs["title_standoff"] = 10
     fig.update_yaxes(**yaxis_kwargs)
     return fig
+
+
+REPO_URL = "https://github.com/Mukunda0720/nl-capacity-mechanism"
+LINKEDIN_URL = "https://www.linkedin.com/in/mukunda-badarinath-79b282213"
+BRIEF_URL = f"{REPO_URL}/raw/main/report/brief.pdf"
+REPORT_URL = f"{REPO_URL}/raw/main/report/report.pdf"
+
+
+def render_about_box() -> None:
+    """Render author attribution, public-data disclaimer, and primary links."""
+    st.markdown("<div style='height:0.75rem;'></div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown(
+            f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
+            f"Built from public data only. Not a substitute for TenneT's own models. "
+            f"[Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
+            f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
+            f"Comments welcome."
+        )

@@ -111,10 +111,19 @@ def _build_clearing_figure(
     global_cap = float(sc["global_cap_keur"])
     ipc = float(sc["ipc_keur"])
 
-    # Clip domestic curve to domestic_cap_gw when 1-yr non-bankable
-    c_dom = curve[curve["cum_gw"] <= domestic_cap_gw + 0.05].copy()
-    if len(c_dom) == 0:
-        c_dom = curve.copy()
+    # Clip domestic curve cleanly at domestic_cap_gw (truncating the straddling closing-gas block)
+    clipped_rows: list[dict[str, float]] = []
+    prev_cum = 0.0
+    for _, r in curve.iterrows():
+        gw_i = float(r["gw"])
+        bid_i = float(r["bid"])
+        if prev_cum >= domestic_cap_gw - 1e-9:
+            break
+        take_gw = min(gw_i, domestic_cap_gw - prev_cum)
+        if take_gw > 1e-9:
+            prev_cum += take_gw
+            clipped_rows.append({"gw": take_gw, "bid": bid_i, "cum_gw": prev_cum})
+    c_dom = pd.DataFrame(clipped_rows) if clipped_rows else curve.copy()
 
     # Build stepped supply stack (x = cumulative GW, y = bid in kEUR/MW/yr)
     x_steps = [0.0]

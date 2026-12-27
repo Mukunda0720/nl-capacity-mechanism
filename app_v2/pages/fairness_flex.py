@@ -6,7 +6,7 @@ Interactive exploration lab for:
 2. Flex-Contract Break-Even Explorer: live log-scale break-even curve (EUR/MWh vs curtailment hours/yr)
    contrasting existing TDTR85 (~1,310 h/yr -> ~46 EUR/MWh) with a scarcity-only adequacy contract
    (~4 h/yr -> ~13,800-14,700 EUR/MWh) across asset classes.
-3. Transparent Sources & v1 Backup Note.
+3. Primary Data Sources & Model Scope.
 """
 from __future__ import annotations
 
@@ -636,14 +636,14 @@ def render() -> None:
                 "Motion Kamerstuk 29023 nr. 739 was held (aangehouden) and is not enacted policy."
             )
 
-    # ================================================================== SECTION 3: SOURCES & V1 NOTE
+    # ================================================================== SECTION 3: SOURCES & SCOPE
     theme.section_header(
         "Section 3",
-        "Transparent Sources & v1 Backup Note",
+        "Primary Data Sources & Model Scope",
         "All modelled values trace directly to public datasets and precomputed CSV outputs in results/.",
     )
 
-    with st.expander("View primary data sources, model scope, and v1 dashboard backup note", expanded=False):
+    with st.expander("View primary data sources and model scope", expanded=False):
         st.markdown(
             """
             **Primary public data sources**
@@ -661,9 +661,5 @@ def render() -> None:
               (`maxNetPos`, `netPos`, `shadowPrices`) cross-check.
             - **CBS StatLine**: Measured Dutch data-centre electricity consumption (2018-2025, 5.7 TWh in 2025).
             - **Staatscourant 2024, 23594**: Time-duration-linked transport right (TDTR85, up to 15% non-firm hours).
-
-            **Dashboard v1 backup guarantee**
-            - The original technical reference dashboard (`app/streamlit_app.py`) and all underlying model code
-              (`src/`), precomputed results (`results/`), and report files (`report/`) remain completely untouched.
             """
         )
