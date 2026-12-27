@@ -222,7 +222,7 @@ section[data-testid="stSidebar"] .block-container {{
 }}
 .v2-sec-top {{
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.65rem;
     margin-bottom: 0.25rem;
 }}
@@ -230,6 +230,9 @@ section[data-testid="stSidebar"] .block-container {{
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 0.28rem;
     background: {NAVY};
     color: #FFFFFF;
     font-size: 0.74rem;

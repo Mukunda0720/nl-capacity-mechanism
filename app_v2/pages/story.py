@@ -364,7 +364,7 @@ def _render_act2_design_choices(hm: dict[str, float], tech: bool) -> None:
             )
         )
         fig_cmp.update_yaxes(autorange="reversed", automargin=True)
-        fig_cmp.update_xaxes(range=[0, max(vals) * 1.35], automargin=True)
+        fig_cmp.update_xaxes(range=[0, max(vals) * 1.58], automargin=True)
         theme.plotly_layout(
             fig_cmp,
             title="",
@@ -372,7 +372,7 @@ def _render_act2_design_choices(hm: dict[str, float], tech: bool) -> None:
             legend=False,
             x_title="Annual auction cost (EUR M/yr)",
         )
-        fig_cmp.update_layout(margin=dict(l=16, r=24, t=18, b=44))
+        fig_cmp.update_layout(margin=dict(l=16, r=32, t=18, b=44))
         theme.chart_header(
             "2029-30 Y-1 Auction Cost: Coordinated vs. Only NL",
             "Annual cost (EUR M/yr) and 1.64 GW shortfall under 1-yr contracts",

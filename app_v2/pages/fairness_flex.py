@@ -81,13 +81,13 @@ def _build_sankey_figure(
     fig = go.Figure(go.Sankey(
         arrangement="snap",
         node=dict(
-            pad=28,
+            pad=22,
             thickness=18,
             line=dict(color="#FFFFFF", width=1.2),
             label=node_labels,
             color=node_colors,
             x=[0.01, 0.98, 0.98, 0.98, 0.98],
-            y=[0.50, 0.14, 0.44, 0.72, 0.93],
+            y=[0.50, 0.13, 0.42, 0.69, 0.89],
             hovertemplate="%{label}<extra></extra>",
         ),
         link=dict(
@@ -102,10 +102,10 @@ def _build_sankey_figure(
     theme.plotly_layout(
         fig,
         title="",
-        height=390,
+        height=420,
         legend=False,
     )
-    fig.update_layout(margin=dict(l=12, r=12, t=16, b=16), font=dict(size=12, color=theme.INK))
+    fig.update_layout(margin=dict(l=12, r=14, t=16, b=36), font=dict(size=12, color=theme.INK))
     return fig
 
 
@@ -231,12 +231,13 @@ def _build_flex_breakeven_figure(
     fig = go.Figure()
 
     # Horizontal asset-class reference bands placed in empty corners opposite the diagonal curve
+    # Plotly log-scale axes require log10(val) for annotation data coordinates
     band_styles = [
-        ("rgba(27, 138, 90, 0.13)", theme.EMERALD, 3.6, "left"),
-        ("rgba(0, 166, 214, 0.12)", theme.CYAN, 3.6, "left"),
-        ("rgba(217, 130, 43, 0.13)", theme.AMBER, 1900.0, "right"),
+        ("rgba(27, 138, 90, 0.13)", theme.EMERALD, 0.02, "left"),
+        ("rgba(0, 166, 214, 0.12)", theme.CYAN, 0.02, "left"),
+        ("rgba(217, 130, 43, 0.13)", theme.AMBER, 0.98, "right"),
     ]
-    for band, (fill_c, text_c, x_pos, x_anc) in zip(bands, band_styles):
+    for band, (fill_c, text_c, x_paper, x_anc) in zip(bands, band_styles):
         lo_y = float(band["low_eur_mwh"])
         hi_y = float(band["high_eur_mwh"])
         fig.add_hrect(
@@ -246,13 +247,14 @@ def _build_flex_breakeven_figure(
             line_width=0,
         )
         fig.add_annotation(
-            x=x_pos,
-            y=np.sqrt(lo_y * hi_y),
+            xref="paper",
+            x=x_paper,
+            y=float(np.log10(np.sqrt(lo_y * hi_y))),
             text=f"<b>{band['name']}</b> ({lo_y:,.0f}-{hi_y:,.0f} EUR/MWh)",
             showarrow=False,
             xanchor=x_anc,
             font=dict(size=11, color=text_c),
-            bgcolor="rgba(255,255,255,0.75)",
+            bgcolor="rgba(255,255,255,0.82)",
             borderpad=2,
         )
 
@@ -280,10 +282,10 @@ def _build_flex_breakeven_figure(
         ),
     ))
     fig.add_annotation(
-        x=scar_h,
-        y=scar_mid,
-        ax=86,
-        ay=-18,
+        x=float(np.log10(scar_h)),
+        y=float(np.log10(scar_mid)),
+        ax=96,
+        ay=16,
         text=f"<b>Scarcity-only (~4 h/yr)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
         showarrow=True,
         arrowhead=2,
@@ -309,10 +311,10 @@ def _build_flex_breakeven_figure(
         ),
     ))
     fig.add_annotation(
-        x=tdtr_h,
-        y=tdtr_be,
-        ax=-92,
-        ay=-46,
+        x=float(np.log10(tdtr_h)),
+        y=float(np.log10(tdtr_be)),
+        ax=-98,
+        ay=-42,
         text=f"<b>Existing TDTR85 (~1,310 h/yr)</b><br>~EUR {tdtr_be:.0f}/MWh",
         showarrow=True,
         arrowhead=2,
@@ -398,7 +400,7 @@ def render() -> None:
     )
 
     cost_scenarios = {
-        "Coordinated PAC (EUR 514 M/yr; 343-686 range)": hm["coord_pac_meur"],
+        "Coordinated PAC (EUR 514 M/yr)": hm["coord_pac_meur"],
         "Coordinated PAB (EUR 450 M/yr)": hm["coord_pab_high_meur"],
         "Only-NL 15-yr (EUR 1,086 M/yr)": hm["only_nl_multiyear_pac_meur"],
         "Only-NL 1-yr Cap (EUR 1,481 M/yr)": hm["only_nl_1yr_pac_meur"],
@@ -422,6 +424,7 @@ def render() -> None:
                 options=list(cost_scenarios.keys()),
                 index=0,
                 key="ff_cost_choice",
+                help="Coordinated PAC spans 343-686 M/yr across the closing-gas energy-income sweep.",
             ))
             cost_meur = float(cost_scenarios[cost_choice])
         with c3:

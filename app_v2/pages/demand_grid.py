@@ -649,7 +649,7 @@ def _render_jao_fbmc_section(tech: bool) -> None:
         )
         fig_dk.add_hline(y=0.0, line=dict(color=theme.INK, width=1.5))
         fig_dk.update_yaxes(range=[min(ep_vals) * 1.18, 0.5], automargin=True, showgrid=False)
-        fig_dk.update_xaxes(automargin=True)
+        fig_dk.update_xaxes(automargin=True, tickfont=dict(size=10.5))
         theme.plotly_layout(
             fig_dk,
             title="",
@@ -657,7 +657,7 @@ def _render_jao_fbmc_section(tech: bool) -> None:
             legend=False,
             y_title="Mean net import (GW)<br>(negative = export)",
         )
-        fig_dk.update_layout(margin=dict(l=20, r=20, t=34, b=82))
+        fig_dk.update_layout(margin=dict(l=18, r=18, t=34, b=72))
         theme.chart_header(
             "Realized NL Net Import in Dunkelflaute Episodes",
             "Negative values mean the Netherlands was net exporting",
