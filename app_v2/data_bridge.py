@@ -586,6 +586,12 @@ def supply_curve_data(
 
 
 @st.cache_data(show_spinner=False)
+def trade_balance_data() -> pd.DataFrame:
+    """Dutch net electricity exports per year, all borders (CBS). Negative means net import."""
+    return v1_ui.csv("cbs_net_trade.csv").copy()
+
+
+@st.cache_data(show_spinner=False)
 def jao_fbmc_data() -> dict[str, object]:
     """Empirical JAO Core Flow-Based winter cross-check and ERAA 36-weather-year scarcity profile."""
     summary = v1_ui.csv("jao_fbmc_summary.csv").copy()
@@ -595,12 +601,11 @@ def jao_fbmc_data() -> dict[str, object]:
     all_row = summary[summary["slice"] == "All winter hours (2024-2026)"].iloc[0]
     st_all = summary[summary["slice"] == "Stressed (shadowPrice >= 50 EUR/MWh)"].iloc[0]
 
-    # NL importing on the Core borders and grid congested. Nov-Dec 2026 is kept apart: import room there is more than
-    # double the two earlier winters, for a reason we have not established.
+    # Import room over all sampled hours of the two earlier winters. Nov-Dec 2026 is kept apart: room there is more than
+    # double, for a reason we have not established.
     hourly = v1_ui.csv("jao_fbmc_nl_hourly.csv")
-    imp = hourly[(hourly.realized_import_gw > 0.0) & (hourly.max_shadow_price >= 50.0)]
-    earlier = imp[imp.winter_season != "2026-27"].max_import_gw
-    latest = imp[imp.winter_season == "2026-27"].max_import_gw
+    earlier = hourly[hourly.winter_season != "2026-27"].max_import_gw
+    latest = hourly[hourly.winter_season == "2026-27"].max_import_gw
 
     dunkelflaute = {}
     for key, slc in (
@@ -620,11 +625,9 @@ def jao_fbmc_data() -> dict[str, object]:
             total_winter_hours=int(all_row["n_hours"]),
             stressed_hours=int(st_all["n_hours"]),
             stressed_share_pct=float(st_all["n_hours"]) / float(all_row["n_hours"]) * 100.0,
-            importing_hours=int(len(imp)),
-            importing_hours_earlier=int(len(earlier)),
+            sampled_hours_earlier=int(len(earlier)),
             p10_import_headroom_gw=float(earlier.quantile(0.10)),
             p50_import_headroom_gw=float(earlier.quantile(0.50)),
-            share_ge_2_5_gw_pct=float((earlier >= 2.5).mean()) * 100.0,
             share_ge_3_7_gw_pct=float((earlier >= 3.7).mean()) * 100.0,
             latest_p10_gw=float(latest.quantile(0.10)),
             latest_p50_gw=float(latest.quantile(0.50)),

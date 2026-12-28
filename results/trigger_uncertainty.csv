@@ -1,0 +1,13 @@
+year,scenario,method,mean_h,p5_h,p95_h,half_width_at_need_h,twh_straight,twh_curved
+2028,High demand,TenneT method: all 360 years redrawn,4.511,3.689,5.372,0.737,3.513,6.012
+2028,High demand,"Same weather, other outages",4.511,4.3,4.731,0.189,0.898,1.538
+2028,High demand,Other weather scenarios,4.511,2.181,7.303,2.243,10.69,18.296
+2030,Low demand,TenneT method: all 360 years redrawn,7.247,5.65,8.936,,,
+2030,Low demand,"Same weather, other outages",7.247,6.956,7.547,,,
+2030,Low demand,Other weather scenarios,7.247,2.805,12.917,,,
+2030,High demand,TenneT method: all 360 years redrawn,10.786,8.761,12.961,,,
+2030,High demand,"Same weather, other outages",10.786,10.386,11.183,,,
+2030,High demand,Other weather scenarios,10.786,5.056,18.139,,,
+2035,High demand,TenneT method: all 360 years redrawn,46.042,40.914,51.403,,,
+2035,High demand,"Same weather, other outages",46.042,45.575,46.514,,,
+2035,High demand,Other weather scenarios,46.042,30.603,63.715,,,

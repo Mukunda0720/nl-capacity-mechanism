@@ -3,7 +3,7 @@
 Combines:
 1. Interactive 10,000-path Monte Carlo demand fan chart + 2030 scenario presets.
 2. When the tightest hours fall, over the 36 ERAA 2025 weather scenarios (timing only, no LOLE levels).
-3. Empirical JAO Core FBMC winter cross-border check (clearly badged Exploratory
+3. Trade balance now and around 2030, with an exploratory check of import room (Exploratory
    with honest caveats).
 """
 from __future__ import annotations
@@ -93,24 +93,15 @@ def _render_demand_fan_section(tech: bool) -> None:
 
     fig = go.Figure()
 
-    # Highlighted 10.8-13.7 TWh trigger band
-    fig.add_hrect(
-        y0=lo_t,
-        y1=hi_t,
-        fillcolor="rgba(217, 130, 43, 0.16)",
-        line_width=0,
-        layer="below",
+    # The trigger is a 2030 value, so the band is only drawn around 2030
+    fig.add_shape(
+        type="rect", x0=2029.4, x1=2030.6, y0=lo_t, y1=hi_t, layer="below",
+        fillcolor="rgba(217, 130, 43, 0.24)", line=dict(color=theme.AMBER, width=1.2, dash="dot"),
     )
-    fig.add_hline(y=lo_t, line=dict(color=theme.AMBER, width=1.2, dash="dot"))
-    fig.add_hline(y=hi_t, line=dict(color=theme.AMBER, width=1.2, dash="dot"))
     fig.add_annotation(
-        x=2018.2,
-        y=(lo_t + hi_t) / 2.0,
-        xanchor="left",
-        showarrow=False,
-        text=f"<b>Coordinated trigger, 2030: {lo_t:.1f}-{hi_t:.1f}</b>" if tech else "<b>Extra backup starts here</b>",
-        font=dict(color="#92400E", size=12),
-        bgcolor="rgba(255, 251, 235, 0.85)",
+        x=2029.4, y=(lo_t + hi_t) / 2.0, ax=-70, ay=-58, xanchor="right", showarrow=True, arrowhead=0, arrowcolor=theme.AMBER,
+        text=f"<b>Coordinated trigger, 2030: {lo_t:.1f}-{hi_t:.1f}</b>" if tech else "<b>In 2030, extra backup starts here</b>",
+        font=dict(color="#92400E", size=12), bgcolor="rgba(255, 251, 235, 0.95)",
     )
 
     # Optional 2031-2035 queue scenario
@@ -144,7 +135,7 @@ def _render_demand_fan_section(tech: bool) -> None:
             )
         )
 
-    # Visible routes Monte Carlo fan (P10-P90 and P25-P75)
+    # Visible routes Monte Carlo fan (P10-P90)
     yrs = fan.year.to_numpy()
     fig.add_trace(
         go.Scatter(
@@ -155,19 +146,6 @@ def _render_demand_fan_section(tech: bool) -> None:
             line_width=0,
             fillcolor="rgba(0, 166, 214, 0.18)",
             name="Visible-routes floor P10-P90 (10,000 draws)" if tech else "Our low estimate, likely range",
-            hoverinfo="skip",
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=np.r_[yrs, yrs[::-1]],
-            y=np.r_[fan.p75, fan.p25[::-1]],
-            fill="toself",
-            mode="lines",
-            line_width=0,
-            fillcolor="rgba(0, 166, 214, 0.32)",
-            name="Visible-routes floor P25-P75",
-            showlegend=False,
             hoverinfo="skip",
         )
     )
@@ -213,7 +191,7 @@ def _render_demand_fan_section(tech: bool) -> None:
     for sc_key, sc_label, col in (
         ("high", "MVZ 2026 high (CBS base: 17.2 in 2030)" if tech else "TenneT's high case (17.2)", theme.CORAL),
         ("low", "MVZ 2026 low (CBS base: 13.1 in 2030)" if tech else "TenneT's low case (13.1)", theme.AMBER),
-    ):
+    )[: 2 if tech else 1]:
         pth = mvz[(mvz.scenario == sc_key) & (mvz.year <= last_year) & (mvz.year >= 2025)]
         extra_note = (
             f"<br>(MVZ's own 'Datacenters & ICT' definition is {mvz_def_2030:.1f} TWh in 2030)"
@@ -261,30 +239,31 @@ def _render_demand_fan_section(tech: bool) -> None:
         )
     )
 
-    # Selected scenario 2030 marker with P10-P90 range
-    fig.add_trace(
-        go.Scatter(
-            x=[2030.15],
-            y=[float(sel["dc_2030_twh"])],
-            mode="markers",
-            name=f"Selected: {selected_name}" if tech else f"Your case: {PLAIN_CASES[selected_name]}",
-            marker=dict(color=theme.EMERALD, size=15, symbol="diamond", line=dict(color="#FFFFFF", width=2)),
-            error_y=dict(
-                type="data",
-                symmetric=False,
-                array=[float(sel["p90_twh"]) - float(sel["dc_2030_twh"])],
-                arrayminus=[float(sel["dc_2030_twh"]) - float(sel["p10_twh"])],
-                color=theme.EMERALD,
-                thickness=3,
-                width=6,
-            ),
-            hovertemplate=(
-                f"<b>{selected_name} (2030)</b><br>"
-                f"P50: {float(sel['dc_2030_twh']):.1f} TWh<br>"
-                f"P10-P90: {float(sel['p10_twh']):.1f}-{float(sel['p90_twh']):.1f} TWh<extra></extra>"
-            ),
+    # Selected case in 2030, only when it differs from the floor that is already drawn
+    if selected_name != "Low / Visible-routes floor":
+        fig.add_trace(
+            go.Scatter(
+                x=[2030.15],
+                y=[float(sel["dc_2030_twh"])],
+                mode="markers",
+                name=f"Selected: {selected_name}" if tech else f"Your case: {PLAIN_CASES[selected_name]}",
+                marker=dict(color=theme.EMERALD, size=15, symbol="diamond", line=dict(color="#FFFFFF", width=2)),
+                error_y=dict(
+                    type="data",
+                    symmetric=False,
+                    array=[float(sel["p90_twh"]) - float(sel["dc_2030_twh"])],
+                    arrayminus=[float(sel["dc_2030_twh"]) - float(sel["p10_twh"])],
+                    color=theme.EMERALD,
+                    thickness=3,
+                    width=6,
+                ),
+                hovertemplate=(
+                    f"<b>{selected_name} (2030)</b><br>"
+                    f"P50: {float(sel['dc_2030_twh']):.1f} TWh<br>"
+                    f"P10-P90: {float(sel['p10_twh']):.1f}-{float(sel['p90_twh']):.1f} TWh<extra></extra>"
+                ),
+            )
         )
-    )
 
     fig.update_xaxes(dtick=1, range=[2017.6, last_year + 0.8], automargin=True)
     fig.update_yaxes(rangemode="tozero", automargin=True)
@@ -319,8 +298,8 @@ def _render_demand_fan_section(tech: bool) -> None:
             "(`results/dc_demand_sweeps.csv`).",
             f"**Back-test:** 9 pairs of past CBS years, mean error -25.3% (-11.3% to -46.0%). Corrected median {bt['p50']:.2f} TWh (P10 "
             f"{bt['p10']:.2f}, P90 {bt['p90']:.2f}). It probably over-corrects, because the back-test leaves out new sites and the model adds them.",
-            "**Trigger:** arithmetic on TenneT's 2030 high-demand run. 9.8 TWh at 33% ICT, 15.4 TWh with the 2023 base gap held constant, and at "
-            "least +/-4 TWh of MVZ sampling uncertainty (our rough estimate).",
+            "**Trigger:** arithmetic on TenneT's 2030 high-demand run. 9.8 TWh at 33% ICT, 15.4 TWh with the 2023 base gap held constant, and "
+            "about +/-4 to 6 TWh from TenneT's choice of simulated years (90% range, `results/trigger_uncertainty.csv`).",
             "**Two definitions:** CBS counts data centres (5.7 TWh in 2025). MVZ counts 'Datacenters & ICT' (8.5 in 2025, 20.0 in 2030 high). "
             "MVZ high adds 11.5 TWh, which gives 17.2 on the CBS base.",
             "**Files:** `dash_dc_fan.csv`, `dash_mvz_paths.csv`, `v3_backtest_corrected.csv`, `v3_cbs_trigger.csv`.",
@@ -339,7 +318,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         theme.insight_box("What this means", body)
         theme.notes([
             "**These are shares of our model runs, not real-world odds.** We ran the model 10,000 times with different assumptions.",
-            "**The orange band is our own sum** from TenneT's published numbers. It could be off by 4 TWh or more.",
+            "**The orange band is our own sum** from TenneT's published numbers. It could be off by about 4 to 6 TWh.",
             "**TenneT counts more than we do.** Its category also includes other IT, so it starts higher. We moved its lines to our starting point, so "
             "you can compare the growth.",
         ])
@@ -357,68 +336,27 @@ def _render_scarcity_timing_section(tech: bool) -> None:
 
     scar = data_bridge.jao_fbmc_data()["scarcity_hours"]
 
-    with st.container():
-        sub_s = scar[scar["rule"] == "R1 combined"].copy()
-        sub_s["label"] = [f"Tightest {int(r.top_n)}<br>hours a year" for _, r in sub_s.iterrows()]
-        fig_s = go.Figure()
-        fig_s.add_trace(
-            go.Bar(
-                name="Winter (October to March)",
-                x=sub_s["label"],
-                y=sub_s["share_oct_mar"] * 100.0,
-                marker_color=theme.NAVY,
-                text=[f"{v * 100:.0f}%" for v in sub_s["share_oct_mar"]],
-                textposition="outside",
-                cliponaxis=False,
-                hovertemplate="%{x}<br>Winter (Oct-Mar): %{y:.1f}%<extra></extra>",
-            )
-        )
-        fig_s.add_trace(
-            go.Bar(
-                name="Evening (17:00 to 22:00)",
-                x=sub_s["label"],
-                y=sub_s["share_17_22h"] * 100.0,
-                marker_color=theme.CYAN,
-                text=[f"{v * 100:.0f}%" for v in sub_s["share_17_22h"]],
-                textposition="outside",
-                cliponaxis=False,
-                hovertemplate="%{x}<br>Evening (17-22h): %{y:.1f}%<extra></extra>",
-            )
-        )
-        fig_s.add_trace(
-            go.Bar(
-                name="Morning (07:00 to 10:00)",
-                x=sub_s["label"],
-                y=sub_s["share_7_10h"] * 100.0,
-                marker_color=theme.AMBER,
-                text=[f"{v * 100:.0f}%" for v in sub_s["share_7_10h"]],
-                textposition="outside",
-                cliponaxis=False,
-                hovertemplate="%{x}<br>Morning (07-10h): %{y:.1f}%<extra></extra>",
-            )
-        )
-        fig_s.update_layout(barmode="group", bargap=0.28, bargroupgap=0.08)
-        fig_s.update_yaxes(range=[0, 116], ticksuffix="%", automargin=True)
-        fig_s.update_xaxes(automargin=True)
-        theme.plotly_layout(
-            fig_s,
-            title="",
-            height=375,
-            legend=True,
-            y_title="Share of those hours",
-        )
-        fig_s.update_layout(
-            margin=dict(l=20, r=20, t=20, b=84),
-            legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="left", x=0.0),
-        )
-        theme.chart_header(
-            "Timing of the Tightest Hours" if tech else "When Are the Tightest Hours?",
-            "Share in winter, evening and morning" if tech else "For the Netherlands and its neighbours together",
-        )
-        st.plotly_chart(fig_s, config=theme.PLOTLY_CONFIG, width="stretch")
+    row = scar[(scar["rule"] == "R1 combined") & (scar["top_n"] == 100)].iloc[0]
+    names = ["In winter (October to March)", "In the evening (17:00 to 22:00)", "In the morning (07:00 to 10:00)"]
+    vals = [float(row[k]) * 100.0 for k in ("share_oct_mar", "share_17_22h", "share_7_10h")]
+    fig_s = go.Figure(go.Bar(
+        y=names, x=vals, orientation="h", marker_color=[theme.NAVY, theme.CYAN, theme.AMBER], text=[f"{v:.0f}%" for v in vals],
+        textposition="outside", cliponaxis=False, hovertemplate="%{y}: %{x:.0f}%<extra></extra>",
+    ))
+    fig_s.update_xaxes(range=[0, 112], ticksuffix="%", automargin=True)
+    fig_s.update_yaxes(autorange="reversed", automargin=True)
+    theme.plotly_layout(fig_s, title="", height=250, legend=False, x_title="Share of the 100 tightest hours a year")
+    fig_s.update_layout(margin=dict(l=16, r=36, t=14, b=44))
+    theme.chart_header(
+        "Timing of the 100 Tightest Hours" if tech else "When Are the 100 Tightest Hours of the Year?",
+        "NL, BE, DE, GB and DK combined. The shares overlap: an evening hour can also be a winter hour" if tech
+        else "For the Netherlands and its neighbours together. One hour can count twice, for example a winter evening",
+    )
+    st.plotly_chart(fig_s, config=theme.PLOTLY_CONFIG, width="stretch")
 
     if tech:
         theme.notes([
+            "**Other cut-offs:** evening share 61% for the tightest 50 hours and 50% for 250. Winter 96-100%, morning 17-19%.",
             "**Timing only.** Capacity needs come from TenneT's own runs. Source: `results/scarcity_hours_comparison.csv`.",
             "**Weather scenarios** come from three climate models (ENTSO-E data note). They are not measured years.",
             "**MVZ agrees on timing:** shortages are largest in the morning and the evening (MVZ 2026, p. 29).",
@@ -433,207 +371,101 @@ def _render_scarcity_timing_section(tech: bool) -> None:
         )
 
 
-def _render_jao_fbmc_section(tech: bool) -> None:
-    """Section 3: Empirical JAO Core FBMC winter cross-border check (Exploratory)."""
+def _render_import_section(tech: bool) -> None:
+    """Section 3: net exporter now, net importer around 2030, and what the grid can carry."""
+    trade = data_bridge.trade_balance_data()
     fbmc = data_bridge.jao_fbmc_data()
     hl = fbmc["highlights"]
-    summary = fbmc["summary"]
-    dunkel = hl["dunkelflaute_realized_imports_gw"]
-    share25, share37 = hl["share_ge_2_5_gw_pct"], hl["share_ge_3_7_gw_pct"]
+    last = trade.iloc[-1]
+    room = f"{hl['share_ge_3_7_gw_pct']:.0f}% of hours"
 
     theme.section_header(
         "Section 3",
-        f"The Core Grid Had Room for 3.7 GW of Imports in {share37:.0f}% of {hl['importing_hours_earlier']} Congested Import Hours" if tech
-        else "The Grid Often Has Room for Imports, but Neighbours Need Power to Spare",
-        "JAO Core flow-based data, 2024-25 and 2025-26 winter samples. These are not shortage hours. Exploratory." if tech
-        else "In a shortage, the Netherlands leans on imports. We checked how much the power lines could have brought in during recent winters.",
+        "Net Exporter in 2025, Expected Net Importer Around 2030" if tech
+        else "Today the Netherlands Exports Power. Around 2030 That Is Expected to Change",
+        "CBS trade balance against PBL KEV 2026 (pp. 92, 95) and TenneT's MVZ 2026 runs. Room on the Core grid is an exploratory check." if tech
+        else "The country sells more power to its neighbours than it buys. Demand is growing fast, so TenneT and the government's planning agency both "
+        "expect it to need imports by about 2030.",
     )
-    st.markdown(
-        theme.badge_pill("Exploratory: Core region only" if tech else "A first look, not a firm result", "amber"),
-        unsafe_allow_html=True,
-    )
-    st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
-
     k1, k2, k3 = st.columns(3, gap="medium")
     with k1:
         theme.kpi_card(
-            "Import room (-minNL), P10-P50" if tech else "Room on the lines",
-            f"{hl['p10_import_headroom_gw']:.2f}-{hl['p50_import_headroom_gw']:.2f} GW" if tech
-            else f"{hl['p10_import_headroom_gw']:.1f}-{hl['p50_import_headroom_gw']:.1f} GW",
-            f"{hl['importing_hours_earlier']:,} hours. Largest import the Core domain allowed." if tech
-            else f"The most the lines could bring in, in a bad hour and in a normal hour. Based on {hl['importing_hours_earlier']} winter hours.",
-            accent="cyan",
+            "Net exports, 2025" if tech else "Now: exporting", f"{float(last.net_export_twh):.0f} TWh",
+            "CBS, provisional, all borders." if tech else "More sold abroad than bought, in 2025. That is more than twice what Dutch data centres used.",
+            accent="emerald",
         )
     with k2:
         theme.kpi_card(
-            "Hours with room for 2.5 GW" if tech else "Room for 2.5 GW", f"{share25:.1f}%" if tech else f"{share25:.0f}% of hours",
-            "Total Core room. Closing the Only-NL gap needs this on top of the 3.7 GW already in TenneT's run, so this does not show it can be closed."
-            if tech else "About six large gas plants' worth. TenneT already counts on more than this, so it is not extra.", accent="emerald",
+            "Net import in shortage hours, 2030" if tech else "2030: importing in a shortage", "2.7-3.7 GW",
+            "MVZ 2026, Table 4-3, low to high demand. Other hours: 3.0-4.1 GW." if tech
+            else "What TenneT expects on average. That is about seven to nine large gas plants.",
+            accent="coral",
         )
     with k3:
         theme.kpi_card(
-            "Hours with room for 3.7 GW" if tech else "Room for 3.7 GW", f"{share37:.1f}%" if tech else f"{share37:.0f}% of hours",
-            "TenneT's average net import in shortage hours, 2030 high run, all borders." if tech
-            else "What TenneT expects to import during shortages in 2030, in its high case.",
+            "Core import room of 3.7 GW or more" if tech else "Room on the lines for that", room,
+            f"-minNL over {hl['sampled_hours_earlier']:,} sampled winter hours, 2024-25 and 2025-26. P10-P50: "
+            f"{hl['p10_import_headroom_gw']:.1f}-{hl['p50_import_headroom_gw']:.1f} GW." if tech
+            else "On the mainland lines, in recent winters. Sea cables come on top. In the other hours these lines alone could not carry 3.7 GW.",
             accent="amber",
         )
-
     st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
 
-    c_left, c_right = st.columns([1.45, 1.0], gap="medium")
-
-    with c_left:
-        short_map = {
-            "All winter hours (2024-2026)": "All sampled winter hours",
-            "Stressed (shadowPrice >= 50 EUR/MWh)": "Congested (>=50 EUR/MWh)",
-            "Severe stress (shadowPrice >= 100 EUR/MWh)": "Congested (>=100 EUR/MWh)",
-            "NL net importing & stressed": "NL importing & congested",
-            "NL >= 2 GW net import & stressed": "NL importing >=2 GW & congested",
-            "Nov 2024 Dunkelflaute (Nov 5-8)": "Nov 2024 Dunkelflaute",
-            "Dec 2024 Dunkelflaute (Dec 10-14)": "Dec 2024 Dunkelflaute",
-            "Jan 2025 Cold Spell (Jan 14-22)": "Jan 2025 Cold Spell",
-            "Winter 2025-26 Stressed": "Winter 2025-26 congested",
-            "Nov-Dec 2026 Stressed": "Nov-Dec 2026 congested",
-        }
-        if not tech:
-            keep = {
-                "All winter hours (2024-2026)": "All hours in our sample",
-                "NL net importing & stressed": "Netherlands importing, lines busy",
-                "Nov 2024 Dunkelflaute (Nov 5-8)": "Little wind and sun, Nov 2024",
-                "Dec 2024 Dunkelflaute (Dec 10-14)": "Little wind and sun, Dec 2024",
-                "Jan 2025 Cold Spell (Jan 14-22)": "Cold spell, Jan 2025",
-            }
-            summary = summary[summary["slice"].isin(keep)].reset_index(drop=True)
-            short_map = keep
-        disp_slices = [short_map.get(s, s) for s in summary["slice"]]
-        fig_j = go.Figure()
-        fig_j.add_trace(
-            go.Bar(
-                y=disp_slices,
-                x=summary["p50_gw"] - summary["p10_gw"],
-                base=summary["p10_gw"],
-                orientation="h",
-                name="P10 to P50 import room (GW)" if tech else "From a bad to a normal hour",
-                marker_color=theme.CYAN,
-                opacity=0.65,
-                customdata=np.c_[
-                    summary["slice"],
-                    summary["p10_gw"],
-                    summary["p50_gw"],
-                    summary["share_ge_2_5_gw"] * 100.0,
-                    summary["share_ge_3_7_gw"] * 100.0,
-                    summary["n_hours"],
-                ],
-                hovertemplate=(
-                    "<b>%{customdata[0]}</b> (n=%{customdata[5]:.0f} h)<br>"
-                    "P10-P50 -minNL: %{customdata[1]:.2f} to %{customdata[2]:.2f} GW<br>"
-                    ">= 2.5 GW: %{customdata[3]:.1f}% | >= 3.7 GW: %{customdata[4]:.1f}%<extra></extra>"
-                ),
-            )
-        )
-        fig_j.add_trace(
-            go.Scatter(
-                y=disp_slices,
-                x=summary["p50_gw"],
-                mode="markers+text",
-                name="Median (P50)" if tech else "A normal hour",
-                marker=dict(color=theme.NAVY, size=9),
-                text=[f"  {v:.2f} GW" for v in summary["p50_gw"]],
-                textposition="middle right",
-                cliponaxis=False,
-                hoverinfo="skip",
-            )
-        )
-        fig_j.add_vline(x=2.5, line=dict(color=theme.EMERALD, width=1.8, dash="dash"))
-        fig_j.add_vline(x=3.7, line=dict(color=theme.CORAL, width=1.8, dash="dot"))
-        fig_j.add_annotation(
-            x=2.5, y=1.07, yref="paper", xanchor="right", xshift=-4, showarrow=False,
-            text="<b>2.5 GW</b>", font=dict(color=theme.EMERALD, size=11),
-        )
-        fig_j.add_annotation(
-            x=3.7, y=1.07, yref="paper", xanchor="left", xshift=4, showarrow=False,
-            text="<b>3.7 GW</b>", font=dict(color=theme.CORAL, size=11),
-        )
-        fig_j.update_yaxes(autorange="reversed", automargin=True)
-        fig_j.update_xaxes(range=[0, max(float(summary["p50_gw"].max()) * 1.28, 12.8)], automargin=True)
-        theme.plotly_layout(
-            fig_j,
-            title="",
-            height=435,
-            legend=True,
-            x_title="Grid domain corner -minNL (GW)",
-        )
-        fig_j.update_layout(
-            margin=dict(l=16, r=36, t=46, b=82),
-            legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="left", x=0.0),
-        )
-        theme.chart_header(
-            "Import Room by Type of Hour (-minNL)" if tech else "How Much Could Have Come In?",
-            "P10 to P50. Rows for all hours include Nov-Dec 2026" if tech else "Bar: from a bad hour to a normal hour. Dot: a normal hour. The first two rows include November and December 2026",
-        )
-        st.plotly_chart(fig_j, config=theme.PLOTLY_CONFIG, width="stretch")
-
-    with c_right:
-        ep_names = list(dunkel.keys())
-        ep_short = [
-            k.replace(" Dunkelflaute", "<br>Dunkelflaute").replace(" Cold Spell", "<br>Cold Spell")
-            for k in ep_names
-        ]
-        ep_vals = [dunkel[k] for k in ep_names]
-        fig_dk = go.Figure(
-            go.Bar(
-                x=ep_short,
-                y=ep_vals,
-                marker_color=theme.SLATE,
-                text=[f"<b>{v:.2f} GW</b><br>exporting" for v in ep_vals],
-                textposition="inside",
-                insidetextanchor="middle",
-                textfont=dict(color="#FFFFFF", size=12),
-                customdata=ep_names,
-                hovertemplate="%{customdata}<br>Mean Core net position, shown as net import: %{y:.2f} GW<extra></extra>",
-            )
-        )
-        fig_dk.add_hline(y=0.0, line=dict(color=theme.INK, width=1.5))
-        fig_dk.update_yaxes(range=[min(ep_vals) * 1.18, 0.5], automargin=True, showgrid=False)
-        fig_dk.update_xaxes(automargin=True, tickfont=dict(size=10.5))
-        theme.plotly_layout(
-            fig_dk,
-            title="",
-            height=425,
-            legend=False,
-            y_title="Mean net import (GW)<br>(negative = export)",
-        )
-        fig_dk.update_layout(margin=dict(l=18, r=18, t=34, b=72))
-        theme.chart_header(
-            "Core Net Position in Three Cold or Low-Wind Spells" if tech else "In Three Cold or Windless Spells, the Netherlands Sent Power Out",
-            "Averages, shown as net import. Cables to NO, DK and GB not included" if tech
-            else "Average during each spell. Below zero means more went out than came in. Sea cables not included",
-        )
-        st.plotly_chart(fig_dk, config=theme.PLOTLY_CONFIG, width="stretch")
+    vals = trade["net_export_twh"].astype(float)
+    fig = go.Figure(go.Bar(
+        x=trade["year"], y=vals, marker_color=[theme.EMERALD if v > 0 else theme.CORAL for v in vals], text=[f"{v:+.0f}" if abs(v) >= 1 else f"{v:+.1f}" for v in vals],
+        textposition="outside", cliponaxis=False, hovertemplate="%{x}: %{y:+.1f} TWh<extra></extra>",
+    ))
+    fig.add_hline(y=0.0, line=dict(color=theme.INK, width=1.4))
+    fig.add_vrect(x0=2028.5, x1=2031.5, fillcolor="rgba(217, 78, 78, 0.10)", line_width=0, layer="below")
+    fig.add_annotation(
+        x=2030, y=-5.0, showarrow=False, font=dict(color="#991B1B", size=12),
+        text="<b>Around 2030</b><br>net importer<br>(expected)" if tech else "<b>Around 2030</b><br>buying more<br>than selling<br>(expected)",
+    )
+    fig.update_xaxes(dtick=1, range=[2014.4, 2031.6], automargin=True)
+    fig.update_yaxes(range=[-11, 17.5], automargin=True)
+    theme.plotly_layout(fig, title="", height=340, legend=False, y_title="Net exports (TWh)" if tech else "TWh a year")
+    fig.update_layout(margin=dict(l=20, r=24, t=16, b=36))
+    theme.chart_header(
+        "Dutch Net Electricity Exports, 2015-2025" if tech else "From Buying to Selling, and Probably Back Again",
+        "CBS, all borders. 2025 is provisional. No number is drawn for 2030, because PBL gives a direction, not an amount here" if tech
+        else "Green: the Netherlands sold more power abroad than it bought. Red: it bought more",
+    )
+    st.plotly_chart(fig, config=theme.PLOTLY_CONFIG, width="stretch")
 
     if tech:
+        theme.insight_box(
+            "What this means",
+            "PBL expects the switch around 2030, mainly because demand grows faster than supply. Data centres are one of the drivers it names. TenneT's 2030 "
+            "runs show net imports in every case. The Core grid could often carry them, but room says nothing about spare generation next door.",
+        )
         theme.notes([
-            f"**Congested is not short of power.** A shadow price of 50 EUR/MWh or more covers {hl['stressed_hours']:,} of "
-            f"{hl['total_winter_hours']:,} sampled hours ({hl['stressed_share_pct']:.0f}%). Only {hl['importing_hours']:,} hours had NL both importing "
-            "and congested.",
-            "**Room is a one-country maximum.** Neighbours short at the same time compete for the same grid. It says nothing about their spare "
-            "generation. TenneT's 2030 runs average 2.7 to 3.7 GW of net import in shortage hours, over all borders (MVZ 2026, Table 4-3).",
-            f"**Sample:** 122 days in six chosen windows, not the 2029-30 grid. The figures above leave out Nov-Dec 2026, when room was more than "
-            f"double ({hl['latest_p10_gw']:.1f}-{hl['latest_p50_gw']:.1f} GW) for a reason we have not established.",
-            "**Core only.** Cables to Norway, Denmark and Great Britain (up to 2.4 GW) are not included in room or net position.",
-        ], label="Limits of this check")
-        with st.expander("Table: top binding Core network elements (JAO)", expanded=False):
+            "**Timing is a projection.** PBL says 'around 2030'. If data-centre use follows our floor, the switch could come later or be smaller.",
+            "**Room is a one-country maximum.** Neighbours short at the same time compete for the same grid. In MVZ's 2035 run Germany is also short in "
+            "98% of Dutch shortage hours.",
+            f"**Sample:** 99 days in five chosen winter windows, not shortage hours and not the 2029-30 grid. Nov-Dec 2026 is left out: room was then "
+            f"{hl['latest_p10_gw']:.1f}-{hl['latest_p50_gw']:.1f} GW (P10-P50), for a reason we have not established.",
+            "**Core only.** Cables to Norway, Denmark and Great Britain (up to 2.4 GW) are not in the room figure. The CBS balance includes them.",
+        ], label="Sources and limits")
+        with st.expander("Tables: import room by type of hour, and top binding network elements (JAO)", expanded=False):
+            st.dataframe(
+                fbmc["summary"][["slice", "n_hours", "p10_gw", "p50_gw", "share_ge_3_7_gw", "mean_realized_import_gw"]].rename(columns={
+                    "slice": "Type of hour", "n_hours": "Hours", "p10_gw": "Room P10 (GW)", "p50_gw": "Room P50 (GW)",
+                    "share_ge_3_7_gw": "Share with 3.7 GW or more", "mean_realized_import_gw": "Mean net import, Core (GW)",
+                }).round(2),
+                hide_index=True, width="stretch",
+            )
             st.dataframe(fbmc["binding_cnecs"], hide_index=True, width="stretch")
     else:
         theme.insight_box(
             "What this means",
-            "The lines usually had enough room. But room on the line is not the same as power to buy. In a cold week without wind, Germany and Belgium "
-            "may be short too. So imports help, but the Netherlands cannot simply count on them.",
+            "Buying power abroad is normal. The risk is a cold week without wind, when Germany and Belgium may be short too. The lines may have "
+            "room, but there may be little power to buy. That is one reason to have backup at home.",
         )
         theme.notes([
-            "**Small sample.** We used 122 winter days, not full winters, and today's grid, not that of 2030.",
-            "**We left November and December 2026 out of the three figures at the top.** Room was more than double then, and we do not know why.",
-            "**Sea cables are missing.** The data does not cover the cables to Norway, Denmark and Great Britain.",
+            "**The change around 2030 is a forecast.** It depends on demand growing as expected. If data centres grow slowly, it could come later.",
+            "**The check of the lines is small.** We looked at 99 winter days, on today's grid, not that of 2030.",
+            "**We left out November and December 2026.** The lines had more than double the room then, and we do not know why.",
         ])
 
 
@@ -643,13 +475,13 @@ def render() -> None:
 
     theme.hero_banner(
         kicker="Demand and grid",
-        title="How Fast Will Data Centres Grow, and Can the Netherlands Import Enough?",
+        title="How Fast Will Data Centres Grow, and Will There Be Enough Power?",
         subtitle=(
-            "Demand model against MVZ and PBL, timing of the tightest hours, and an exploratory check of Core import room."
+            "Demand model against MVZ and PBL, timing of the tightest hours, and the switch from net exporter to net importer."
             if tech
-            else "Three questions: how much power will data centres use, when is power hardest to come by, and how much can come from abroad?"
+            else "Three questions: how much power will data centres use, when is power hardest to come by, and can it come from abroad?"
         ),
-        badges=["10,000 draws", "36 weather scenarios", "JAO Core (exploratory)"] if tech else ["Our estimate against the government's", "Recent winters checked"],
+        badges=["10,000 draws", "36 weather scenarios", "CBS trade balance"] if tech else ["Our estimate against the government's", "Ten years of imports and exports"],
     )
 
     choices = {"dg_scenario_preset": "Low / Visible-routes floor", "dg_show_2035": False}
@@ -657,4 +489,4 @@ def render() -> None:
     _render_demand_fan_section(tech)
     theme.remember_choices("demand_grid", choices)
     _render_scarcity_timing_section(tech)
-    _render_jao_fbmc_section(tech)
+    _render_import_section(tech)

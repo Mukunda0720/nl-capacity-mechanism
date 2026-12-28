@@ -32,7 +32,7 @@ are a reference and run from our default bid rule to the Belgian-calibrated rule
 CBS-measured data-centre use passes about **10.8 to 13.7 TWh** in 2030. CBS measured **5.7 TWh** in 2025. The
 trigger is robust as arithmetic on TenneT's 2030 high-demand run and the identity below, but its level is sensitive to the
 2025 base (**15.4 TWh** holding the 2023 base gap constant), the ICT share of MVZ's 'Datacenters & ICT' category
-(**9.8 TWh** at 33% ICT), and MVZ sampling uncertainty (our rough estimate: at least ±4 TWh). On the routes visible in public data our
+(**9.8 TWh** at 33% ICT), and MVZ sampling uncertainty (about ±4 to 6 TWh, 90% range by TenneT's method). On the routes visible in public data our
 model puts 2030 use at **9.4 TWh** — a **visible-routes floor**, not an unqualified forecast (a second
 contracted-capacity sensitivity with ~4 GW contracted in 2026 gives **10.6 TWh** at base utilisation, or
 **9.9 TWh** with 36–51% used share in 2030); for comparison, PBL KEV 2026 projects **15.6 [8.1–19.4] TWh**

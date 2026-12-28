@@ -487,16 +487,25 @@ def test_v2_wording_that_must_not_return() -> None:
 
 def test_import_room_leaves_out_nov_dec_2026() -> None:
     h = _bridge().jao_fbmc_data()["highlights"]
-    assert h["importing_hours"] == 318 and h["importing_hours_earlier"] == 255
-    assert h["p10_import_headroom_gw"] == pytest.approx(3.13, abs=0.01)
-    assert h["p50_import_headroom_gw"] == pytest.approx(4.08, abs=0.01)
-    assert h["share_ge_3_7_gw_pct"] == pytest.approx(71.8, abs=0.1)
+    assert h["sampled_hours_earlier"] == 2376
+    assert h["share_ge_3_7_gw_pct"] == pytest.approx(71.6, abs=0.1)
+
+
+def test_trade_balance_and_trigger_uncertainty() -> None:
+    import pandas as pd
+
+    d = _bridge().trade_balance_data().set_index("year").net_export_twh
+    assert d[2025] == pytest.approx(14.048) and d[2015] == pytest.approx(-8.748) and list(d.index) == list(range(2015, 2026))
+    u = pd.read_csv(ROOT / "results" / "trigger_uncertainty.csv")
+    r = u[(u.year == 2028) & u.method.str.startswith("TenneT")].iloc[0]
+    assert (r.p5_h, r.p95_h) == pytest.approx((3.7, 5.3), abs=0.1)  # TenneT publishes 3.7 to 5.3 h (MVZ 2026, p. 28)
+    assert r.twh_straight == pytest.approx(3.5, abs=0.1) and r.twh_curved == pytest.approx(6.0, abs=0.1)
 
 
 # --------------------------------------------------------------------------- 7. Two readers, one story
 PLAIN_JARGON = (
     "p10", "p50", "p90", "kEUR", "M/yr", "MVZ", "IPC", "net CONE", "Y-1", "LOLE", "VoLL", "derated", "pay-as-bid", "pay-as-cleared",
-    "shading", "Only NL", "minNL", "CISAF", "R2", "R3", "TDTR85", "ICT", "ERAA", "flat load", "coordinated",
+    "shading", "Only NL", "minNL", "CISAF", "R2", "R3", "TDTR85", "ICT", "ERAA", "flat load", "coordinated", "Dunkelflaute", "net import", "congested",
 )
 
 
@@ -511,9 +520,29 @@ def _visible_text(at: AppTest) -> list[str]:
     return [t for t in out if t]
 
 
+def _chart_text(at: AppTest) -> list[str]:
+    """Labels a visitor can read on the charts: legends, axes, notes and category names."""
+    import json
+
+    out: list[str] = []
+    for el in at.get("plotly_chart"):
+        fig = json.loads(el.proto.spec)
+        lay = fig["layout"]
+        out += [str(a.get("text", "")) for a in lay.get("annotations", [])]
+        out += [str((lay.get(ax, {}).get("title") or {}).get("text", "")) for ax in ("xaxis", "yaxis")]
+        for tr in fig["data"]:
+            out.append(str(tr.get("name", "")))
+            for k in ("x", "y", "text"):
+                v = tr.get(k)
+                out += [str(s) for s in v if isinstance(s, str)] if isinstance(v, list) else []
+    return [re.sub(r"<[^>]+>", " ", s) for s in out if s]
+
+
 @pytest.mark.parametrize("page", PAGES)
 def test_plain_mode_has_no_jargon(page: str) -> None:
-    text = " ".join(_visible_text(_run_v2_page(page, mode="Plain-English Story")))
+    at = _run_v2_page(page, mode="Plain-English Story")
+    text = " ".join(_visible_text(at))
+    text += " " + " ".join(_chart_text(at))
     found = [w for w in PLAIN_JARGON if re.search(rf"(?<![A-Za-z0-9]){re.escape(w)}(?![A-Za-z0-9])", text, re.IGNORECASE)]
     assert not found, f"{page} (Plain-English) uses expert terms: {found}"
 

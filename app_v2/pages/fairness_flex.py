@@ -38,76 +38,6 @@ FLEX_DISPLAY: dict[str, str] = {
 }
 
 
-def _hex_to_rgba(hex_color: str, alpha: float) -> str:
-    h = hex_color.lstrip("#")
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return f"rgba({r},{g},{b},{alpha:.2f})"
-
-
-def _build_sankey_figure(
-    sectors_df: pd.DataFrame,
-    rule_key: str,
-    rule_label: str,
-    cost_meur: float,
-) -> go.Figure:
-    """Build Sankey diagram from Total Modelled Auction Cost -> Sector Cost Pools (EUR M/yr)."""
-    sub = sectors_df[sectors_df["rule"] == rule_key].copy()
-    order = ["households", "other small users", "industry", "data centres"]
-    sub = sub.set_index("sector").loc[order].reset_index()
-
-    node_labels = [f"Total Cost<br>{theme.fmt_eur_m(cost_meur)}"]
-    node_colors = [theme.NAVY]
-    link_sources: list[int] = []
-    link_targets: list[int] = []
-    link_values: list[float] = []
-    link_colors: list[str] = []
-    link_custom: list[str] = []
-
-    for idx, r in sub.iterrows():
-        sec = str(r["sector"])
-        disp = SECTOR_DISPLAY[sec]
-        val = float(r["cost_meur"])
-        sh = float(r["share"])
-        col = theme.SECTOR_COLORS[sec]
-        node_labels.append(f"{disp}<br>{theme.fmt_eur_m(val)} ({sh * 100:.0f}%)")
-        node_colors.append(col)
-        link_sources.append(0)
-        link_targets.append(idx + 1)
-        link_values.append(max(val, 0.1))
-        link_colors.append(_hex_to_rgba(col, 0.38))
-        link_custom.append(f"{disp}: {theme.fmt_eur_m(val, 1)}/yr ({sh * 100:.1f}% share)")
-
-    fig = go.Figure(go.Sankey(
-        arrangement="snap",
-        node=dict(
-            pad=22,
-            thickness=18,
-            line=dict(color="#FFFFFF", width=1.2),
-            label=node_labels,
-            color=node_colors,
-            x=[0.01, 0.98, 0.98, 0.98, 0.98],
-            y=[0.50, 0.13, 0.42, 0.69, 0.89],
-            hovertemplate="%{label}<extra></extra>",
-        ),
-        link=dict(
-            source=link_sources,
-            target=link_targets,
-            value=link_values,
-            color=link_colors,
-            customdata=link_custom,
-            hovertemplate="%{customdata}<extra></extra>",
-        ),
-    ))
-    theme.plotly_layout(
-        fig,
-        title="",
-        height=420,
-        legend=False,
-    )
-    fig.update_layout(margin=dict(l=12, r=14, t=16, b=36), font=dict(size=12, color=theme.INK))
-    return fig
-
-
 def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
     """Proportional stacked bar comparing Electricity Use Share vs Cost Shares across rules."""
     piv_sh = sectors_df.pivot(index="rule", columns="sector", values="share")
@@ -126,6 +56,7 @@ def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
     ]
     y_labels = [lab for _, lab in bar_rows]
     order = ["households", "other small users", "industry", "data centres"]
+    names = SECTOR_DISPLAY if tech else {**SECTOR_DISPLAY, "households": "Homes", "other small users": "Small businesses and others"}
 
     fig = go.Figure()
     for sec in order:
@@ -135,19 +66,19 @@ def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
             y=y_labels,
             x=vals,
             orientation="h",
-            name=SECTOR_DISPLAY[sec],
+            name=names[sec],
             marker=dict(
                 color=theme.SECTOR_COLORS[sec],
                 line=dict(color="#FFFFFF", width=1.5),
                 opacity=1.0 if sec == "households" else 0.78,
             ),
-            text=[(f"{v:.1f}%" if sec == "households" and k == "R3" else f"{v:.0f}%") if v >= 11.0 else "" for v, (k, _) in zip(vals, bar_rows)],
+            text=[(f"{v:.1f}%" if sec == "households" and k == "R3" else f"{v:.0f}%") if v >= 5.0 else "" for v, (k, _) in zip(vals, bar_rows)],
             textposition="inside",
             insidetextanchor="middle",
             customdata=pools,
             hovertemplate=(
-                f"<b>{SECTOR_DISPLAY[sec]}</b><br>"
-                "%{y}<br>Share: %{x:.1f}%<br>Sector pool: EUR %{customdata:,.1f} M/yr<extra></extra>"
+                f"<b>{names[sec]}</b><br>"
+                "%{y}<br>Share: %{x:.1f}%<br>EUR %{customdata:,.0f} million a year<extra></extra>"
             ),
         ))
 
@@ -158,7 +89,7 @@ def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
         title="",
         height=390,
         legend=True,
-        x_title="Sector share (%)",
+        x_title="",
     )
     fig.update_layout(
         margin=dict(l=16, r=20, t=16, b=92),
@@ -180,7 +111,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         orientation="h",
         name="Kept",
         marker_color=theme.CYAN,
-        text=[f"{v:.0f}% kept" if v >= 14.0 else "" for v in df["signal_retained_pct"]],
+        text=[f"{v:.0f}% kept" if v >= 14.0 else f"{v:.0f}%" for v in df["signal_retained_pct"]],
         textposition="inside",
         insidetextanchor="middle",
         hovertemplate="%{y}: %{x:.1f}% of the R2 reward kept<extra></extra>",
@@ -190,8 +121,8 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         x=df["signal_blunted_pct"],
         orientation="h",
         name="Lost",
-        marker_color=theme.CORAL,
-        opacity=0.45,
+        marker_color="#F3C9C9",
+        textfont=dict(color="#7F1D1D"),
         text=[f"{v:.0f}% lost" if v >= 14.0 else "" for v in df["signal_blunted_pct"]],
         textposition="inside",
         insidetextanchor="middle",
@@ -238,7 +169,7 @@ def _build_flex_breakeven_figure(
         x=curve["hours_yr"],
         y=curve["breakeven_eur_mwh"],
         mode="lines",
-        name="Break-even (net CONE / hours)" if theme.is_technical() else "The limit",
+        name="Break-even (net CONE / hours)",
         line=dict(color=theme.NAVY, width=3.0),
         hovertemplate="Curtailment: %{x:,.0f} h/yr<br>Break-even value: EUR %{y:,.0f}/MWh<extra></extra>",
     ))
@@ -259,8 +190,8 @@ def _build_flex_breakeven_figure(
     fig.add_annotation(
         x=float(np.log10(scar_h)),
         y=float(np.log10(scar_mid)),
-        ax=96,
-        ay=16,
+        ax=170,
+        ay=-22,
         text=f"<b>Shortage-only contract (does not exist yet)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
         showarrow=True,
         arrowhead=2,
@@ -277,7 +208,7 @@ def _build_flex_breakeven_figure(
         x=[tdtr_h],
         y=[tdtr_be],
         mode="markers",
-        name="Existing transport right (TDTR85)" if theme.is_technical() else "Today's grid contract, at its maximum",
+        name="Existing transport right (TDTR85)",
         marker=dict(size=13, color=theme.EMERALD, symbol="square", line=dict(color=theme.NAVY, width=2)),
         hovertemplate=(
             "<b>Existing TDTR85 (non-firm transport right)</b><br>"
@@ -288,9 +219,9 @@ def _build_flex_breakeven_figure(
     fig.add_annotation(
         x=float(np.log10(tdtr_h)),
         y=float(np.log10(tdtr_be)),
-        ax=-120,
-        ay=-42,
-        text=("<b>TDTR85, if used for adequacy</b>" if theme.is_technical() else "<b>Today's grid contract</b>") + f"<br>~EUR {tdtr_be:.0f}/MWh",
+        ax=-150,
+        ay=22,
+        text="<b>TDTR85, if used for adequacy</b>" f"<br>~EUR {tdtr_be:.0f}/MWh",
         showarrow=True,
         arrowhead=2,
         arrowcolor=theme.EMERALD,
@@ -328,7 +259,9 @@ def _build_flex_breakeven_figure(
         legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="left", x=0.0),
     )
     fig.update_xaxes(type="log", range=[np.log10(3.0), np.log10(2150.0)], dtick=1, automargin=True)
-    fig.update_yaxes(type="log", range=[np.log10(20.0), np.log10(55000.0)], automargin=True)
+    fig.update_yaxes(
+        type="log", range=[np.log10(20.0), np.log10(55000.0)], automargin=True, tickvals=[100, 1000, 10000], ticktext=["100", "1,000", "10,000"],
+    )
     return fig
 
 
@@ -406,12 +339,7 @@ def _render_who_pays(hm: dict[str, float], tech: bool) -> None:
         st.plotly_chart(_build_share_comparison_figure(sec), width="stretch", config=theme.PLOTLY_CONFIG)
 
     if tech:
-        a, b = st.columns([1.2, 1.0])
-        with a:
-            theme.chart_header(f"Cost Flow: {rules[rule]}", f"EUR {cost_meur:,.0f} M/yr by sector")
-            st.plotly_chart(_build_sankey_figure(sec, rule, rules[rule], cost_meur), width="stretch", config=theme.PLOTLY_CONFIG)
-        with b:
-            share_chart()
+        share_chart()
         theme.notes([
             "**Our reading of the rule.** The published text says at least 90%, and is still in the design phase. The 10% per kWh is our choice.",
             "**Hour count:** the published rule is the scarcest 1-5% of hours. Our R2 weight falls almost entirely in about 50 hours a year (0.6%). 90% on the "
@@ -516,11 +444,9 @@ def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
             "That is before any backup is added.",
             accent="amber",
         )
-    theme.chart_header(
-        "Break-Even Value by Curtailed Hours (Log Scales)" if tech else "More Hours Off, Lower the Limit",
-        "Below the line: curtailment is cheaper. Above it: own firm capacity" if tech else "Below the line, switching off is cheaper. Above it, backup power is cheaper",
-    )
-    st.plotly_chart(_build_flex_breakeven_figure(flex, hours), width="stretch", config=theme.PLOTLY_CONFIG)
+    if tech:
+        theme.chart_header("Break-Even Value by Curtailed Hours (Log Scales)", "Below the line: curtailment is cheaper. Above it: own firm capacity")
+        st.plotly_chart(_build_flex_breakeven_figure(flex, hours), width="stretch", config=theme.PLOTLY_CONFIG)
 
     a, b = st.columns([1.25, 1.0], gap="medium")
     with a:

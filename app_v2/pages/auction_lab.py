@@ -300,10 +300,6 @@ PLAIN_LEVERS = {
     "Price cap for existing plants (IPC): 30 instead of 25": "Raise the price cap for existing plants",
     "Volume: size to our visible-routes floor, not MVZ high": "Buy less: plan for our low demand estimate",
     "Eligibility: no payment to subsidised (SDE++) units": "Do not pay plants that already get a subsidy",
-    "No closing gas can be kept": "The oldest gas plants all close",
-    "No closing gas, and 1.2 GW of older gas excluded too": "They close, and more old gas is excluded",
-    "Only 1.3 GW of closing gas can still be kept": "Only 1.3 GW of them can be kept",
-    "Closing gas earns half its fixed cost in the market": "They earn more from selling power",
 }
 
 
@@ -552,16 +548,21 @@ def render() -> None:
     levers, stress = lv["levers"], lv["stress"]
     if not tech:
         levers = levers.assign(lever=levers["lever"].map(_plain_lever))
-        stress = stress.assign(lever=stress["lever"].map(_plain_lever))
+        levers = levers[levers["delta_meur"].abs() >= 0.5]
+        stress = stress.iloc[0:0]  # expert question: only shown in Technical mode
     theme.chart_header(
         "Design Choices and Bidder Behaviour" if tech else "One Change at a Time",
         f"Start: EUR {float(lv['base_social_meur']):,.0f} M/yr, without cross-border entry" if tech else "Missing backup power is counted as a cost too",
     )
-    st.plotly_chart(_build_delta_figure(levers, 440), width="stretch", config=theme.PLOTLY_CONFIG)
+    st.plotly_chart(_build_delta_figure(levers, 90 + 50 * len(levers)), width="stretch", config=theme.PLOTLY_CONFIG)
+    if not tech and case == "coordinated" and regime == "1yr_non_bankable":
+        st.caption(
+            "Why do foreign plants make it more expensive? In our model the auction then also has to buy more: the target goes up by the same amount."
+        )
     if len(stress):
         theme.chart_header(
-            "Stress Tests on the Gas Fleet" if tech else "What If the Oldest Gas Plants Behave Differently?",
-            "Not design choices. Same measure and start" if tech else "Nobody chooses these, but they could happen",
+            "Stress Tests on the Gas Fleet",
+            "Not design choices. Same measure and start",
         )
         st.plotly_chart(_build_delta_figure(stress, 300), width="stretch", config=theme.PLOTLY_CONFIG)
     elif tech:

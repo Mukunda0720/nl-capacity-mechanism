@@ -138,7 +138,7 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
         body = {
             "below": (
                 f"At {dc_twh:.1f} TWh/yr, use is below both ends of the 10.8-13.7 TWh trigger, so the calculated coordinated need is zero. The "
-                f"trigger is uncertain by at least +/-4 TWh (our rough estimate), and PBL's central 15.6 is above it. It assumes 12.8 GW is added "
+                f"trigger is uncertain by about +/-4 to 6 TWh (90% range), and PBL's central 15.6 is above it. It assumes 12.8 GW is added "
                 f"abroad. {tail}"
             ),
             "uncertainty": (
@@ -160,7 +160,7 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
         body = {
             "below": (
                 f"At {dc_twh:.1f} TWh, data centres stay below the 10.8-13.7 TWh range where the need starts. This is not certain: "
-                f"the range could be off by 4 TWh or more, and the government projection of 15.6 is above it. {alone}"
+                f"the range could be off by about 4 to 6 TWh, and the government projection of 15.6 is above it. {alone}"
             ),
             "uncertainty": (
                 f"At {dc_twh:.1f} TWh, data centres are inside the 10.8-13.7 TWh range. TenneT's forecast mixes data centres with "
@@ -191,7 +191,9 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
             f"**Trigger** (`results/v3_cbs_trigger.csv`): {hm['trigger_low_twh']:.2f} TWh at 25% ICT, {hm['trigger_high_twh']:.2f} TWh at "
             "0% ICT. It is arithmetic on TenneT's 2030 high-demand run, the only 2030 scenario with a published added-capacity run.",
             "**What moves it:** 9.8 TWh at 33% ICT. 15.4 TWh if the 2023 gap between the CBS and MVZ bases is held constant. "
-            "MVZ sampling uncertainty adds at least +/-4 TWh (our rough estimate).",
+            "TenneT's choice of simulated years adds about +/-4 to 6 TWh.",
+            "**How we get 4 to 6 TWh** (`results/trigger_uncertainty.csv`): TenneT's own bootstrap (MVZ 2026, p. 58) gives +/-0.74 h at the "
+            "norm. One GW changes that by 1.07 to 1.84 h. So 0.40 to 0.68 GW, times 8.76. Other weather scenarios would give 11 to 18 TWh.",
             "**What it assumes:** about 12.8 GW is added abroad, and every other sector follows TenneT's high scenario. With lower "
             "demand elsewhere the need returns later.",
             "**1:1 rule:** 1 MW of flat load needs 1 MW of perfectly firm capacity, under NTC and flow-based coupling (Tindemans et al., "
@@ -205,7 +207,8 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
         ], label="Method and sensitivities")
     else:
         theme.notes([
-            "**The range is our own sum**, based on numbers TenneT published. It is not a TenneT figure. It could be off by 4 TWh or more.",
+            "**The range is our own sum**, based on numbers TenneT published. It is not a TenneT figure. TenneT simulates 360 possible years. With "
+            "other years it could be off by about 4 to 6 TWh.",
             "**It counts on the neighbours.** TenneT's calculation assumes other countries add about 12.8 GW of backup. If they add "
             "less, the Netherlands needs more.",
             "**Our 9.4 TWh is a low estimate.** It only counts growth that shows up in public data. On past years this method came out about 25% "
@@ -449,39 +452,18 @@ def _render_act4(hm: dict[str, float], tech: bool) -> None:
         else "A data centre could agree to switch off when the country runs short, about 4 hours a year on average. The closest contract today "
         "is for power lines that are too full, not for too little power. It can cut power for up to 1,310 hours a year.",
     )
-    names = (
-        ["Existing TDTR85<br>(maximum)", "Shortage-only contract<br>(average)"] if tech
-        else ["Today's grid contract<br>(maximum)", "Shortage-only contract<br>(average)"]
+    cards = (
+        ("Shortage-only contract" if tech else "A contract for shortages only", f"about {scar_h:.0f} hours a year",
+         f"Average, not a cap. Break-even EUR {s_lo:,.0f}-{s_hi:,.0f}/MWh. Does not exist yet." if tech
+         else "On average. Switching off pays if the lost work is worth less than about EUR 14,000/MWh. This contract does not exist yet.", "emerald"),
+        ("TDTR85, if used for adequacy" if tech else "Today's grid contract", f"up to {grid_h:,.0f} hours a year",
+         f"Yearly maximum. Break-even about EUR {grid_be:.0f}/MWh if all hours are called. Exists, for congestion." if tech
+         else f"That is 55 days. Switching off pays only if the lost work is worth less than about EUR {grid_be:.0f}/MWh.", "coral"),
     )
-    left, right = st.columns(2, gap="medium")
-    with left:
-        fig = go.Figure(go.Bar(
-            y=names, x=[grid_h, scar_h], orientation="h", marker_color=[theme.CORAL, theme.EMERALD],
-            text=[f"up to {grid_h:,.0f} hours (55 days)", f"about {scar_h:.0f} hours"], textposition=["inside", "outside"],
-            insidetextanchor="middle", cliponaxis=False, hovertemplate="%{y}<br>%{x:,.0f} hours a year<extra></extra>",
-        ))
-        fig.update_yaxes(autorange="reversed", automargin=True)
-        fig.update_xaxes(range=[0, grid_h * 1.15], automargin=True)
-        theme.plotly_layout(fig, title="", height=245, legend=False, x_title="Hours a year")
-        fig.update_layout(margin=dict(l=16, r=28, t=16, b=44))
-        theme.chart_header("Curtailed Hours per Year" if tech else "How Many Hours Switched Off?", "One is a maximum, the other an average")
-        st.plotly_chart(fig, config=theme.PLOTLY_CONFIG, width="stretch")
-    with right:
-        fig = go.Figure(go.Bar(
-            y=names, x=[grid_be, (s_lo + s_hi) / 2.0], orientation="h", marker_color=[theme.AMBER, theme.NAVY],
-            text=[f"EUR {grid_be:,.0f}/MWh", f"EUR {s_lo:,.0f}-{s_hi:,.0f}/MWh" if tech else "about EUR 14,000/MWh"],
-            textposition=["outside", "inside"], insidetextanchor="middle", cliponaxis=False,
-            hovertemplate="%{y}<br>EUR %{x:,.0f}/MWh<extra></extra>",
-        ))
-        fig.update_yaxes(autorange="reversed", automargin=True)
-        fig.update_xaxes(type="log", range=[1.0, 4.55], automargin=True)
-        theme.plotly_layout(fig, title="", height=245, legend=False, x_title="EUR per MWh, each step is ten times more")
-        fig.update_layout(margin=dict(l=16, r=28, t=16, b=44))
-        theme.chart_header(
-            "Break-Even Value of Lost Computing" if tech else "Switching Off Pays If the Lost Work Is Worth Less Than",
-            "Net CONE divided by hours, if either were used for adequacy" if tech else "Compared with paying for your own backup power",
-        )
-        st.plotly_chart(fig, config=theme.PLOTLY_CONFIG, width="stretch")
+    for col, (label, value, text, accent) in zip(st.columns(2, gap="medium"), cards):
+        with col:
+            theme.kpi_card(label, value, text, accent=accent)
+    st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
     theme.insight_box(
         "What this means",
         f"Below break-even, switching off is cheaper than own firm capacity. That line is about EUR 14,000/MWh at 4.1 to 4.4 hours a year. "
