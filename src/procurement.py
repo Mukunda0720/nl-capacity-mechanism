@@ -48,7 +48,7 @@ OCGT_FOR = 0.082                   # SOURCED: Elia workbook sheet 1.5
 GAS_FOM_RANGE = (20.0, 39.0)       # SOURCED: Elia IPC existing OCGT low .. CCGT high (sheet 10.1)
 DSR_FOM = 13.0                     # SOURCED: Elia IPC DSR mid
 GAS_RETIRING_GW = 17.5 - 14.1      # SOURCED: MVZ gas fleet 2025 (ref) minus 2030 (high). Coal excluded (ban 2030)
-GAS_RETIRING_MVZ_P80_GW = 1.3      # SOURCED: MVZ 2026 p. 80 closing-gas sensitivity (GW installed)
+GAS_RETIRING_MVZ_P80_GW = 1.3      # DERIVED: gas fleet 2028 minus 2030 (15.4 - 14.1 GW), MVZ 2026 Table B3-2, p. 80. Not a TenneT case
 
 
 @dataclass(frozen=True)

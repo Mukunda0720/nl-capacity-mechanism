@@ -2,24 +2,17 @@
 
 Combines:
 1. Interactive 10,000-path Monte Carlo demand fan chart + 2030 scenario presets.
-2. 36-ERAA-climate-year winter adequacy profile (scarcity timing & LOLE curve).
+2. When the tightest hours fall, over the 36 ERAA 2025 weather scenarios (timing only, no LOLE levels).
 3. Empirical JAO Core FBMC winter cross-border check (clearly badged Exploratory
    with honest caveats).
 """
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from app_v2 import data_bridge, theme
-
-
-@st.cache_data(show_spinner=False)
-def _load_adequacy_curve() -> pd.DataFrame:
-    """Read precomputed 36-ERAA-climate-year LOLE response curve from results/."""
-    return pd.read_csv(data_bridge.RES_DIR / "adequacy_response_curve.csv")
 
 
 def _render_demand_fan_section(tech: bool) -> None:
@@ -28,8 +21,8 @@ def _render_demand_fan_section(tech: bool) -> None:
         "Section 1",
         "2030 Dutch Data-Centre Demand: 10,000 Monte Carlo Paths",
         (
-            "Test three 2030 demand scenarios to see how likely Dutch data-centre growth is to cross "
-            "the 10.8-13.7 TWh trigger band where the 0.40 GW coordinated capacity need returns."
+            "Pick a 2030 demand case to see how often our model crosses the 10.8-13.7 TWh trigger band, where a "
+            "coordinated capacity need starts to return (0.40 GW at MVZ high). These are shares of model draws, not real-world odds."
             if not tech
             else "10,000-draw Monte Carlo floor built from public connection queues and CBS StatLine history "
             "(2018-2025), compared against back-test correction and TenneT MVZ 2026 paths."
@@ -45,13 +38,13 @@ def _render_demand_fan_section(tech: bool) -> None:
         selected_name = st.radio(
             "Test a 2030 Scenario",
             options=preset_names,
-            index=1,
+            index=0,
             horizontal=True,
             key="dg_scenario_preset",
         )
     with c_tog:
         show_2035 = st.toggle(
-            "Show 2031-2035 queue scenario",
+            "Show 2031-2035 (queue outside the congested areas)",
             value=False,
             key="dg_show_2035",
         )
@@ -71,17 +64,17 @@ def _render_demand_fan_section(tech: bool) -> None:
     with k2:
         p25 = float(sel["prob_cross_ict25"])
         theme.kpi_card(
-            label=f"Chance of Crossing {lo_t:.1f} TWh (25% ICT)",
+            label=f"Draws Above {lo_t:.1f} TWh (25% ICT)",
             value=theme.fmt_pct(p25, 0),
-            subtext="Probability that 0.40 GW coordinated need returns if 25% of MVZ growth is ICT.",
+            subtext="Share of model draws where the coordinated need returns, if 25% of MVZ's growth is ICT.",
             accent="amber" if 0.15 <= p25 <= 0.75 else ("coral" if p25 > 0.75 else "emerald"),
         )
     with k3:
         p0 = float(sel["prob_cross_ict0"])
         theme.kpi_card(
-            label=f"Chance of Crossing {hi_t:.1f} TWh (0% ICT)",
+            label=f"Draws Above {hi_t:.1f} TWh (0% ICT)",
             value=theme.fmt_pct(p0, 0),
-            subtext="Probability that 0.40 GW coordinated need returns if 0% of MVZ growth is ICT.",
+            subtext="Share of model draws where the coordinated need returns, if none of MVZ's growth is ICT.",
             accent="amber" if 0.15 <= p0 <= 0.75 else ("coral" if p0 > 0.75 else "emerald"),
         )
 
@@ -120,7 +113,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         sc = dp["scenario_2035"]
         fig.add_vrect(x0=2030.5, x1=2035.4, fillcolor="rgba(100, 116, 139, 0.08)", line_width=0, layer="below")
         fig.add_annotation(
-            x=2033.0, y=0.98, yref="paper", text="2031-2035 queue scenario",
+            x=2033.0, y=0.98, yref="paper", text="Scenario: queue outside congested areas",
             showarrow=False, font=dict(color=theme.MUTED, size=12),
         )
         fig.add_trace(
@@ -131,7 +124,7 @@ def _render_demand_fan_section(tech: bool) -> None:
                 mode="lines",
                 line_width=0,
                 fillcolor="rgba(100, 116, 139, 0.16)",
-                name="2031-2035 P10-P90 scenario",
+                name="2031-2035 scenario P10-P90 (4 to 6 year lead time)",
                 hoverinfo="skip",
             )
         )
@@ -293,7 +286,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         height=485,
         legend=True,
         x_title="Year",
-        y_title="Demand — CBS definition (TWh/yr)",
+        y_title="Demand, CBS definition (TWh/yr)",
     )
     fig.update_layout(
         margin=dict(l=20, r=24, t=22, b=112),
@@ -311,9 +304,10 @@ def _render_demand_fan_section(tech: bool) -> None:
     theme.insight_box(
         f"Scenario takeaway: {selected_name}",
         str(sel["note"])
-        + f" At the {lo_t:.1f} TWh trigger (25% ICT share), crossing probability is {p25:.0%}. "
-        f"At {hi_t:.1f} TWh (0% ICT share), it is {p0:.0%}. "
-        f"Caveat: the {lo_t:.1f}-{hi_t:.1f} TWh trigger is arithmetic on TenneT's central run; its level is "
+        + f" {p25:.0%} of draws are above {lo_t:.1f} TWh (25% ICT share) and {p0:.0%} are above {hi_t:.1f} TWh (0% ICT share). "
+        f"For comparison, the government's projection (PBL KEV 2026) is 15.6 TWh, above the band, so on that path the need "
+        f"returns. With 4 GW of contracted capacity in 2026 our model gives 9.9 to 10.6 TWh. "
+        f"Caveat: the {lo_t:.1f}-{hi_t:.1f} TWh trigger is arithmetic on TenneT's 2030 high-demand run; its level is "
         f"sensitive to the 2025 base (15.4 TWh if the 2023 base gap is held constant), ICT share (9.8 TWh at 33% ICT), "
         f"and MVZ sampling uncertainty (our rough estimate: at least +/-4 TWh).",
         tone="info",
@@ -327,7 +321,8 @@ def _render_demand_fan_section(tech: bool) -> None:
                 f"- **Contracted-capacity sensitivity (`results/dc_demand_sweeps.csv`):** Adding a second case with "
                 f"4 GW contracted in 2026 yields **10.6 TWh** (base utilisation) or **9.9 TWh** (36-51% used share) in 2030.\n"
                 f"- **Back-test-corrected median (2030):** {bt['p50']:.2f} TWh "
-                f"(P10 {bt['p10']:.2f} TWh, P90 {bt['p90']:.2f} TWh).\n"
+                f"(P10 {bt['p10']:.2f} TWh, P90 {bt['p90']:.2f} TWh). Based on 9 pairs of past CBS years, mean error -25.3%, range "
+                f"-11.3% to -46.0%. It probably over-corrects, because the back-test leaves out new sites while the model adds them.\n"
                 f"- **PBL KEV 2026 benchmark (2030, p. 112):** 56 [29-70] PJ = **15.6 [8.1-19.4] TWh**.\n"
                 f"- **Trigger sensitivities (`results/v3_cbs_trigger.csv`):** 10.8-13.7 TWh (25%-0% ICT), "
                 f"**9.8 TWh** at 33% ICT share, and **15.4 TWh** if the 2023 base gap is held constant.\n"
@@ -340,29 +335,25 @@ def _render_demand_fan_section(tech: bool) -> None:
             st.dataframe(fan, hide_index=True, width="stretch")
 
 
-def _render_eraa_adequacy_section(tech: bool) -> None:
-    """Section 2: 36-ERAA-climate-year winter adequacy profile."""
+def _render_scarcity_timing_section(tech: bool) -> None:
+    """Section 2: when the tightest hours fall (timing only)."""
     theme.section_header(
         "Section 2",
-        "Winter Adequacy Across 36 ERAA Climate Years",
+        "When the Tightest Hours Fall",
         (
-            "Dutch power scarcity is a winter evening phenomenon. Across 36 historical weather years "
-            "simulated in ERAA, nearly all tightest hours cluster between October and March."
+            "Across 36 weather scenarios, nearly all of the tightest hours in the Netherlands and its neighbours fall "
+            "between October and March, and about half to 60% fall in the evening."
             if not tech
-            else "36 ERAA climate years (x 10 forced-outage draws = 360 simulated years) showing seasonal/diurnal "
-            "concentration of scarcity hours and LOLE response to firm capacity additions."
+            else "Hours with the highest residual load (demand minus wind and solar), summed over NL, BE, DE, GB and DK, for "
+            "the 36 ERAA 2025 weather scenarios (R1 combined). Timing only: capacity needs come from TenneT's own runs."
         ),
     )
 
-    fbmc = data_bridge.jao_fbmc_data()
-    scar = fbmc["scarcity_hours"]
-    adeq = _load_adequacy_curve()
+    scar = data_bridge.jao_fbmc_data()["scarcity_hours"]
 
-    c_left, c_right = st.columns(2, gap="medium")
-
-    with c_left:
+    with st.container():
         sub_s = scar[scar["rule"] == "R1 combined"].copy()
-        sub_s["label"] = [f"Top {int(r.top_n)}<br>scarcity hours" for _, r in sub_s.iterrows()]
+        sub_s["label"] = [f"Tightest {int(r.top_n)}<br>hours a year" for _, r in sub_s.iterrows()]
         fig_s = go.Figure()
         fig_s.add_trace(
             go.Bar(
@@ -415,74 +406,27 @@ def _render_eraa_adequacy_section(tech: bool) -> None:
             legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="left", x=0.0),
         )
         theme.chart_header(
-            "When Scarcity Strikes (36 ERAA Climate Years)",
-            "Winter and evening-peak concentration of tightest hours",
+            "Where the Tightest Hours Fall",
+            "Share in winter, evening and morning. NL, BE, DE, GB and DK combined, 36 ERAA 2025 weather scenarios",
         )
         st.plotly_chart(fig_s, config=theme.PLOTLY_CONFIG, width="stretch")
 
-    with c_right:
-        fig_l = go.Figure()
-        for yr, col, dash in ((2030, theme.NAVY, "solid"), (2035, theme.CORAL, "dash")):
-            sub_a = adeq[adeq["year"] == yr].sort_values("added_firm_mw")
-            fig_l.add_trace(
-                go.Scatter(
-                    x=sub_a["added_firm_mw"] / 1000.0,
-                    y=sub_a["lole"],
-                    mode="lines+markers",
-                    name=f"ERAA {yr} (360 sim. yrs)",
-                    line=dict(color=col, width=3, dash=dash),
-                    marker=dict(size=7, color=col),
-                    customdata=np.c_[sub_a["lole_se"], sub_a["eens"]],
-                    hovertemplate=(
-                        f"<b>{yr}</b><br>Firm capacity shift: %{{x:+.2f}} GW<br>"
-                        "LOLE: %{y:.2f} h/yr (SE %{customdata[0]:.2f})<br>"
-                        "EENS: %{customdata[1]:.1f} GWh/yr<extra></extra>"
-                    ),
-                )
-            )
-        fig_l.add_hline(y=4.0, line=dict(color=theme.EMERALD, width=2, dash="dot"))
-        fig_l.add_annotation(
-            x=3.70,
-            y=4.0,
-            yshift=18,
-            xanchor="right",
-            showarrow=False,
-            text="<b>4.0 h/yr</b><br>standard",
-            font=dict(color=theme.EMERALD, size=11),
-            bgcolor="rgba(255, 255, 255, 0.92)",
-        )
-        fig_l.add_vline(x=0.0, line=dict(color=theme.BORDER, width=1.5))
-        fig_l.update_yaxes(rangemode="tozero", automargin=True)
-        fig_l.update_xaxes(automargin=True)
-        theme.plotly_layout(
-            fig_l,
-            title="",
-            height=375,
-            legend=True,
-            x_title="Firm capacity (+) / flat load (-) (GW)",
-            y_title="LOLE (hours/yr)",
-        )
-        fig_l.update_layout(
-            margin=dict(l=20, r=20, t=20, b=84),
-            legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="left", x=0.0),
-        )
-        theme.chart_header(
-            "LOLE Sensitivity to Firm Capacity Shift",
-            "36 ERAA climate years x 10 forced-outage draws (360 simulated years)",
-        )
-        st.plotly_chart(fig_l, config=theme.PLOTLY_CONFIG, width="stretch")
-
     if not tech:
         theme.analogy_box(
-            "What this means for reliability planning",
-            "Over 95% of the Netherlands' tightest hours occur in winter (October to March), and roughly "
-            "half fall between 17:00 and 22:00 when solar output is zero and heating plus evening demand peak. "
-            "Adding or removing even 0.5 GW of firm capacity (or flat load) moves expected shortage hours sharply.",
+            "What this means",
+            "The system is tightest in winter, most often in the evening and also in the morning, when demand is high and there "
+            "is little or no sun. TenneT's own runs show the same two peaks (MVZ 2026, p. 29). That is why cost rules based on the scarcest hours weigh more on households than on steady users.",
         )
     else:
-        with st.expander("Technical notes: 36-ERAA-climate-year adequacy data", expanded=False):
-            st.markdown("Sources: `results/scarcity_hours_comparison.csv` and `results/adequacy_response_curve.csv`.")
-            st.dataframe(adeq, hide_index=True, width="stretch")
+        with st.expander("Technical notes: tightest-hours data", expanded=False):
+            st.markdown(
+                "- Source: `results/scarcity_hours_comparison.csv`, rule R1 combined.\n"
+                "- The ERAA 2025 weather scenarios come from three climate models (ENTSO-E data note). They are not measured "
+                "historical years.\n"
+                "- We also built a Netherlands-only adequacy model as a check. It is about seven times too sensitive to added "
+                "capacity compared with TenneT's European model, so its shortage levels are not used or shown here. See "
+                "report sections 4.5 and 6.2."
+            )
 
 
 def _render_jao_fbmc_section(tech: bool) -> None:
@@ -490,7 +434,8 @@ def _render_jao_fbmc_section(tech: bool) -> None:
     theme.section_header(
         "Section 3",
         "Empirical JAO Core Flow-Based Winter Cross-Border Check",
-        "Testing whether the live Core Flow-Based grid domain accommodates 2.5 to 3.7 GW of Dutch import headroom.",
+        "How much import the Core grid would have allowed in the 2024-2026 winters. Grid room only: it does not show that "
+        "neighbours had power to spare.",
     )
 
     st.markdown(
@@ -508,37 +453,41 @@ def _render_jao_fbmc_section(tech: bool) -> None:
     dunkel_str = ", ".join(f"{k}: {v:.2f} GW" for k, v in dunkel.items())
     theme.insight_box(
         "Important Exploratory Caveats - Read Before Interpreting",
-        f"1. 82% routine congestion: 'Stressed (shadowPrice >= 50 EUR/MWh)' covers {hl['stressed_hours']:,} of "
-        f"{hl['total_winter_hours']:,} winter hours ({hl['stressed_share_pct']:.0f}%), reflecting routine Core "
-        f"grid congestion rather than system-wide scarcity (only {hl['nl_importing_stressed_hours']:,} hours had "
-        f"NL both net importing and stressed). "
-        f"2. NL net exporting in 2024-25 Dunkelflaute episodes: Realized net imports were negative in all three "
-        f"named episodes ({dunkel_str}), meaning the Netherlands was net exporting. "
-        f"3. -minNL is a grid domain corner, not guaranteed scarcity import: It measures commercial import headroom "
-        f"on the transmission grid, not whether neighbouring countries have spare generation during shared scarcity.",
+        f"1. 'Congested' is not 'short of power': a grid shadow price of 50 EUR/MWh or more covers {hl['stressed_hours']:,} of "
+        f"{hl['total_winter_hours']:,} sampled winter hours ({hl['stressed_share_pct']:.0f}%), which is routine Core "
+        f"grid congestion, not system-wide scarcity (only {hl['importing_hours']:,} hours had "
+        f"NL both net importing and congested). "
+        f"2. On average the Netherlands exported to the Core region in all three 2024-25 cold or low-wind episodes "
+        f"({dunkel_str}). Cables to Norway, Denmark and Great Britain (up to 2.4 GW) are not included. "
+        f"3. Import room is the most the Netherlands could import if other countries' positions allowed it. Neighbours that "
+        f"are short at the same time compete for the same grid. For comparison, TenneT's 2030 runs have on average 2.7 to "
+        f"3.7 GW of net import in Dutch shortage hours, over all borders (MVZ 2026, Table 4-3). "
+        f"4. The sample is 122 days in six chosen windows, not full winters, and not the 2029-30 grid. The three figures "
+        f"below leave out Nov-Dec 2026, when import room was more than double ({hl['latest_p10_gw']:.1f}-"
+        f"{hl['latest_p50_gw']:.1f} GW) for a reason we have not established.",
         tone="warning",
     )
 
     k1, k2, k3 = st.columns(3, gap="medium")
     with k1:
         theme.kpi_card(
-            label="NL Importing & Stressed Headroom",
+            label="Import Room, NL Importing & Congested",
             value=f"{hl['p10_import_headroom_gw']:.2f}-{hl['p50_import_headroom_gw']:.2f} GW",
-            subtext=f"P10 to P50 grid domain corner (-minNL) across {hl['nl_importing_stressed_hours']:,} hours.",
+            subtext=f"P10 to P50 of the largest import the Core grid allowed (-minNL), {hl['importing_hours_earlier']:,} hours in the 2024-25 and 2025-26 samples.",
             accent="cyan",
         )
     with k2:
         theme.kpi_card(
-            label="Stressed Hours >= 2.5 GW MEC",
+            label="Hours With Room for 2.5 GW",
             value=f"{hl['share_ge_2_5_gw_pct']:.1f}%",
-            subtext="Share of NL importing & stressed hours where grid headroom reaches 2.5 GW (Only-NL gap relief).",
+            subtext="Share of the hours with NL importing and the grid congested.",
             accent="emerald",
         )
     with k3:
         theme.kpi_card(
-            label="Stressed Hours >= 3.7 GW MEC",
+            label="Hours With Room for 3.7 GW",
             value=f"{hl['share_ge_3_7_gw_pct']:.1f}%",
-            subtext="Share of NL importing & stressed hours reaching 3.7 GW (binds in ~23-35% of stressed hours).",
+            subtext="Same hours. In the other hours the Core grid alone would limit imports below 3.7 GW.",
             accent="amber",
         )
 
@@ -548,16 +497,16 @@ def _render_jao_fbmc_section(tech: bool) -> None:
 
     with c_left:
         short_map = {
-            "All winter hours (2024-2026)": "All winter hours",
-            "Stressed (shadowPrice >= 50 EUR/MWh)": "Stressed (>=50 EUR/MWh)",
-            "Severe stress (shadowPrice >= 100 EUR/MWh)": "Severe (>=100 EUR/MWh)",
-            "NL net importing & stressed": "NL importing & stressed",
-            "NL >= 2 GW net import & stressed": "NL >=2 GW imp. & stressed",
+            "All winter hours (2024-2026)": "All sampled winter hours",
+            "Stressed (shadowPrice >= 50 EUR/MWh)": "Congested (>=50 EUR/MWh)",
+            "Severe stress (shadowPrice >= 100 EUR/MWh)": "Congested (>=100 EUR/MWh)",
+            "NL net importing & stressed": "NL importing & congested",
+            "NL >= 2 GW net import & stressed": "NL importing >=2 GW & congested",
             "Nov 2024 Dunkelflaute (Nov 5-8)": "Nov 2024 Dunkelflaute",
             "Dec 2024 Dunkelflaute (Dec 10-14)": "Dec 2024 Dunkelflaute",
             "Jan 2025 Cold Spell (Jan 14-22)": "Jan 2025 Cold Spell",
-            "Winter 2025-26 Stressed": "Winter 2025-26 stressed",
-            "Nov-Dec 2026 Stressed": "Nov-Dec 2026 stressed",
+            "Winter 2025-26 Stressed": "Winter 2025-26 congested",
+            "Nov-Dec 2026 Stressed": "Nov-Dec 2026 congested",
         }
         disp_slices = [short_map.get(s, s) for s in summary["slice"]]
         fig_j = go.Figure()
@@ -602,7 +551,7 @@ def _render_jao_fbmc_section(tech: bool) -> None:
         fig_j.add_vline(x=3.7, line=dict(color=theme.CORAL, width=1.8, dash="dot"))
         fig_j.add_annotation(
             x=2.5, y=1.07, yref="paper", xanchor="right", xshift=-4, showarrow=False,
-            text="<b>2.5 GW MEC</b>", font=dict(color=theme.EMERALD, size=11),
+            text="<b>2.5 GW</b>", font=dict(color=theme.EMERALD, size=11),
         )
         fig_j.add_annotation(
             x=3.7, y=1.07, yref="paper", xanchor="left", xshift=4, showarrow=False,
@@ -622,8 +571,8 @@ def _render_jao_fbmc_section(tech: bool) -> None:
             legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="left", x=0.0),
         )
         theme.chart_header(
-            "Empirical Core FBMC Import Headroom (-minNL)",
-            "P10 to P50 commercial grid domain corner across 2024-2026 winters",
+            "Largest Import the Core Grid Allowed (-minNL)",
+            "P10 to P50 by type of hour. The rows for all hours include Nov-Dec 2026",
         )
         st.plotly_chart(fig_j, config=theme.PLOTLY_CONFIG, width="stretch")
 
@@ -644,7 +593,7 @@ def _render_jao_fbmc_section(tech: bool) -> None:
                 insidetextanchor="middle",
                 textfont=dict(color="#FFFFFF", size=12),
                 customdata=ep_names,
-                hovertemplate="%{customdata}<br>Mean realized NL net import: %{y:.2f} GW<extra></extra>",
+                hovertemplate="%{customdata}<br>Mean Core net position, shown as net import: %{y:.2f} GW<extra></extra>",
             )
         )
         fig_dk.add_hline(y=0.0, line=dict(color=theme.INK, width=1.5))
@@ -659,8 +608,8 @@ def _render_jao_fbmc_section(tech: bool) -> None:
         )
         fig_dk.update_layout(margin=dict(l=18, r=18, t=34, b=72))
         theme.chart_header(
-            "Realized NL Net Import in Dunkelflaute Episodes",
-            "Negative values mean the Netherlands was net exporting",
+            "Dutch Position in the Core Region, Three Cold or Low-Wind Episodes",
+            "Averages. Negative means exporting to the Core region. Cables to Norway, Denmark and Great Britain not included",
         )
         st.plotly_chart(fig_dk, config=theme.PLOTLY_CONFIG, width="stretch")
 
@@ -676,21 +625,21 @@ def render() -> None:
 
     theme.hero_banner(
         kicker="Demand Forecasts & Physical Grid Reality",
-        title="Can Dutch Data Centres Cross the Trigger, and Can the Grid Import Through Winter Stress?",
+        title="Can Dutch Data Centres Cross the Trigger, and How Much Can the Grid Import in Winter?",
         subtitle=(
-            "Explore 10,000 Monte Carlo demand paths, 36 ERAA historical weather years, and an exploratory "
-            "check of live European Core Flow-Based winter transmission headroom."
+            "Explore 10,000 Monte Carlo demand paths, when the tightest hours fall across 36 weather scenarios, and an "
+            "exploratory check of how much import the European grid allowed in recent winters."
             if not tech
-            else "Monte Carlo connection-queue demand floor (10,000 draws), 36-ERAA-climate-year adequacy "
-            "response (360 simulated years), and exploratory JAO Core FBMC winter domain analysis (2,928 hours)."
+            else "Monte Carlo connection-queue demand floor (10,000 draws), timing of the tightest hours over 36 ERAA 2025 "
+            "weather scenarios, and an exploratory JAO Core FBMC winter domain analysis (2,928 hours)."
         ),
         badges=[
             "10,000 Demand Paths",
-            "36 ERAA Climate Years",
+            "36 Weather Scenarios",
             "JAO Core FBMC (Exploratory)",
         ],
     )
 
     _render_demand_fan_section(tech)
-    _render_eraa_adequacy_section(tech)
+    _render_scarcity_timing_section(tech)
     _render_jao_fbmc_section(tech)

@@ -66,8 +66,8 @@ def _render_sidebar() -> None:
 
         st.divider()
         st.caption(
-            "**Model & Data Basis:** TenneT MVZ 2026, ERAA 2025, CBS StatLine, ACM 2027 tariffs, "
-            "and JAO Core FBMC. All monetary figures are systemic (EUR M/yr or EUR/MWh). "
+            "**Data:** TenneT MVZ 2026, ERAA 2025, CBS StatLine, PBL KEV 2026, Elia, ACER, ACM draft network tariffs "
+            "and JAO Core FBMC. Money is shown as national totals (EUR M/yr) or EUR/MWh. "
             "Built from public data only. Not a substitute for TenneT's own models."
         )
 

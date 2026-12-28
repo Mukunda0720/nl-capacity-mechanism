@@ -28,9 +28,9 @@ are a reference and run from our default bid rule to the Belgian-calibrated rule
 
 ## Five findings
 
-**1. The CBS trigger (Robust as arithmetic on TenneT's central run).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when
+**1. The CBS trigger (Robust as arithmetic on TenneT's 2030 high-demand run).** In TenneT's coordinated run the Dutch need of 0.4 GW returns only when
 CBS-measured data-centre use passes about **10.8 to 13.7 TWh** in 2030. CBS measured **5.7 TWh** in 2025. The
-trigger is robust as arithmetic on TenneT's central run and the identity below, but its level is sensitive to the
+trigger is robust as arithmetic on TenneT's 2030 high-demand run and the identity below, but its level is sensitive to the
 2025 base (**15.4 TWh** holding the 2023 base gap constant), the ICT share of MVZ's 'Datacenters & ICT' category
 (**9.8 TWh** at 33% ICT), and MVZ sampling uncertainty (our rough estimate: at least ±4 TWh). On the routes visible in public data our
 model puts 2030 use at **9.4 TWh** — a **visible-routes floor**, not an unqualified forecast (a second
@@ -78,7 +78,7 @@ while blocking pass-through at the IPC leaves an uncompensated EUR 33 to 111 M m
 (EUR 146 to 233 M at 6,500 EUR/MWh). Admitting explicit Y-1 cross-border entry up to 3.7 GW (18 November shift) adds EUR 52 to
 129 M/yr in the coordinated case while eliminating the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW.
 Excluding SDE++ units saves EUR 32 M on shaded bids, viable closing gas cuts EUR 103 M, a **1.3 GW** closing-gas
-sensitivity (MVZ p. 80) widens the only-NL shortfall to **2.6 to 2.9 GW** (2.88 GW at 30% mothballing) while
+case (our own, from the fleet table on MVZ p. 80) widens the only-NL shortfall to **2.6 to 2.9 GW** (2.88 GW at 30% mothballing) while
 leaving the coordinated case unaffected, and an illustrative older-gas proxy for Article 22
 retiring-gas cuts triggers a 0.4 to 1.6 GW shortfall even in the coordinated case. The earlier pay-as-clear
 reference of 100% at T-4, and whether its over-forecast cost is insurance, are in Appendix M of the report.

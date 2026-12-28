@@ -177,7 +177,7 @@ def test_auction_lab_presets_and_controls() -> None:
     assert "EUR 514 M/yr" in text_base
     assert "0.00 GW" in text_base
 
-    # 2. Only-NL 1-yr Y-1 Cliff (1,481 EUR M/yr cap + 1.64 GW shortfall)
+    # 2. Only-NL 1-yr Y-1 Cliff (EUR 1,481 M/yr at the price cap, 1.64 GW short)
     at_cliff = _run_v2_page("auction_lab", mode="Plain-English Story", overrides=_preset_overrides("Only-NL 1-yr Y-1 Cliff"))
     text_cliff = _all_text(at_cliff)
     assert "1,481" in text_cliff
@@ -212,7 +212,7 @@ def test_demand_grid_scenario_presets_and_toggle() -> None:
     at = _run_v2_page("demand_grid", mode="Plain-English Story")
     text_default = _all_text(at)
 
-    # Switch scenario preset to first option (Low / CBS trend) and last option (High AI / Hyperscaler)
+    # Switch scenario preset to first option (visible-routes floor) and last option (what-if +500 MW)
     radio = at.radio(key="dg_scenario_preset")
     opts = list(radio.options)
     assert len(opts) == 3
@@ -237,7 +237,7 @@ def test_demand_grid_scenario_presets_and_toggle() -> None:
 def test_fairness_flex_curtailment_slider_and_allocation() -> None:
     at = _run_v2_page("fairness_flex", mode="Plain-English Story")
     text_4h = _all_text(at)
-    assert "Data centres" in text_4h
+    assert "data centre" in text_4h.lower()
     assert "15,048" in text_4h or "15,049" in text_4h or "13,8" in text_4h
 
     # Slide curtailment to 1,310 h/yr (TDTR85)
@@ -245,7 +245,9 @@ def test_fairness_flex_curtailment_slider_and_allocation() -> None:
     assert not at.exception, [e.message for e in at.exception]
     text_tdtr = _all_text(at)
     assert "EUR 46/MWh" in text_tdtr
-    assert "Industrial DSR" in text_tdtr
+    # The unsourced asset-class value bands were removed; only published values may be shown
+    assert "Industrial DSR" not in text_tdtr and "Best-Fit" not in text_tdtr
+    assert "USD 913" in text_tdtr and "EUR 68,887" in text_tdtr
     assert text_4h != text_tdtr
 
     # Switch allocation basis to R3
@@ -263,7 +265,7 @@ def test_headline_numbers_consistency() -> None:
     fair_text = _all_text(_run_v2_page("fairness_flex", mode="Plain-English Story"))
     dg_text = _all_text(_run_v2_page("demand_grid", mode="Plain-English Story"))
 
-    # 1,481 EUR M/yr cap & 1.64 GW shortfall
+    # EUR 1,481 M/yr & 1.64 GW shortfall
     assert "1,481" in story_text
     assert "1.64 GW" in story_text
 
@@ -271,11 +273,11 @@ def test_headline_numbers_consistency() -> None:
     assert "10.8-13.7 TWh" in story_text
     assert "10.8-13.7 TWh" in dg_text
 
-    # ~24-27%/24-28% household cost on ~20% electricity use (PBL KEV 2026 base + ACM 8 Oct draft weights)
+    # 23.5-27% household cost on ~20% electricity use (PBL KEV 2026 base + ACM 8 Oct draft weights)
     assert "20%" in story_text
-    assert "24-27%" in story_text or "24-28%" in story_text
+    assert "23.5-27%" in story_text
     assert "20%" in fair_text
-    assert "24-27%" in fair_text or "24-28%" in fair_text
+    assert "23.5-27%" in fair_text
 
     # ~46 EUR/MWh vs ~14k EUR/MWh flex gap
     assert "EUR 46/MWh" in story_text
@@ -379,3 +381,113 @@ def test_app_v2_no_v1_backup_or_imperative_takeaways() -> None:
         low = py_file.read_text(encoding="utf-8").lower()
         for phrase in forbidden:
             assert phrase not in low, f"Forbidden phrase {phrase!r} found in {py_file}"
+
+
+# --------------------------------------------------------------------------- 6. Defensibility fixes, 28 December 2026
+def _bridge():
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from app_v2 import data_bridge
+
+    return data_bridge
+
+
+def test_only_nl_need_uses_2030_values() -> None:
+    db = _bridge()
+    hm = db.headline_metrics()
+    assert db.evaluate_demand_point(9.4)["only_nl_need_gw"] == pytest.approx(2.81, abs=0.005)
+    assert db.evaluate_demand_point(hm["mvz_high_cbs_equiv_2030_twh"])["only_nl_need_gw"] == pytest.approx(3.70, abs=0.005)
+
+
+def test_allocation_converts_cbs_to_mvz_definition() -> None:
+    s = _bridge().allocation_data(cost_meur=514.0, dc_twh=9.4)["summary"]
+    assert s["hh_energy_share"] == pytest.approx(0.199, abs=0.001)
+    assert s["hh_r3_share"] == pytest.approx(0.235, abs=0.001)
+    assert s["hh_planned_share"] == pytest.approx(0.270, abs=0.001)
+
+
+@pytest.mark.parametrize("case", ["coordinated", "only NL"])
+@pytest.mark.parametrize("regime", ["1yr_non_bankable", "multiyear_backstop"])
+@pytest.mark.parametrize("bids", ["clear", "cost", "shaded"])
+@pytest.mark.parametrize("bid_rule", ["default", "Belgian-calibrated"])
+def test_plotted_stack_reproduces_saved_cost(case: str, regime: str, bids: str, bid_rule: str) -> None:
+    """The bids drawn on the chart add up to the cost in results/, for every design and cross-border level."""
+    db = _bridge()
+    for ipc in (25.0, 30.0):
+        for mec in (0.0, 1.5, 2.5, 3.7):
+            s = db.supply_curve_data(case, regime, bids, ipc, bid_rule, mec)
+            c = s["curve"]
+            taken = (s["target_gw"] - (c.cum_gw - c.gw)).clip(lower=0.0).clip(upper=c.gw)
+            price = {"clear": s["clearing_price_keur"], "cost": c.bid, "shaded": c.shaded_bid}[bids]
+            total = float((taken * price).sum()) + s["new_build_gw"] * s["net_cone_keur"]
+            assert total == pytest.approx(s["auction_cost_meur"], abs=0.01)
+            assert s["avg_price_keur"] * s["cleared_gw"] == pytest.approx(s["auction_cost_meur"], abs=0.01)
+
+
+def test_only_nl_average_price_and_new_build() -> None:
+    db = _bridge()
+    short = db.supply_curve_data("only NL", "1yr_non_bankable", "shaded")
+    assert short["avg_price_keur"] == pytest.approx(30.6, abs=0.05)
+    long = db.supply_curve_data("only NL", "multiyear_backstop", "clear")
+    assert long["domestic_cap_gw"] == pytest.approx(16.40, abs=0.005)
+    assert long["new_build_gw"] == pytest.approx(1.64, abs=0.005)
+
+
+def test_belgian_rule_constant_matches_model() -> None:
+    db = _bridge()
+    src = (ROOT / "src" / "checkpoint2_v3.py").read_text(encoding="utf-8")
+    assert f"R_BELGIAN = {db.R_BELGIAN}" in src
+
+
+def test_waterfall_uses_one_bid_rule() -> None:
+    hm = _bridge().headline_metrics()
+    shading = hm["coord_default_shaded_meur"] - hm["coord_default_cost_meur"]
+    gap = hm["coord_pac_meur"] - hm["coord_default_shaded_meur"]
+    assert hm["shading_swing_low_meur"] <= shading <= hm["shading_swing_high_meur"] + 1e-6
+    assert hm["pricing_swing_shaded_low_meur"] <= gap <= hm["pricing_swing_shaded_high_meur"] + 1e-6
+
+
+def test_design_levers_share_one_measure() -> None:
+    db = _bridge()
+    lv = db.design_levers_data("only NL", "1yr_non_bankable", 30.0, "default", "clear")
+    d = lv["levers"].set_index("lever")
+    sizing = next(i for i in d.index if i.startswith("Volume"))
+    assert d.loc[sizing, "delta_meur"] == pytest.approx(-241.3, abs=0.5)
+    # total cost change = auction cost change + change in the value of missing capacity
+    from src import procurement as pr
+
+    missing = db.supply_curve_data("only NL", "1yr_non_bankable", "clear")["unserved_gw"]
+    diff = d["auction_delta_meur"] + (d["shortfall_gw"] - missing) * pr.SHORT_COST
+    assert (diff - d["delta_meur"]).abs().max() < 0.01
+    assert not any("closing gas" in i.lower() for i in d.index), "stress tests must not sit among the design choices"
+    assert len(lv["stress"]) == 4
+
+
+def test_v2_wording_that_must_not_return() -> None:
+    forbidden = (
+        "historical weather",
+        "historical climate",
+        "more than demand",
+        "allowed interruption",
+        "asset_bands",
+        "best-fit",
+        "adequacy_response_curve",
+        "identity (mvz 2026 fn. 20)",
+        "tennet's central run",
+        "tennet sensitivity case",
+        "need returns</b>",
+    )
+    for py_file in (ROOT / "app_v2").rglob("*.py"):
+        low = py_file.read_text(encoding="utf-8").lower()
+        for phrase in forbidden:
+            assert phrase not in low, f"{phrase!r} found in {py_file}"
+
+
+def test_import_room_leaves_out_nov_dec_2026() -> None:
+    h = _bridge().jao_fbmc_data()["highlights"]
+    assert h["importing_hours"] == 318 and h["importing_hours_earlier"] == 255
+    assert h["p10_import_headroom_gw"] == pytest.approx(3.13, abs=0.01)
+    assert h["p50_import_headroom_gw"] == pytest.approx(4.08, abs=0.01)
+    assert h["share_ge_3_7_gw_pct"] == pytest.approx(71.8, abs=0.1)

@@ -301,7 +301,7 @@ REG_LEVER_LABELS = {
     "dsr_eraa_split_0.85": "DSR ERAA shedding split (0.85 derating)",
     "voll_sloped_68.9": "VoLL-sloped demand (68.9 kEUR/MWh)",
     "voll_sloped_30.0": "VoLL-sloped demand (30.0 kEUR/MWh)",
-    "mvz_p80_1.3gw_closing_gas": "MVZ p. 80: 1.3 GW closing gas",
+    "mvz_p80_1.3gw_closing_gas": "Only 1.3 GW closing gas kept (our case)",
 }
 
 DEFAULTS: dict[str, object] = dict(

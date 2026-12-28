@@ -561,7 +561,8 @@ def render_about_box() -> None:
     with st.container(border=True):
         st.markdown(
             f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
-            f"Built from public data only. Not a substitute for TenneT's own models. "
+            f"Version 3.5. Built from public data only. Not a substitute for TenneT's own models. Cost results rest on a public "
+            f"supply curve and assumed bids, and hold energy-market income constant, so savings are upper bounds. "
             f"[Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
             f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
             f"Comments welcome."
