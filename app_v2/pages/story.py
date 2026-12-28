@@ -269,7 +269,7 @@ def _render_act1_tipping_point(hm: dict[str, float], tech: bool) -> None:
                 f"**{lo:.2f} TWh** (25% ICT share of MVZ 'Datacenters & ICT' growth) to **{hi:.2f} TWh** (0% ICT share). "
                 f"This band is exact **arithmetic on TenneT's central run**; the level depends on the 2025 base "
                 f"(**15.4 TWh** if the 2023 base gap is held constant), ICT share (**9.8 TWh** at 33% ICT), and MVZ "
-                f"Monte Carlo sampling error (roughly +/-4 to 6 TWh).\n"
+                f"Monte Carlo sampling uncertainty (our rough estimate: at least +/-4 TWh).\n"
                 f"- **CBS vs. MVZ definitions, PBL KEV 2026 & contracted-capacity case:** The x-axis uses CBS StatLine's "
                 f"data-centre definition (5.7 TWh in 2025). Rebased to CBS 2025, MVZ high growth reaches **{mvz_cbs:.1f} TWh** "
                 f"(0% ICT), whereas MVZ's own broader 'Datacenters & ICT' series reaches **{mvz_def:.1f} TWh** (from ~8.5 TWh "

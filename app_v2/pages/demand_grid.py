@@ -315,7 +315,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         f"At {hi_t:.1f} TWh (0% ICT share), it is {p0:.0%}. "
         f"Caveat: the {lo_t:.1f}-{hi_t:.1f} TWh trigger is arithmetic on TenneT's central run; its level is "
         f"sensitive to the 2025 base (15.4 TWh if the 2023 base gap is held constant), ICT share (9.8 TWh at 33% ICT), "
-        f"and MVZ sampling error (~+/-4 to 6 TWh).",
+        f"and MVZ sampling uncertainty (our rough estimate: at least +/-4 TWh).",
         tone="info",
     )
 
