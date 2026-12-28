@@ -4,8 +4,8 @@ Shows that the 4-hour Dutch reliability standard is a long-run average, not a ye
 years have zero shortages, while a tail of cold, still years has more than 30 shortage hours.
 
 Covers:
-  - 2030 Low demand (uncorrupted; unaffected by TenneT's 9 Oct 2026 corrigendum DEN-26-041 v1.1)
-  - 2030 High demand (uncorrupted; unaffected by TenneT's 9 Oct 2026 corrigendum DEN-26-041 v1.1)
+  - 2030 Low demand (unaffected by TenneT's 9 Oct 2026 corrigendum DEN-26-041 v1.1)
+  - 2030 High demand (unaffected by TenneT's 9 Oct 2026 corrigendum DEN-26-041 v1.1)
   - 2028 High demand (pre-corrigendum June 2026 CSV; TenneT corrected mean LOLE from 4.5 h to 2.8 h in
     October 2026 without reissuing the per-year CSV, so this row is explicitly flagged as pre_corrigendum)
 
@@ -29,14 +29,14 @@ CAPS = (4, 10, 20, 30, 40, 60)
 RUNS: list[dict[str, str]] = [
     dict(
         run_id="2030_low",
-        label="2030 Low demand (uncorrupted)",
+        label="2030 Low demand (unaffected by October correction)",
         filename="Results - Distribution across weather scenarios - LOLE - 2030 - Low demand.csv",
         corrigendum_status="valid_unchanged",
         note="Unaffected by TenneT 9 Oct 2026 corrigendum (DEN-26-041 v1.1); before capacity is added.",
     ),
     dict(
         run_id="2030_high",
-        label="2030 High demand (uncorrupted)",
+        label="2030 High demand (unaffected by October correction)",
         filename="Results - Distribution across weather scenarios - LOLE - 2030 - High demand.csv",
         corrigendum_status="valid_unchanged",
         note="Unaffected by TenneT 9 Oct 2026 corrigendum (DEN-26-041 v1.1); before capacity is added.",
