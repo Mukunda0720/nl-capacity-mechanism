@@ -99,7 +99,7 @@ def test_entry_app_v2_renders() -> None:
     at.run()
     assert not at.exception, [e.message for e in at.exception]
     text = _all_text(at)
-    assert "How Data-Centre Growth and Auction Design Shape Dutch Power Reliability" in text
+    assert "Will Data Centres Make the Netherlands Need More Backup Power?" in text
     _assert_no_household_euros(text, "app_v2/streamlit_app.py")
 
 
@@ -132,22 +132,22 @@ def test_story_demand_slider_and_toggle() -> None:
     at.slider(key="story_dc_slider").set_value(7.0).run()
     assert not at.exception, [e.message for e in at.exception]
     text_low = _all_text(at)
-    assert "7.0 TWh/yr" in text_low
-    assert "stays below both ends" in text_low
+    assert "At 7.0 TWh" in text_low
+    assert "stay below the 10.8-13.7 TWh range" in text_low
 
     # Move slider into uncertainty zone (12.0 TWh)
     at.slider(key="story_dc_slider").set_value(12.0).run()
     assert not at.exception, [e.message for e in at.exception]
     text_mid = _all_text(at)
-    assert "12.0 TWh/yr" in text_mid
-    assert "uncertainty zone" in text_mid
+    assert "At 12.0 TWh" in text_mid
+    assert "inside the 10.8-13.7 TWh range" in text_mid
 
     # Move slider above trigger (20.0 TWh)
     at.slider(key="story_dc_slider").set_value(20.0).run()
     assert not at.exception, [e.message for e in at.exception]
     text_high = _all_text(at)
-    assert "20.0 TWh/yr" in text_high
-    assert "clears the trigger" in text_high
+    assert "At 20.0 TWh" in text_high
+    assert "above the 10.8-13.7 TWh range" in text_high
 
     assert text_low != text_mid != text_high
     assert text_default != text_high
@@ -174,8 +174,8 @@ def test_auction_lab_presets_and_controls() -> None:
     # 1. Coordinated Base
     at_base = _run_v2_page("auction_lab", mode="Plain-English Story", overrides=_preset_overrides("Coordinated Base"))
     text_base = _all_text(at_base)
-    assert "EUR 514 M/yr" in text_base
-    assert "0.00 GW" in text_base
+    assert "EUR 514 million a year" in text_base
+    assert "Missing backup power" in text_base and "None" in text_base
 
     # 2. Only-NL 1-yr Y-1 Cliff (EUR 1,481 M/yr at the price cap, 1.64 GW short)
     at_cliff = _run_v2_page("auction_lab", mode="Plain-English Story", overrides=_preset_overrides("Only-NL 1-yr Y-1 Cliff"))
@@ -186,12 +186,12 @@ def test_auction_lab_presets_and_controls() -> None:
     # 3. Pay-as-Bid + Shading
     at_pab = _run_v2_page("auction_lab", mode="Plain-English Story", overrides=_preset_overrides("Pay-as-Bid + Shading"))
     text_pab = _all_text(at_pab)
-    assert "EUR 450 M/yr" in text_pab or "Average Pay-as-Bid Price" in text_pab
+    assert "EUR 446 million a year" in text_pab and "Average price paid" in text_pab
 
     # 4. Cross-Border Relief (closes the 1.64 GW shortfall)
     at_xb = _run_v2_page("auction_lab", mode="Plain-English Story", overrides=_preset_overrides("Cross-Border Relief"))
     text_xb = _all_text(at_xb)
-    assert "0.00 GW" in text_xb
+    assert "None" in text_xb
     assert text_cliff != text_xb
     assert text_base != text_pab
 
@@ -214,8 +214,8 @@ def test_demand_grid_scenario_presets_and_toggle() -> None:
 
     # Switch scenario preset to first option (visible-routes floor) and last option (what-if +500 MW)
     radio = at.radio(key="dg_scenario_preset")
-    opts = list(radio.options)
-    assert len(opts) == 3
+    assert len(list(radio.options)) == 3
+    opts = list(_bridge().demand_paths_data()["scenario_presets"])  # the page shows plain names for these keys
 
     radio.set_value(opts[0]).run()
     assert not at.exception, [e.message for e in at.exception]
@@ -238,23 +238,23 @@ def test_fairness_flex_curtailment_slider_and_allocation() -> None:
     at = _run_v2_page("fairness_flex", mode="Plain-English Story")
     text_4h = _all_text(at)
     assert "data centre" in text_4h.lower()
-    assert "15,048" in text_4h or "15,049" in text_4h or "13,8" in text_4h
+    assert "EUR 14,000/MWh" in text_4h
 
     # Slide curtailment to 1,310 h/yr (TDTR85)
-    at.slider(key="ff_curtail_hours").set_value(1310).run()
+    at.select_slider(key="ff_curtail_hours").set_value(1310).run()
     assert not at.exception, [e.message for e in at.exception]
     text_tdtr = _all_text(at)
     assert "EUR 46/MWh" in text_tdtr
     # The unsourced asset-class value bands were removed; only published values may be shown
     assert "Industrial DSR" not in text_tdtr and "Best-Fit" not in text_tdtr
-    assert "USD 913" in text_tdtr and "EUR 68,887" in text_tdtr
+    assert "USD 913" in text_tdtr and "EUR 68,887" in text_tdtr and "EUR 46/MWh" in text_tdtr
     assert text_4h != text_tdtr
 
     # Switch allocation basis to R3
     at.selectbox(key="ff_alloc_rule").set_value("R3").run()
     assert not at.exception, [e.message for e in at.exception]
     text_r3 = _all_text(at)
-    assert "ACM windows (R3)" in text_r3
+    assert "23.5% of the bill" in text_r3
     _assert_no_household_euros(text_r3, "fairness_flex (R3)")
 
 
@@ -273,11 +273,11 @@ def test_headline_numbers_consistency() -> None:
     assert "10.8-13.7 TWh" in story_text
     assert "10.8-13.7 TWh" in dg_text
 
-    # 23.5-27% household cost on ~20% electricity use (PBL KEV 2026 base + ACM 8 Oct draft weights)
+    # 23-27% household cost on ~20% electricity use (PBL KEV 2026 base + ACM 8 Oct draft weights)
     assert "20%" in story_text
-    assert "23.5-27%" in story_text
+    assert "23-27%" in story_text
     assert "20%" in fair_text
-    assert "23.5-27%" in fair_text
+    assert "23-27%" in fair_text and "23.5%" in fair_text
 
     # ~46 EUR/MWh vs ~14k EUR/MWh flex gap
     assert "EUR 46/MWh" in story_text
@@ -342,7 +342,7 @@ def test_clearing_curve_keeps_closing_gas_block_up_to_16_4_gw() -> None:
         mec_gw=0.0,
     )
     fig = auction_lab._build_clearing_figure(sc, "coordinated", "1yr_non_bankable", "clear", 0.0)
-    supply_trace = next(t for t in fig.data if getattr(t, "name", "") == "Supply stack (derated bids)")
+    supply_trace = next(t for t in fig.data if getattr(t, "name", "") in ("Supply stack (derated bids)", "Plants, cheapest first"))
     assert max(float(x) for x in supply_trace.x) >= 16.35, (
         f"Expected closing-gas block truncated at ~16.4 GW, got max x = {max(supply_trace.x)}"
     )
@@ -362,7 +362,7 @@ def test_public_entrypoints_about_box_and_v1_backup() -> None:
         assert "Mukunda Badarinath" in text
         assert "Not a substitute for TenneT's own models" in text
         assert "brief.pdf" in text and "report.pdf" in text and "nl-capacity-mechanism" in text
-        assert "Four Open Questions for Market Design" in text
+        assert "Four Questions Still Open" in text
 
     # v1 backup remains runnable
     at_v1 = AppTest.from_file(str(ROOT / "app" / "streamlit_app_v1.py"), default_timeout=120)
@@ -491,3 +491,74 @@ def test_import_room_leaves_out_nov_dec_2026() -> None:
     assert h["p10_import_headroom_gw"] == pytest.approx(3.13, abs=0.01)
     assert h["p50_import_headroom_gw"] == pytest.approx(4.08, abs=0.01)
     assert h["share_ge_3_7_gw_pct"] == pytest.approx(71.8, abs=0.1)
+
+
+# --------------------------------------------------------------------------- 7. Two readers, one story
+PLAIN_JARGON = (
+    "p10", "p50", "p90", "kEUR", "M/yr", "MVZ", "IPC", "net CONE", "Y-1", "LOLE", "VoLL", "derated", "pay-as-bid", "pay-as-cleared",
+    "shading", "Only NL", "minNL", "CISAF", "R2", "R3", "TDTR85", "ICT", "ERAA", "flat load", "coordinated",
+)
+
+
+def _visible_text(at: AppTest) -> list[str]:
+    """Text blocks a visitor sees without the glossary, the source list and the CSS."""
+    out = []
+    for m in list(at.markdown) + list(at.caption):
+        raw = str(m.value)
+        if "<style" in raw or "What we use it for" in raw or "| Per MWh |" in raw:
+            continue
+        out.append(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip())
+    return [t for t in out if t]
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_plain_mode_has_no_jargon(page: str) -> None:
+    text = " ".join(_visible_text(_run_v2_page(page, mode="Plain-English Story")))
+    found = [w for w in PLAIN_JARGON if re.search(rf"(?<![A-Za-z0-9]){re.escape(w)}(?![A-Za-z0-9])", text, re.IGNORECASE)]
+    assert not found, f"{page} (Plain-English) uses expert terms: {found}"
+
+
+@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("mode", AUDIENCE_MODES)
+def test_text_blocks_stay_short(page: str, mode: str) -> None:
+    """Bullets and boxes hold one idea: at most 80 words each, and few long sentences."""
+    blocks = [b for t in _visible_text(_run_v2_page(page, mode=mode)) for b in re.split(r"(?:^| )- (?=\*\*)", t)]
+    longest = max(blocks, key=lambda b: len(b.split()))
+    assert len(longest.split()) <= 80, f"{page} ({mode}) has a {len(longest.split())}-word block: {longest[:80]}"
+    assert not any("\u2014" in b for b in blocks), f"{page} ({mode}) uses an em-dash"
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_choices_survive_a_mode_switch(page: str) -> None:
+    """Labels differ per mode, which makes Streamlit reset widgets unless the page restores them."""
+    script = f"""
+import sys
+sys.path.insert(0, r"{ROOT}")
+import streamlit as st
+from app_v2.pages import {page} as view
+st.session_state["audience_mode"] = st.session_state.get("test_mode", "Plain-English Story")
+view.render()
+"""
+    changed = {
+        "story": {"story_dc_slider": 16.0, "story_multiyear_toggle": True},
+        "auction_lab": {"al_case": "only NL", "al_shading": "cost", "al_ipc": 25.0, "al_mec": 2.5},
+        "demand_grid": {"dg_scenario_preset": "Back-test corrected", "dg_show_2035": True},
+        "fairness_flex": {"ff_alloc_rule": "R3", "ff_cost_choice": 2, "ff_dc_twh": 14.0, "ff_curtail_hours": 100},
+    }[page]
+    at = AppTest.from_string(script, default_timeout=120).run()
+    if page == "auction_lab":
+        at.session_state["test_mode"] = "Technical Deep-Dive"
+        at.run()
+        assert at.session_state["al_shading"] == "shaded" and "EUR 446 M/yr" in _all_text(at)
+        at.session_state["test_mode"] = "Plain-English Story"
+        at.run()
+    for key, value in changed.items():
+        at.session_state[key] = value
+    at.run()
+    for mode in ("Technical Deep-Dive", "Plain-English Story"):
+        at.session_state["test_mode"] = mode
+        at.run()
+        assert not at.exception, [e.message for e in at.exception]
+        assert not at.warning, [w.value for w in at.warning]
+        for key, value in changed.items():
+            assert at.session_state[key] == value, f"{key} was reset when switching to {mode}"

@@ -61,6 +61,26 @@ def is_technical() -> bool:
 
 
 # --------------------------------------------------------------------------- Formatting
+def restore_choices(page: str, defaults: dict[str, object]) -> None:
+    """Keep the visitor's settings when they switch mode or page.
+
+    Labels differ per mode, so Streamlit treats the widgets as new ones and would reset them. Call this before the widgets
+    and remember_choices() after them. Widgets must not pass their own default value.
+    """
+    saved = st.session_state.get(f"_saved_{page}", {})
+    mode = is_technical()
+    switched = st.session_state.get(f"_mode_{page}", mode) != mode
+    for key, default in defaults.items():
+        if key not in st.session_state or switched:
+            st.session_state[key] = saved.get(key, st.session_state.get(key, default))
+    st.session_state[f"_mode_{page}"] = mode
+
+
+def remember_choices(page: str, keys: object) -> None:
+    """Store the current settings for restore_choices()."""
+    st.session_state[f"_saved_{page}"] = {k: st.session_state[k] for k in keys if k in st.session_state}
+
+
 def fmt_eur_m(val: float, decimals: int = 0, signed: bool = False) -> str:
     """Format a value in EUR millions, e.g. 'EUR 514 M' or '+EUR 290 M'."""
     if signed:
@@ -555,14 +575,49 @@ BRIEF_URL = f"{REPO_URL}/raw/main/report/brief.pdf"
 REPORT_URL = f"{REPO_URL}/raw/main/report/report.pdf"
 
 
+def notes(points: list[str], label: str = "How sure are we?") -> None:
+    """Caveats or method notes in a closed expander, one idea per bullet."""
+    with st.expander(label, expanded=False):
+        st.markdown("\n".join(f"- {p}" for p in points))
+
+
+GLOSSARY = (
+    ("TenneT", "The company that runs the Dutch high-voltage grid. It will run the auction."),
+    ("Backup power (capacity)", "Power plants, batteries and other sources that promise to be ready when power is short. Measured in GW. "
+     "One GW is about two and a half large gas plants."),
+    ("TWh", "Electricity used over a year. The whole Netherlands uses about 120 TWh."),
+    ("Capacity auction", "TenneT, the grid operator, pays plants to be ready. The cheapest offers win. The first auction is planned "
+     "for 2028 and covers 2029-30 (delivery year, DY)."),
+    ("Neighbours build too (coordinated)", "TenneT's calculation in which other European countries also add backup power, about 12.8 GW. MVZ 2026 calls it "
+     "'Europese capaciteitsopbouw'."),
+    ("Netherlands alone (Only NL)", "The same calculation, but only the Netherlands adds backup power. MVZ 2026 calls it 'Alleen Nederland'."),
+    ("Own price (pay-as-bid)", "Each winning plant gets the price it asked for. This is the current plan."),
+    ("One price (pay-as-cleared)", "Every winning plant gets the same price: that of the most expensive plant needed."),
+    ("Asking for more (bid shading)", "A cheap plant asks more than it needs, because it guesses others will ask more."),
+    ("IPC", "A lower price cap for plants that already exist. Plants that prove higher costs are exempt."),
+    ("Net CONE", "The yearly cost of a new gas plant that its power sales do not cover: about EUR 60,000 per MW."),
+    ("Shortage hours (LOLE)", "The average number of hours a year in which supply falls short. The Dutch norm is 4 hours."),
+    ("Y-1", "An auction held one year before the power is needed. Y-4 is four years before."),
+    ("MVZ", "TenneT's yearly report on whether the Netherlands will have enough power (Monitor Voorzieningszekerheid)."),
+    ("MVZ high", "TenneT's high-demand case. Our cost figures assume enough is bought for it."),
+    ("Low estimate (visible-routes floor)", "Our model of data-centre growth. It only counts growth that shows up in public data."),
+)
+
+
+def render_glossary() -> None:
+    """Short explanations of the terms used in both modes."""
+    with st.expander("What do these words mean?", expanded=False):
+        st.markdown("\n\n".join(f"**{term}.** {text}" for term, text in GLOSSARY))
+
+
 def render_about_box() -> None:
     """Render author attribution, public-data disclaimer, and primary links."""
     st.markdown("<div style='height:0.75rem;'></div>", unsafe_allow_html=True)
     with st.container(border=True):
         st.markdown(
             f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
-            f"Version 3.5. Built from public data only. Not a substitute for TenneT's own models. Cost results rest on a public "
-            f"supply curve and assumed bids, and hold energy-market income constant, so savings are upper bounds. "
+            f"Version 3.5. Built from public data only. Not a substitute for TenneT's own models. Costs rest on public plant data "
+            f"and assumed bids. We keep plants' income from selling power fixed, so savings are upper limits. "
             f"[Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
             f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
             f"Comments welcome."

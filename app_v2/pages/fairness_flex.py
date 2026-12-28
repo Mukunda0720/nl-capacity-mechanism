@@ -19,9 +19,9 @@ from app_v2 import theme
 
 SECTOR_DISPLAY: dict[str, str] = {
     "households": "Households",
-    "other small users": "Commercial / SME",
-    "industry": "Industry / EHV",
-    "data centres": "Data Centres",
+    "other small users": "Other small users",
+    "industry": "Industry",
+    "data centres": "Data centres",
 }
 
 ALLOCATION_RULES: list[tuple[str, str]] = [
@@ -32,9 +32,9 @@ ALLOCATION_RULES: list[tuple[str, str]] = [
 ]
 
 FLEX_DISPLAY: dict[str, str] = {
-    "Smart EV charging (evening-avoiding)": "Smart EV<br>(evening-avoiding)",
-    "Flexible heat pump (daytime-shifted)": "Flexible heat pump<br>(daytime-shifted)",
-    "Storage dispatch (battery)": "Battery storage<br>dispatch",
+    "Smart EV charging (evening-avoiding)": "Car charging<br>outside the evening",
+    "Flexible heat pump (daytime-shifted)": "Heat pump shifted<br>to the day",
+    "Storage dispatch (battery)": "Home battery",
 }
 
 
@@ -113,11 +113,16 @@ def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
     piv_sh = sectors_df.pivot(index="rule", columns="sector", values="share")
     piv_m = sectors_df.pivot(index="rule", columns="sector", values="cost_meur")
 
+    tech = theme.is_technical()
     bar_rows = [
         ("R0 per kWh", "Electricity use (R0)"),
         ("R3", "ACM windows (R3)"),
         ("Planned (90% R2 + 10% R0)", "Scarcity rule (90/10)"),
-        ("R2 combined", "Scarcity (R2)"),
+        ("R2 combined", "All on scarce hours (R2)"),
+    ] if tech else [
+        ("R0 per kWh", "Share of electricity use"),
+        ("R3", "Bill: homes by fixed time slots"),
+        ("Planned (90% R2 + 10% R0)", "Bill: in the scarcest hours"),
     ]
     y_labels = [lab for _, lab in bar_rows]
     order = ["households", "other small users", "industry", "data centres"]
@@ -136,7 +141,7 @@ def _build_share_comparison_figure(sectors_df: pd.DataFrame) -> go.Figure:
                 line=dict(color="#FFFFFF", width=1.5),
                 opacity=1.0 if sec == "households" else 0.78,
             ),
-            text=[f"{v:.0f}%" if v >= 11.0 else "" for v in vals],
+            text=[(f"{v:.1f}%" if sec == "households" and k == "R3" else f"{v:.0f}%") if v >= 11.0 else "" for v, (k, _) in zip(vals, bar_rows)],
             textposition="inside",
             insidetextanchor="middle",
             customdata=pools,
@@ -173,7 +178,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         y=df["label"],
         x=df["signal_retained_pct"],
         orientation="h",
-        name="Reward kept (%)",
+        name="Kept",
         marker_color=theme.CYAN,
         text=[f"{v:.0f}% kept" if v >= 14.0 else "" for v in df["signal_retained_pct"]],
         textposition="inside",
@@ -184,7 +189,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         y=df["label"],
         x=df["signal_blunted_pct"],
         orientation="h",
-        name="Reward lost under R3 (%)",
+        name="Lost",
         marker_color=theme.CORAL,
         opacity=0.45,
         text=[f"{v:.0f}% lost" if v >= 14.0 else "" for v in df["signal_blunted_pct"]],
@@ -199,7 +204,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         title="",
         height=310,
         legend=True,
-        x_title="Share of the reward under our scarcity rule (R2), %",
+        x_title="",
     )
     fig.update_layout(
         margin=dict(l=16, r=24, t=16, b=82),
@@ -211,7 +216,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
 
 def _build_flex_breakeven_figure(
     flex: dict[str, object],
-    selected_hours: int,
+    selected_hours: float,
 ) -> go.Figure:
     """Build log-scale break-even curve (EUR/MWh vs curtailment hours/yr)."""
     curve: pd.DataFrame = flex["curve"]
@@ -233,7 +238,7 @@ def _build_flex_breakeven_figure(
         x=curve["hours_yr"],
         y=curve["breakeven_eur_mwh"],
         mode="lines",
-        name="Break-even: cost of new firm capacity / hours",
+        name="Break-even (net CONE / hours)" if theme.is_technical() else "The limit",
         line=dict(color=theme.NAVY, width=3.0),
         hovertemplate="Curtailment: %{x:,.0f} h/yr<br>Break-even value: EUR %{y:,.0f}/MWh<extra></extra>",
     ))
@@ -243,7 +248,7 @@ def _build_flex_breakeven_figure(
         x=[scar_h],
         y=[scar_mid],
         mode="markers",
-        name="Scarcity-only contract (about 4 h/yr on average)",
+        name="Shortage-only contract (does not exist yet)",
         marker=dict(size=13, color=theme.AMBER, symbol="circle", line=dict(color=theme.NAVY, width=2)),
         hovertemplate=(
             "<b>Scarcity-only adequacy contract</b><br>"
@@ -256,7 +261,7 @@ def _build_flex_breakeven_figure(
         y=float(np.log10(scar_mid)),
         ax=96,
         ay=16,
-        text=f"<b>Scarcity-only contract (hypothetical)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
+        text=f"<b>Shortage-only contract (does not exist yet)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
         showarrow=True,
         arrowhead=2,
         arrowcolor=theme.AMBER,
@@ -272,7 +277,7 @@ def _build_flex_breakeven_figure(
         x=[tdtr_h],
         y=[tdtr_be],
         mode="markers",
-        name="Existing transport right, TDTR85 (up to ~1,310 h/yr)",
+        name="Existing transport right (TDTR85)" if theme.is_technical() else "Today's grid contract, at its maximum",
         marker=dict(size=13, color=theme.EMERALD, symbol="square", line=dict(color=theme.NAVY, width=2)),
         hovertemplate=(
             "<b>Existing TDTR85 (non-firm transport right)</b><br>"
@@ -285,7 +290,7 @@ def _build_flex_breakeven_figure(
         y=float(np.log10(tdtr_be)),
         ax=-120,
         ay=-42,
-        text=f"<b>Existing transport right, if used for adequacy</b><br>~EUR {tdtr_be:.0f}/MWh",
+        text=("<b>TDTR85, if used for adequacy</b>" if theme.is_technical() else "<b>Today's grid contract</b>") + f"<br>~EUR {tdtr_be:.0f}/MWh",
         showarrow=True,
         arrowhead=2,
         arrowcolor=theme.EMERALD,
@@ -301,7 +306,7 @@ def _build_flex_breakeven_figure(
         x=[float(selected_hours)],
         y=[sel_be],
         mode="markers",
-        name=f"Your selection ({selected_hours:,} h/yr)",
+        name=f"Your choice ({selected_hours:,g} hours)",
         marker=dict(size=16, color=theme.CORAL, symbol="diamond", line=dict(color="#FFFFFF", width=2)),
         hovertemplate=(
             "<b>Your contract setting</b><br>"
@@ -315,8 +320,8 @@ def _build_flex_breakeven_figure(
         title="",
         height=480,
         legend=True,
-        x_title="Annual curtailment (h/yr, log)",
-        y_title="Break-even value<br>(EUR/MWh, log)",
+        x_title="Hours switched off per year",
+        y_title="EUR per MWh",
     )
     fig.update_layout(
         margin=dict(l=64, r=28, t=20, b=92),
@@ -327,322 +332,290 @@ def _build_flex_breakeven_figure(
     return fig
 
 
-def render() -> None:
-    tech = theme.is_technical()
-    hm = db.headline_metrics()
+PLAIN_RULES = {
+    "Planned (90% R2 + 10% R0)": "In the scarcest hours",
+    "R3": "Homes by fixed time slots",
+    "R0 per kWh": "By total use",
+}
 
-    theme.hero_banner(
-        kicker="Interactive Lab 2 - Cost Allocation & Flexibility",
-        title="Fairness & Flex Contracts",
-        subtitle=(
-            "See how the modelled cost of the capacity mechanism falls on each sector, what would change if small users "
-            "paid through ACM's draft network tariff windows, and when an interruptible contract makes sense for a data centre."
-        ),
-        badges=[
-            f"Households: {hm['hh_energy_share'] * 100:.0f}% of electricity use, {hm['hh_cost_share_r3'] * 100:.1f}-{hm['hh_cost_share_planned'] * 100:.0f}% of the cost",
-            f"Transport right, if used for adequacy: ~EUR {hm['tdtr85_breakeven_eur_mwh']:.0f}/MWh",
-            f"Scarcity-only contract: EUR {hm['scarcity_breakeven_low_eur_mwh']:,.0f}-{hm['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh",
-        ],
+
+def _cost_options(hm: dict[str, float], tech: bool) -> list[tuple[str, float]]:
+    rows = (
+        ("Coordinated, pay-as-cleared", "Neighbours too, one price", hm["coord_pac_meur"]),
+        ("Coordinated, pay-as-bid (high)", "Neighbours too, own price (high)", hm["coord_pab_high_meur"]),
+        ("Coordinated, pay-as-bid (low)", "Neighbours too, own price (low)", hm["coord_pab_low_meur"]),
+        ("Only NL, long contracts, pay-as-cleared", "Netherlands alone, new plants, one price", hm["only_nl_multiyear_pac_meur"]),
+        ("Only NL, 1-year, pay-as-cleared", "Netherlands alone, one price", hm["only_nl_1yr_pac_meur"]),
     )
+    return [(f"{t if tech else p}: EUR {v:,.0f} " + ("M/yr" if tech else "million"), v) for t, p, v in rows]
 
-    # ================================================================== SECTION 1: WHO PAYS?
+
+def _render_who_pays(hm: dict[str, float], tech: bool) -> None:
+    base = db.allocation_data(cost_meur=hm["coord_pac_meur"], dc_twh=hm["model_2030_p50_twh"])["summary"]
+    use, low, high = (base[k] * 100 for k in ("hh_energy_share", "hh_r3_share", "hh_planned_share"))
     theme.section_header(
         "Section 1",
-        "Who Pays?",
-        "The design direction of TenneT, the ministry and ACM puts at least 90% of the cost on the scarcest 1-5% of hours. It is "
-        "still being designed. We model it as 90% on the hours when our model sees shortage risk, and 10% per kWh. Counting the "
-        "tightest 100 or 500 hours instead gives households 25% or 23%, not 27%.",
+        f"Households: {use:.0f}% of Use, 23-27% of Cost" if tech else "Homes Pay More Than Their Share, Factories Less",
+        "Design direction of TenneT, the ministry and ACM: at least 90% of the cost on the scarcest 1-5% of hours. We model 90% on loss-of-load "
+        "weight (R2) and 10% per kWh." if tech
+        else "The plan is to charge the cost when power is scarcest. Choose a way to split the bill and see who pays what.",
     )
-
-    cost_scenarios = {
-        "Coordinated, pay-as-cleared (EUR 514 M)": hm["coord_pac_meur"],
-        "Coordinated, pay-as-bid high (EUR 450 M)": hm["coord_pab_high_meur"],
-        "Coordinated, pay-as-bid low (EUR 224 M)": hm["coord_pab_low_meur"],
-        "Only NL, long contracts, pay-as-cleared (EUR 1,086 M)": hm["only_nl_multiyear_pac_meur"],
-        "Only NL, 1-year, pay-as-cleared (EUR 1,481 M)": hm["only_nl_1yr_pac_meur"],
-    }
-
+    rules = dict(ALLOCATION_RULES) if tech else PLAIN_RULES
+    costs = _cost_options(hm, tech)
     with st.container(border=True):
-        c1, c2, c3 = st.columns([1.5, 1.9, 1.3])
+        c1, c2, c3 = st.columns([1.4, 1.9, 1.3])
         with c1:
-            rule_keys = [k for k, _ in ALLOCATION_RULES]
-            rule_map = dict(ALLOCATION_RULES)
-            alloc_rule = str(st.selectbox(
-                "Cost-allocation basis",
-                options=rule_keys,
-                index=0,
-                format_func=lambda k: rule_map[k],
+            rule = str(st.selectbox(
+                "Allocation rule" if tech else "How is the bill split?", options=list(rules), format_func=lambda k: rules[k],
                 key="ff_alloc_rule",
             ))
         with c2:
-            cost_choice = str(st.selectbox(
-                "Modelled 2029-30 auction cost pool",
-                options=list(cost_scenarios.keys()),
-                index=0,
-                key="ff_cost_choice",
-                help="The published design direction is pay-as-bid. Pay-as-cleared spans EUR 343-686 M/yr across closing-gas income. Shares do not depend on this choice.",
-            ))
-            cost_meur = float(cost_scenarios[cost_choice])
+            cost_meur = float(costs[int(st.selectbox(
+                "Cost to allocate" if tech else "How big is the bill?", options=list(range(len(costs))), format_func=lambda i: costs[i][0], key="ff_cost_choice",
+                help="The shares do not depend on this choice. The published direction is pay-as-bid." if tech
+                else "The shares stay the same. Only the amounts change. The current plan is 'own price'.",
+            ))][1])
         with c3:
             dc_twh = float(st.slider(
-                "Data-centre use (TWh, CBS definition)",
-                min_value=5.7,
-                max_value=20.0,
-                value=float(round(hm["model_2030_p50_twh"], 1)),
-                step=0.1,
-                key="ff_dc_twh",
-                help="On the CBS definition. The model adds 2.8 TWh to match MVZ's broader 'Datacenters & ICT' category.",
+                "Data-centre use, CBS definition (TWh)" if tech else "Data-centre use (TWh a year)", min_value=5.7, max_value=20.0,
+                step=0.1, key="ff_dc_twh",
+                help="The model adds 2.8 TWh to match MVZ's wider 'Datacenters & ICT' category." if tech else "In 2025 it was 5.7. Our low estimate for 2030 is 9.4.",
             ))
 
     alloc = db.allocation_data(cost_meur=cost_meur, dc_twh=dc_twh)
-    sec_df: pd.DataFrame = alloc["sectors"]
-    peak_df: pd.DataFrame = alloc["peak_distortion"]
-    asum: dict[str, float] = alloc["summary"]
+    sec: pd.DataFrame = alloc["sectors"]
+    share = sec.pivot(index="rule", columns="sector", values="share")
+    pool = sec.pivot(index="rule", columns="sector", values="cost_meur")
+    unit = "M/yr" if tech else "million a year"
 
-    piv_sh = sec_df.pivot(index="rule", columns="sector", values="share")
-    piv_m = sec_df.pivot(index="rule", columns="sector", values="cost_meur")
+    cols = st.columns(4)
+    for col, (key, tname, pname, accent) in zip(cols, (
+        ("households", "Households", "Homes", "navy"), ("other small users", "Other small users", "Small businesses and others", "cyan"),
+        ("industry", "Industry", "Industry", "emerald"), ("data centres", "Data centres", "Data centres", "amber"),
+    )):
+        s, u = float(share.loc[rule, key]) * 100, float(share.loc["R0 per kWh", key]) * 100
+        with col:
+            theme.kpi_card(
+                tname if tech else pname, f"{s:.1f}% of cost" if tech else (f"{s:.1f}% of the bill" if key == "households" and rule == "R3" else f"{s:.0f}% of the bill"),
+                f"EUR {float(pool.loc[rule, key]):,.0f} of {cost_meur:,.0f} {unit}. Uses {u:.0f}% of electricity.", accent=accent,
+            )
+    st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
 
-    hh_sh = float(piv_sh.loc[alloc_rule, "households"])
-    hh_pool = float(piv_m.loc[alloc_rule, "households"])
-    sme_sh = float(piv_sh.loc[alloc_rule, "other small users"])
-    sme_pool = float(piv_m.loc[alloc_rule, "other small users"])
-    ind_dc_sh = float(piv_sh.loc[alloc_rule, "industry"]) + float(piv_sh.loc[alloc_rule, "data centres"])
-    ind_dc_pool = float(piv_m.loc[alloc_rule, "industry"]) + float(piv_m.loc[alloc_rule, "data centres"])
+    def share_chart() -> None:
+        theme.chart_header("Share of Use and of Cost, by Rule" if tech else "Who Pays Under Each Way of Splitting", "Each bar adds up to 100%")
+        st.plotly_chart(_build_share_comparison_figure(sec), width="stretch", config=theme.PLOTLY_CONFIG)
 
+    if tech:
+        a, b = st.columns([1.2, 1.0])
+        with a:
+            theme.chart_header(f"Cost Flow: {rules[rule]}", f"EUR {cost_meur:,.0f} M/yr by sector")
+            st.plotly_chart(_build_sankey_figure(sec, rule, rules[rule], cost_meur), width="stretch", config=theme.PLOTLY_CONFIG)
+        with b:
+            share_chart()
+        theme.notes([
+            "**Our reading of the rule.** The published text says at least 90%, and is still in the design phase. The 10% per kWh is our choice.",
+            "**Hour count:** the published rule is the scarcest 1-5% of hours. Our R2 weight falls almost entirely in about 50 hours a year (0.6%). 90% on the "
+            "tightest 100 hours (1.1%) gives 25.2%, on 500 hours (5.7%) 23.2%. R3 is shown without the 10% per kWh.",
+            "**R3:** small users pay through ACM's 8 October draft network tariff weights (0 / 0.31 / 0.48 / 0.65 / 1.00). Large users stay on R2. The "
+            "cabinet wants small users to pay through that tariff. The grid operators' proposal is still to come.",
+            "**Household base:** 22.8 TWh in 2030 (PBL KEV 2026, p. 107).",
+        ], label="Method and checks")
+    else:
+        a, b = st.columns([1.5, 1.0])
+        with a:
+            share_chart()
+        with b:
+            theme.insight_box(
+                "What this means",
+                f"Homes use {use:.0f}% of the electricity. If the bill is charged in the scarcest hours, they pay about 23-{high:.0f}%, depending on how many "
+                f"hours count. With fixed times of day, about {low:.1f}%. Factories and data centres pay less than their share, because they use the same amount all day.",
+            )
+        theme.notes([
+            "**The rule is not final.** The government wants homes to pay through the new time-based network tariff. How is still open.",
+            "**The more hours count as scarce, the less homes pay.** The chart uses about 50 hours a year. With 100 hours homes pay 25%, with 500 hours 23%.",
+        ])
+
+
+def _render_shifting(hm: dict[str, float], tech: bool) -> None:
+    alloc = db.allocation_data(cost_meur=hm["coord_pac_meur"], dc_twh=hm["model_2030_p50_twh"])
+    s = alloc["summary"]
+    ev, hp, bat = s["ev_retained_pct"], s["hp_retained_pct"], s["battery_retained_pct"]
+    theme.section_header(
+        "Section 2",
+        f"Fixed Windows Keep {ev:.0f}% of the Capacity-Cost Reward for Smart EV Charging" if tech
+        else "Fixed Time Slots Give Homes Little Reward for Shifting Their Use",
+        "Capacity-cost part only. R3 (ACM draft windows) against R2 (our scarcity weights)." if tech
+        else "Charging a car later than the evening helps when power is scarce. How much of that saving is left if homes pay by fixed time slots "
+        "instead of the scarcest hours?",
+    )
+    a, b = st.columns([1.35, 1.0])
+    with a:
+        theme.chart_header(
+            "Reward Kept Under R3, as a Share of R2" if tech else "How Much of the Saving Is Left",
+            "100% = the saving under R2" if tech else "100% = the saving if costs are charged in the scarcest hours",
+        )
+        st.plotly_chart(_build_peak_distortion_figure(alloc["peak_distortion"]), width="stretch", config=theme.PLOTLY_CONFIG)
+    with b:
+        theme.insight_box(
+            "What this means",
+            f"R3 keeps {ev:.1f}% of the R2 reward for EV charging that avoids the evening, {hp:.1f}% for shifted heat pumps and {bat:.1f}% for a home "
+            f"battery. It also moves {(s['hh_r2_share'] - s['hh_r3_share']) * 100:.1f} percentage points of cost from households to other small users." if tech
+            else f"If homes paid by the scarcest hours, charging a car later would save the full amount. With fixed times of day they keep only about {ev:.0f}% "
+            f"of that saving. With a home battery it is about {bat:.0f}%. The reason: the times are set in advance and cannot follow the weather.",
+            tone="warning",
+        )
+    theme.notes([
+        "**Capacity cost only.** Savings on the network tariff itself and on energy are not counted.",
+        "**Depends on the yardstick.** Against the literal top 100 or 500 hours, EV charging keeps 12% or 21%.",
+        "**Our test, not ACM's plan.** ACM's draft weights are for the network tariff. Source: `results/v3_r1_nl_levers.csv`.",
+    ] if tech else [
+        "**This is only one part of the bill.** Shifting use also saves on the network tariff and on energy. We did not count that.",
+        "**This is our test, not a plan by the regulator ACM.** ACM made the time slots for the network tariff, not for this bill.",
+    ], label="Method and limits" if tech else "How sure are we?")
+
+
+def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
+    flex, spread = db.flex_contract_data(), db.shortage_spread_data()
+    net_cone = float(flex["net_cone_eur_mw_yr"])
+    theme.section_header(
+        "Section 3",
+        "An Interruptible Contract Pays Only for Computing Below the Break-Even Value" if tech else "Should a Data Centre Switch Off in a Shortage?",
+        "Net CONE divided by curtailed hours. Assumes a data centre must cover its own load in a shortage, as Ireland asks of large new sites "
+        "(CRU/2025236, pp. 60-61, 82). The Netherlands has no such rule." if tech
+        else "Suppose a data centre had to take care of itself in a shortage. The Netherlands does not ask this today, but Ireland does for large new "
+        "sites. It could pay for backup power, or switch off.",
+    )
+    hours = float(st.select_slider(
+        "Curtailed hours per year" if tech else "Hours switched off in a year",
+        options=[4.2, 10, 20, 30, 50, 100, 200, 500, 1000, 1310], key="ff_curtail_hours",
+        help="Shortage-only contract: 4.1 to 4.4 h on average in our model. TDTR85: up to 15% of hours, about 1,310." if tech
+        else "4.2 is the average for a contract used only in shortages. 1,310 is the most today's grid contract allows.",
+    ))
+    even = net_cone / hours
+    shown = f"{even:,.0f}" if tech or even < 100 else f"{round(even, -3 if even >= 10_000 else -2):,.0f}"
     k1, k2, k3 = st.columns(3)
     with k1:
         theme.kpi_card(
-            "Total Modelled Auction Cost",
-            f"{theme.fmt_eur_m(cost_meur)}/yr",
-            f"Split by: {rule_map[alloc_rule]}, at {dc_twh:.1f} TWh of data-centre use.",
-            accent="navy",
+            "Break-even value of lost computing" if tech else "Switching off is cheaper if the lost work is worth less than", f"EUR {shown}/MWh",
+            f"Net CONE EUR {net_cone:,.0f}/MW/yr over {hours:,g} h. At 4.1 to 4.4 h: EUR 13,800-14,700." if tech
+            else f"For each MWh not used. Backup power costs about EUR 60,000 a year per MW, spread here over {hours:,g} hours.",
+            accent="coral" if hours <= 20 else ("cyan" if hours <= 400 else "emerald"),
         )
     with k2:
         theme.kpi_card(
-            "Households Sector Pool",
-            f"{theme.fmt_eur_m(hh_pool)}/yr ({hh_sh * 100:.1f}%)",
-            (
-                f"Against {asum['hh_energy_share'] * 100:.0f}% electricity consumption share "
-                f"({asum['hh_r3_share'] * 100:.1f}% if small users pay through ACM's draft windows, "
-                f"{asum['hh_planned_share'] * 100:.0f}% under the scarcity rule). Pay-as-bid, the published direction, costs EUR "
-                f"{hm['coord_pab_low_meur']:.0f}-{hm['coord_pab_high_meur']:.0f} M/yr in total."
-            ),
-            accent="coral" if hh_sh > asum["hh_energy_share"] + 0.04 else "cyan",
+            "Above that value" if tech else "If it is worth more", "Own firm capacity" if tech else "Pay for backup power",
+            "Cheaper than losing the computing." if tech else "Losing the work would then cost more than the backup power.", accent="navy",
         )
     with k3:
         theme.kpi_card(
-            "Commercial / SME & Industry / DC Pools",
-            f"{theme.fmt_eur_m(sme_pool + ind_dc_pool)}/yr ({(sme_sh + ind_dc_sh) * 100:.1f}%)",
-            (
-                f"Commercial/SME: {theme.fmt_eur_m(sme_pool)}/yr ({sme_sh * 100:.1f}%) | "
-                f"Industry & DC: {theme.fmt_eur_m(ind_dc_pool)}/yr ({ind_dc_sh * 100:.1f}%)."
-            ),
-            accent="emerald",
-        )
-
-    col_sankey, col_bar = st.columns([1.2, 1.0])
-    with col_sankey:
-        theme.chart_header(
-            f"Systemic Cost Flow ({rule_map[alloc_rule]})",
-            f"Total {theme.fmt_eur_m(cost_meur)}/yr split into national sector pools.",
-        )
-        fig_sankey = _build_sankey_figure(sec_df, alloc_rule, rule_map[alloc_rule], cost_meur)
-        st.plotly_chart(fig_sankey, width="stretch", config=theme.PLOTLY_CONFIG)
-    with col_bar:
-        theme.chart_header(
-            "Share of Electricity Use and Share of Cost (%)",
-            (
-                f"Households use {asum['hh_energy_share'] * 100:.0f}% of power (PBL KEV 2026 base) "
-                f"but would carry {asum['hh_r3_share'] * 100:.1f}-{asum['hh_planned_share'] * 100:.0f}% of the cost."
-            ),
-        )
-        fig_shares = _build_share_comparison_figure(sec_df)
-        st.plotly_chart(fig_shares, width="stretch", config=theme.PLOTLY_CONFIG)
-
-    # ACM R3 Winter Peak Window Distortion
-    col_dist_chart, col_dist_text = st.columns([1.35, 1.0])
-    with col_dist_chart:
-        theme.chart_header(
-            "What Shifting Load Would Still Earn Under Fixed Tariff Windows",
-            "R3: small users pay capacity costs through ACM's draft network tariff windows. 100% = our scarcity rule (R2). Capacity cost only.",
-        )
-        fig_dist = _build_peak_distortion_figure(peak_df)
-        st.plotly_chart(fig_dist, width="stretch", config=theme.PLOTLY_CONFIG)
-    with col_dist_text:
-        ev_ret = asum["ev_retained_pct"]
-        hp_ret = asum["hp_retained_pct"]
-        bat_ret = asum["battery_retained_pct"]
-        if not tech:
-            theme.analogy_box(
-                "Why fixed windows weaken the reward for shifting",
-                (
-                    "Shortages are most likely in a small number of cold, windless winter hours, mostly in the evening but also "
-                    "in the morning. The cabinet wants small users' capacity costs to follow ACM's time-based network tariff; how "
-                    "is still open. ACM's draft windows follow a fixed calendar. If capacity costs were charged through them, "
-                    f"charging an electric car outside the evening would earn about {ev_ret:.0f}% of the capacity-cost saving it "
-                    f"earns under our scarcity rule, a shifted heat pump {hp_ret:.0f}% and a home battery {bat_ret:.0f}%. "
-                    "Savings on the network tariff itself and on energy are not counted. This is our test, not a statement by ACM."
-                ),
-            )
-        else:
-            theme.insight_box(
-                "R3 against R2 (36 ERAA 2025 weather scenarios)",
-                (
-                    f"R3 applies ACM's 8 October draft network tariff weights (0 / 0.31 / 0.48 / 0.65 / 1.00) to small users' "
-                    f"capacity costs. The cabinet wants small users to pay through that tariff, but the grid operators' proposal is "
-                    f"still to come, so this is our test. It shifts "
-                    f"{(asum['hh_r2_share'] - asum['hh_r3_share']) * 100:.1f} pp "
-                    "of cost from households to other small users, and keeps only "
-                    f"{ev_ret:.1f}% of the R2 reward for EV charging that avoids the evening and {hp_ret:.1f}% "
-                    f"for shifted heat pumps ({bat_ret:.1f}% for a home battery). Capacity cost only. Measured against the literal top 100 or "
-                    f"top 500 hours, EV charging keeps 12% or 21%. Large users stay on R2."
-                ),
-                tone="warning",
-            )
-
-    # ================================================================== SECTION 2: FLEX EXPLORER
-    theme.section_header(
-        "Section 2",
-        "When Does an Interruptible Contract Make Sense?",
-        "Suppose a data centre had to cover its own use in a shortage. That is not a Dutch rule today, but Ireland asks it of large "
-        "new sites. It could buy firm capacity, or agree to switch off. Switching off is worth it only if the computing it loses is "
-        "worth less than the break-even value below.",
-    )
-
-    flex = db.flex_contract_data()
-    net_cone = float(flex["net_cone_eur_mw_yr"])
-
-    sel_hours = int(st.slider(
-        "Hours switched off per year",
-        min_value=4,
-        max_value=1314,
-        value=4,
-        step=1,
-        key="ff_curtail_hours",
-        help="About 4 hours is the long-run average for a contract called only in shortages. About 1,310 hours (15%) is the most the existing time-duration-linked transport right (TDTR85) allows.",
-    ))
-
-    sel_breakeven = net_cone / float(sel_hours)
-    spread = db.shortage_spread_data()
-
-    fk1, fk2, fk3 = st.columns(3)
-    with fk1:
-        theme.kpi_card(
-            "Break-Even Value of Lost Computing",
-            f"EUR {sel_breakeven:,.0f}/MWh",
-            (
-                f"Yearly cost of new firm capacity (net CONE, EUR {net_cone:,.0f} per MW) divided by {sel_hours:,} hours. Our model "
-                f"finds 4.1 to 4.4 hours for a contract called only in shortages: EUR 13,800-14,700."
-            ),
-            accent="coral" if sel_hours <= 20 else ("cyan" if sel_hours <= 400 else "emerald"),
-        )
-    with fk2:
-        theme.kpi_card(
-            "What This Means",
-            f"Below EUR {sel_breakeven:,.0f}: switch off",
-            "If the lost computing is worth more than that per MWh, own firm capacity is the cheaper choice.",
-            accent="navy",
-        )
-    with fk3:
-        theme.kpi_card(
-            "4 Hours Is an Average, Not a Cap",
-            f"1 year in {spread['one_in_gt_30h']} above 30 h",
-            (
-                f"TenneT's 2030 low-demand run, before capacity is added (mean {spread['mean_h']:.1f} h): "
-                f"{spread['share_zero']:.0%} of simulated years have no shortage, the worst has {spread['max_h']:.0f} hours. "
-                f"In the high-demand run it is 1 in {spread['high_one_in_gt_30h']}. A system that meets the 4-hour norm would have fewer."
-            ),
+            "Spread of shortage hours" if tech else "4 hours is only an average", f"1 year in {spread['one_in_gt_30h']} above 30 h" if tech
+            else f"1 year in {spread['one_in_gt_30h']} is over 30 hours",
+            f"LOLE norm: 4 h. TenneT 2030 low-demand run, before capacity is added: mean {spread['mean_h']:.1f} h, {spread['share_zero']:.0%} of years at zero, maximum "
+            f"{spread['max_h']:.0f} h. High run: 1 in {spread['high_one_in_gt_30h']}." if tech
+            else f"In TenneT's low-demand runs for 2030, {spread['share_zero']:.0%} of years have no shortage and the worst has {spread['max_h']:.0f} hours. "
+            "That is before any backup is added.",
             accent="amber",
         )
-
     theme.chart_header(
-        "Break-Even Value Against Hours Switched Off (Log Scales)",
-        "Below the line, switching off is cheaper than own firm capacity. Above it, own firm capacity is cheaper.",
+        "Break-Even Value by Curtailed Hours (Log Scales)" if tech else "More Hours Off, Lower the Limit",
+        "Below the line: curtailment is cheaper. Above it: own firm capacity" if tech else "Below the line, switching off is cheaper. Above it, backup power is cheaper",
     )
-    fig_flex = _build_flex_breakeven_figure(flex, sel_hours)
-    st.plotly_chart(fig_flex, width="stretch", config=theme.PLOTLY_CONFIG)
+    st.plotly_chart(_build_flex_breakeven_figure(flex, hours), width="stretch", config=theme.PLOTLY_CONFIG)
 
-    st.markdown(
-        """
-| Published value to compare | Per MWh | Source |
-|---|---|---|
-| Computing delayed by 4 hours | USD 183 | Tselentis et al., 2026 |
-| Computing lost to a year's delay in connection | about USD 913 | Tselentis et al., 2026 |
-| Rental price of AI chips, counting chip power only (lower per MWh for a whole site) | USD 4,300 to 7,100 | Mishra et al., 2026 |
-| Dutch average value of lost load, all users | EUR 68,887 | Ecorys and SEO for ACM, 2022 |
-| Dutch commercial and service sector, including ICT | EUR 84,942 | Ecorys and SEO for ACM, 2022 |
-"""
-    )
-    st.caption(
-        "US dollar values are as published, not converted. We found no published value for Dutch data centres, and the range is "
-        "wide. We expect work that can be paused to sit near the top rows, but that is our judgement: a Dutch "
-        "study found no shifting of work today and put the potential at a few percent at most (Magnus Energy, 2026). Banks, hospitals and payment systems "
-        "could sit far higher."
-    )
-    theme.insight_box(
-        "Congestion and shortage are different problems",
-        (
-            "The existing time-duration-linked transport right (TDTR85) manages a crowded grid, not a shortage of power. It can cut "
-            "a user for up to about 1,310 hours a year, at times set by the grid. So it is not an adequacy product. If it were used as "
-            "one and all those hours were called, break-even would be only about EUR 46/MWh. A contract called only in shortages would break even at about EUR 14,000/MWh "
-            "(13,800-14,700). It does not exist in the Netherlands today. Ireland has related rules for large "
-            "energy users (CRU/2025236, pp. 60-61, 82)."
-        ),
-        tone="positive",
-    )
-    if tech:
-        with st.expander("Technical notes: savings by option, shortage-hour spread and backup generators", expanded=False):
-            st.markdown(
-                "**Own firm capacity or an interruptible contract** (EUR M/yr, every new site joins, coordinated case, later "
-                "delivery years, `results/v3_c2_firmness.csv`). Ranges cover our two bid rules. A negative saving is a cost. "
-                "Calculated with pay-as-cleared pricing and a sloped demand curve, not the published pay-as-bid direction."
-            )
-            st.dataframe(flex["c2_summary"], hide_index=True, width="stretch")
-            st.markdown(
-                "**Shortage hours per simulated year** (TenneT MVZ 2026, before capacity is added, "
-                "`results/shortage_hours_spread.csv`)"
-            )
-            st.dataframe(
-                spread["table"],
-                hide_index=True,
-                width="stretch",
-                column_config={
-                    "Mean (h)": st.column_config.NumberColumn(format="%.1f"),
-                    "Maximum (h)": st.column_config.NumberColumn(format="%.0f"),
-                },
-            )
-            st.caption(
-                "Note: Counting existing backup diesel gensets as firm capacity requires a permit change under "
-                "Bal article 4.54 (emergency exemption applies only below 500 h/yr for emergencies). "
-                "Motion Kamerstuk 29023 nr. 739 was held (aangehouden) and is not enacted policy."
-            )
-
-    # ================================================================== SECTION 3: SOURCES & SCOPE
-    theme.section_header(
-        "Section 3",
-        "Data Sources and Scope",
-        "Modelled values come from the files in results/. Working assumptions without a public source are listed in the report's appendix.",
-    )
-
-    with st.expander("View primary data sources and model scope", expanded=False):
+    a, b = st.columns([1.25, 1.0], gap="medium")
+    with a:
+        st.markdown("**What is computing worth?** " + ("Published values, not converted." if tech else "Nobody has published this for Dutch data centres. These are the closest numbers."))
         st.markdown(
             """
-            **Primary public data sources**
-            - **TenneT MVZ 2026** (*Monitor Voorzieningszekerheid 2026* & `EVA - Detailed` datasets): Dutch capacity adequacy scenarios
-              (Coordinated and Only-NL added-capacity runs), fleet derating factors, gas-plant income and the definition of firm capacity (fn. 20).
-              MVZ high is our modelling assumption; the Minister decides the reliability scenario on ACM's proposal.
-            - **PBL KEV 2026** (*Klimaat- en Energieverkenning 2026*): 2030 Dutch data-centre demand benchmark
-              (`56 [29-70] PJ` = `15.6 [8.1-19.4] TWh`, p. 112) and 2030 household electricity base (`82 [72-92] PJ` = `22.8 TWh`, p. 107).
-            - **ENTSO-E ERAA 2025, SDAC & ACER**: 36 weather scenarios (from climate models), costs behind our net CONE (60.2 kEUR/MW/yr),
-              SDAC price cap (4,000 EUR/MWh, ACER Decision 02/2026; 6,500 EUR/MWh MVZ p. 85 sensitivity), and consistent ACER NL Gas OCGT CONE
-              (`956.41 EUR/kW`, FOM `31.39`, WACC `3.53%` real, 30 yr -> net CONE `77.4 kEUR/MW/yr`).
-            - **Ecorys and SEO for ACM (2022)**: Dutch value of lost load (68.9 kEUR/MWh).
-            - **Elia auction reports (2025, 2026)**: Belgian capacity prices, used as an outside check.
-            - **ACM 8 October draft network tariff weights** (`0 / 0.31 / 0.48 / 0.65 / 1.00`), which our R3 case applies to capacity costs,
-              and **MFFBAS / ElaadNL** load and EV charging profiles.
-            - **JAO Core Flow-Based Market Coupling (FBMC)**: Empirical 2024-2026 winter commercial import headroom
-              (`maxNetPos`, `netPos`, `shadowPrices`) cross-check.
-            - **CBS StatLine**: Measured Dutch data-centre electricity consumption (2018-2025, 5.7 TWh in 2025).
-            - **Staatscourant 2024, 23594**: Time-duration-linked transport right (TDTR85, up to 15% non-firm hours).
-            """
+| Per MWh | What it measures | Source |
+|---|---|---|
+| USD 183 | Computing delayed by 4 hours | Tselentis et al., 2026 |
+| about USD 913 | Computing lost while waiting a year for a connection | Tselentis et al., 2026 |
+| USD 4,300 to 7,100 | Rent of AI chips, counting chip power only | Mishra et al., 2026 |
+| EUR 68,887 | A power cut, average Dutch user | Ecorys and SEO for ACM, 2022 |
+| EUR 84,942 | A power cut, Dutch services including IT | Ecorys and SEO for ACM, 2022 |
+"""
         )
+    with b:
+        theme.insight_box(
+            "What this means",
+            "A shortage-only contract breaks even at about EUR 14,000/MWh (13,800-14,700). It does not exist in the Netherlands. TDTR85 follows grid "
+            "capacity, not shortages, so it is not an adequacy product. If it were used as one and all its hours were called, break-even would be about "
+            "EUR 46/MWh." if tech
+            else "Work that can wait, such as training an AI model, may be worth less than EUR 14,000/MWh. Switching it off a few hours could then pay off. "
+            "For banks and hospitals an outage could cost far more than that. The contract for this does not exist yet. Today's grid contract can cut power for up to 1,310 "
+            "hours, which only pays below about EUR 46/MWh.",
+            tone="positive",
+        )
+    if tech:
+        theme.notes([
+            "**Chip rent** is lower per MWh for a whole site, once servers and cooling are counted.",
+            "**Willingness to shift is low today.** A Dutch study found no workload shifting now and a potential of a few percent at most (Magnus Energy, 2026).",
+            "**Backup generators:** counting existing diesel sets as firm capacity needs a permit change (Bal article 4.54, emergency use under 500 h/yr).",
+            "**Politics:** the motion asking new data centres to add no load at peak (Kamerstuk 29023 nr. 739) was held, so it is not policy.",
+        ], label="Notes and limits")
+        with st.expander("Tables: savings by option, and shortage hours per year", expanded=False):
+            st.markdown(
+                "**Own firm capacity or a contract** (EUR M/yr, every new site joins, coordinated, later delivery years, `results/v3_c2_firmness.csv`). "
+                "Ranges cover two bid rules. A negative saving is a cost. Uses pay-as-cleared pricing and a sloped demand curve, not the published "
+                "pay-as-bid direction."
+            )
+            st.dataframe(flex["c2_summary"], hide_index=True, width="stretch")
+            st.markdown("**Shortage hours per simulated year** (MVZ 2026, before capacity is added, `results/shortage_hours_spread.csv`)")
+            st.dataframe(spread["table"], hide_index=True, width="stretch", column_config={
+                "Mean (h)": st.column_config.NumberColumn(format="%.1f"), "Maximum (h)": st.column_config.NumberColumn(format="%.0f"),
+            })
+    else:
+        theme.notes([
+            "**The value of computing is the big unknown.** The published numbers run from under EUR 200 to almost EUR 85,000 per MWh.",
+            "**Dutch data centres do not shift work today.** One study expects a few percent at most.",
+            "**Some years are far worse than 4 hours.** A real contract would need a clear agreement about that.",
+        ])
+
+
+def _render_sources() -> None:
+    theme.section_header("Section 4", "Where the Numbers Come From", "Everything is public. Assumptions without a public source are listed in the report's appendix.")
+    with st.expander("Show all sources", expanded=False):
+        st.markdown(
+            """
+| Source | What we use it for |
+|---|---|
+| TenneT, MVZ 2026 and its datasets | Dutch need with and without neighbours, plant fleet, gas-plant income |
+| CBS StatLine | Measured data-centre use, 2018-2025 |
+| PBL, KEV 2026 (pp. 107, 112) | Government projections: data centres 15.6 [8.1-19.4] TWh, households 22.8 TWh |
+| ENTSO-E, ERAA 2025 | 36 weather scenarios from climate models, plant costs behind net CONE (60.2 kEUR/MW/yr) |
+| ACER | Dutch gas-turbine costs (net CONE 77.4), day-ahead price cap (Decision 02/2026) |
+| Elia, auction reports 2025 and 2026 | Belgian capacity prices, as an outside check |
+| Ecorys and SEO for ACM (2022) | Dutch value of lost load, 68.9 kEUR/MWh |
+| ACM, 8 October draft weights | Time slots of the new network tariff (0 / 0.31 / 0.48 / 0.65 / 1.00) |
+| MFFBAS and ElaadNL | Load profiles and car-charging patterns |
+| JAO | Import room on the Core grid, 2024-2026 |
+| Staatscourant 2024, 23594 | The existing time-duration-linked transport right (TDTR85) |
+
+Buying for TenneT's high-demand case is our assumption. The Minister decides, on ACM's proposal.
+"""
+        )
+
+
+def render() -> None:
+    """Render the Fairness & Flex page."""
+    tech = theme.is_technical()
+    hm = db.headline_metrics()
+    theme.hero_banner(
+        kicker="Fairness and flexibility",
+        title="Who Pays, and Who Can Switch Off?",
+        subtitle="Cost allocation by sector, the reward for shifting under fixed windows, and the break-even value of interruptible contracts." if tech
+        else "How the bill is split between homes, businesses and data centres, and when it makes sense to switch off instead of paying.",
+        badges=["Rule: 90% scarce hours, 10% per kWh", "R3: ACM draft weights", "Net CONE 60.2"] if tech else ["Totals for the whole country", "The rules are not final"],
+    )
+    choices = {
+        "ff_alloc_rule": "Planned (90% R2 + 10% R0)", "ff_cost_choice": 1, "ff_dc_twh": round(hm["model_2030_p50_twh"], 1), "ff_curtail_hours": 4.2,
+    }
+    theme.restore_choices("fairness_flex", choices)
+    if not tech and st.session_state["ff_alloc_rule"] not in PLAIN_RULES:
+        st.session_state["ff_alloc_rule"] = choices["ff_alloc_rule"]  # one rule is only offered in Technical mode
+    _render_who_pays(hm, tech)
+    _render_shifting(hm, tech)
+    _render_switch_off(hm, tech)
+    theme.remember_choices("fairness_flex", choices)
+    _render_sources()

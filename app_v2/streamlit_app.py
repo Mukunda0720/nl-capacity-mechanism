@@ -1,4 +1,4 @@
-"""Dutch Capacity Mechanism Dashboard — Executive Story & Interactive Labs.
+"""Dutch Capacity Mechanism Dashboard: story page and three interactive pages.
 
 Run locally:
     streamlit run app/streamlit_app.py   (or streamlit run app_v2/streamlit_app.py)
@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 st.set_page_config(
-    page_title="NL Capacity Mechanism (2029-30) — Executive Explorer",
+    page_title="Dutch capacity auction 2029-30",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -39,10 +39,10 @@ def _render_sidebar() -> None:
             f"""
             <div style="margin-bottom:0.85rem;">
                 <div style="font-size:1.12rem;font-weight:800;color:{theme.NAVY};line-height:1.25;">
-                    NL Capacity Mechanism
+                    Dutch capacity market
                 </div>
                 <div style="font-size:0.82rem;color:{theme.MUTED};margin-top:0.1rem;">
-                    2029-30 Y-1 Auction Explorer
+                    The first Dutch capacity auction, 2029-30
                 </div>
             </div>
             """,
@@ -60,15 +60,15 @@ def _render_sidebar() -> None:
         st.session_state["audience_mode"] = selected
 
         if selected == "Plain-English Story":
-            st.caption("Intuitive framing, plain-English captions, and visual analogies.")
+            st.caption("The story in everyday words. No background needed.")
         else:
-            st.caption("Reveals exact model parameters, CSV sources, and technical expanders.")
+            st.caption("The same story with official terms, methods and sources, for people who work on the market design.")
+        theme.render_glossary()
 
         st.divider()
         st.caption(
-            "**Data:** TenneT MVZ 2026, ERAA 2025, CBS StatLine, PBL KEV 2026, Elia, ACER, ACM draft network tariffs "
-            "and JAO Core FBMC. Money is shown as national totals (EUR M/yr) or EUR/MWh. "
-            "Built from public data only. Not a substitute for TenneT's own models."
+            "**Data:** TenneT, ENTSO-E, CBS, PBL, Elia, ACER, ACM and JAO. Public data only. "
+            "Amounts are totals for the whole country. Not a substitute for TenneT's own models."
         )
 
 

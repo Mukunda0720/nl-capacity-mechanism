@@ -266,8 +266,7 @@ def demand_paths_data(extra_mw: int = 0, ict_share: float = 0.0) -> dict[str, ob
             prob_cross_ict25=float(bt_pub["share_need_2030_ict25"]),
             prob_cross_ict0=float(bt_pub["share_need_2030_ict0"]),
             note=(
-                f"Visible connection routes only — a visible-routes floor "
-                f"({float(bt_pub['dc_2030_p50']):.1f} TWh median), not an unqualified forecast."
+                f"Counts visible connection routes only ({float(bt_pub['dc_2030_p50']):.1f} TWh median). A floor, not a forecast."
             ),
         ),
         "Back-test corrected": dict(
