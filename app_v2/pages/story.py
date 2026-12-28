@@ -596,11 +596,11 @@ def _render_act4_flex_gap(hm: dict[str, float], tech: bool) -> None:
         "4 Hours vs. 1,310 Hours: The 300x Flexibility Gap",
         (
             "Existing non-firm grid contracts allow up to 1,310 hours of curtailment a year. "
-            "A scarcity-only adequacy contract would trigger roughly 4 hours a year - changing the "
+            "A scarcity-only adequacy contract would trigger roughly 4 hours a year (average, not a cap) - changing the "
             "break-even economics by more than 300 times."
             if not tech
             else "Comparison of existing TDTR85 non-firm transport rights (up to 15% of hours, ~1,310 h/yr) "
-            "against a scarcity-only interruptible adequacy contract (~4 h/yr LOLE) at Net CONE (60,194 EUR/MW/yr)."
+            "against a scarcity-only interruptible adequacy contract (~4 h/yr LOLE, average, not a cap) at Net CONE (60,194 EUR/MW/yr)."
         ),
     )
 
@@ -648,7 +648,7 @@ def _render_act4_flex_gap(hm: dict[str, float], tech: bool) -> None:
     with c_right:
         fig_be = go.Figure(
             go.Bar(
-                y=["Existing TDTR85<br>(~1,310 h/yr)", "Scarcity-only<br>(~4 h/yr)"],
+                y=["Existing TDTR85<br>(~1,310 h/yr)", "Scarcity-only<br>(~4 h/yr avg)"],
                 x=[tdtr_be, scar_mid],
                 orientation="h",
                 marker_color=[theme.AMBER, theme.NAVY],
@@ -683,7 +683,7 @@ def _render_act4_flex_gap(hm: dict[str, float], tech: bool) -> None:
         f"Why the {mult}x gap matters for Dutch data centres",
         f"Asking a data centre to accept existing TDTR85 curtailment (~1,310 hours a year, nearly two full months) "
         f"only makes financial sense if paused computing is worth less than ~EUR {tdtr_be:.0f}/MWh. "
-        f"A scarcity-only adequacy contract (~4 hours a year) raises that break-even to ~EUR 14,000/MWh "
+        f"A scarcity-only adequacy contract (~4 hours a year, average, not a cap) raises that break-even to ~EUR 14,000/MWh "
         f"(EUR {anc['scarcity_breakeven_low_eur_mwh']:,.0f}-{anc['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh) - "
         f"a product that does not yet exist in the Netherlands.",
     )
@@ -693,7 +693,7 @@ def _render_act4_flex_gap(hm: dict[str, float], tech: bool) -> None:
             st.markdown(
                 f"- **Arithmetic:** Annual firm capacity replacement cost (Net CONE = EUR {flex['net_cone_eur_mw_yr']:,.0f}/MW/yr) "
                 f"divided by annual curtailment hours gives EUR {tdtr_be:.1f}/MWh at 1,314 h/yr vs. "
-                f"EUR {anc['scarcity_breakeven_low_eur_mwh']:,.0f}-{anc['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh at ~4 h/yr.\n"
+                f"EUR {anc['scarcity_breakeven_low_eur_mwh']:,.0f}-{anc['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh at ~4 h/yr (average, not a cap).\n"
                 f"- **Data source:** `results/v3_c2_firmness.csv`."
             )
             st.dataframe(flex["c2_options"], hide_index=True, width="stretch")
@@ -758,7 +758,7 @@ def _render_act5_takeaways(hm: dict[str, float]) -> None:
         st.markdown(
             f"Peak-weighted charging shifts household cost share from ~{hh_use_pct:.0f}% of electricity use to "
             f"{hh_r3_pct:.0f}-{hh_pl_pct:.0f}% of CRM cost (ACM 8 Oct draft weights to planned 90/10). Meanwhile, "
-            f"an adequacy-only 4 h/yr scarcity contract breaks even around EUR 14,000/MWh, "
+            f"an adequacy-only 4 h/yr (average, not a cap) scarcity contract breaks even around EUR 14,000/MWh, "
             f"compared with ~EUR 46/MWh for 1,310 h/yr TDTR85."
         )
         if st.button("Explore Fairness & Flex Contracts", key="jump_fairness_flex", width="stretch"):

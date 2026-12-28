@@ -60,13 +60,13 @@ Our open, reproducible demand model, built from public connection data, puts 203
 | Saving from sizing to our visible-routes floor, coordinated | **25 to 128** | **56 to 196** |
 | Saving after 9-pair back-test correction (0% / 25% ICT), coord. | **17 to 91** / **7 to 25** | **34 to 142** / **11 to 37** |
 
-In the coordinated case pay-as-cleared costs EUR 514 M (343 to 686 over the closing-gas income sweep; joint TenneT EVA fixed-cost 39.7–67.1 kEUR/MW and 50–100% existing / 0–50% closing gas income sweep in report), or EUR 198 to 290 M/yr more than cost-based pay-as-bid, but only EUR 64 to 69 M more under full shading—a gap that exists only because the 30 kEUR/MW IPC sits below the 34.8 closing-gas bid (gap = 0 at IPC >= 34.8). Shading moves cost by EUR 134 to 222 M, and the bid rule by EUR 5 to 92 M. How far bidders would shade is not known.
+In the coordinated case pay-as-cleared costs EUR 514 M (343 to 686 over the closing-gas income sweep), or EUR 198 to 290 M/yr more than cost-based pay-as-bid, but only EUR 64 to 69 M more under full shading, a gap that exists only because the 30 kEUR/MW IPC sits below the 34.8 closing-gas bid (gap = 0 at IPC >= 34.8). Shading moves cost by EUR 134 to 222 M, and the bid rule by EUR 5 to 92 M. How far Dutch bidders would shade is not known. In Belgium's pay-as-bid auctions, average bids of existing units ranged from about 14 to 26 kEUR/MW (Elia, 2025-2026), against 15 to 30 in our range.
 
 The only-NL need exceeds the existing fleet, so its cost depends on whether new capacity clears at Y-1. The first only-NL row omits the missing 1.64 GW (rising to 2.6–2.9 GW if closing gas is 1.3 GW, MVZ p. 80); the shortfall pushes pay-as-cleared to the global price cap (90.3 kEUR/MW) whereas new build clears at net CONE (60.2 kEUR/MW). Using consistent ACER Dutch OCGT parameters (956.41 EUR/kW, FOM 31.39, WACC 3.53% real, 30 yr; net CONE 77.4 kEUR/MW), only-NL pay-as-cleared rises to EUR 1,904 M (1-year cap) or EUR 1,396 M (multi-year), while coordinated costs are unchanged.
 
 *Market power (Conditional).* With all volume at Y-1 the largest owner is pivotal in every draw. Under pay-as-bid the IPC limits its mark-up to EUR 16 to 53 M a year above cost-based bids, against 113 to 201 without an IPC.
 
-**4. Options for data-centre load (Exploratory).** Requiring new data centres to bring *their own firm capacity*, as in Ireland, lowers consumer cost by EUR 40 to 47 M a year in later delivery years, mostly because less is bought for forecast load. Against a top-up already sized to our visible-routes floor, the system saves only EUR 2 to 12 M. The existing *time-duration-linked transport right* can curtail up to ~1,310 hours/yr (break-even EUR 46/MWh). An *adequacy-only interruptible contract* (~4 hours/yr; break-even EUR 13,800 to 14,700/MWh; cf. Ireland's CRU/2025236, pp. 60–61, 82) does not exist in the Netherlands today.
+**4. Options for data-centre load (Exploratory).** Requiring new data centres to bring *their own firm capacity*, as in Ireland, lowers consumer cost by EUR 40 to 47 M a year in later delivery years, mostly because less is bought for forecast load. Against a top-up already sized to our visible-routes floor, the system saves only EUR 2 to 12 M. The existing *time-duration-linked transport right* can curtail up to ~1,310 hours/yr (break-even EUR 46/MWh). An *adequacy-only interruptible contract* (~4 hours/yr; break-even EUR 13,800 to 14,700/MWh; cf. Ireland's CRU/2025236, pp. 60–61, 82) does not exist in the Netherlands today. The 4 hours is an average, not a cap: in TenneT's 2030 low-demand run (mean 7.2 h, unchanged in October), 61% of simulated years have no shortages while 1 in 17 exceed 30 h.
 
 **5. Who pays (Range).** Following the CISAF requirement, at least 90% of the cost falls on the scarcest hours. On the PBL KEV 2026 household base (22.8 TWh, p. 107), households use 20% of electricity and would pay 27% (EUR 7.1 to 14.4 a year under pay-as-bid, EUR 16.4 under pay-as-cleared, coordinated, excl. VAT), or 24% (23.5%; EUR 6.2 to 12.5 under pay-as-bid) through ACM's 8 October draft tariff windows (`0 / 0.31 / 0.48 / 0.65 / 1.00`).
 
@@ -81,7 +81,7 @@ The only-NL need exceeds the existing fleet, so its cost depends on whether new 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.94\textwidth]{figures/fig_brief_trigger.png}
+\includegraphics[width=0.88\textwidth]{figures/fig_brief_trigger.png}
 \caption{The trigger to watch, TWh a year. CBS-measured data-centre use 2018 to 2025, our visible-routes floor median (P50) and P10 to P90, the back-test-corrected 2030 band, PBL KEV 2026 (15.6 [8.1–19.4] TWh), the trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base.}
 \end{figure}
 

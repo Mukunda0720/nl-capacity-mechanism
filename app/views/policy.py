@@ -264,7 +264,7 @@ def _c2(case: str, design: str) -> None:
     ui.metrics([
         ("Consumer cost", _signed(-cons[0], -cons[1], "EUR M"), "Auction cost recovered through tariffs."),
         ("Paid by data centres", _r(*dcc, "EUR M") + " a year",
-         "Own firm capacity at net CONE, or lost computing at 15,000 EUR/MWh for the interruptible contract."),
+         "Own firm capacity at net CONE, or lost computing at 15,000 EUR/MWh (our working value) for the interruptible contract."),
         ("Of which a transfer from consumers", _r(*transfer, "EUR M"),
          "The part of the consumer saving that data centres now pay instead."),
         ("System resource cost", _signed(-syst[0], -syst[1], "EUR M"),
@@ -327,7 +327,7 @@ def _c2(case: str, design: str) -> None:
         "exemption only if its permit lists it for emergencies and it runs under 500 hours a year.",
     ])
     ui.caveats(["Exploratory. Data-centre costs are working values: net CONE for own capacity, a value of lost "
-                "computing of 15,000 EUR/MWh for the contract.",
+                "computing of 15,000 EUR/MWh (our working value, no source) for the contract.",
                 "The Irish rule pays the onsite asset through the capacity market. A Dutch rule that did the same "
                 "would shrink the consumer saving towards the transfer.",
                 "Motion Kamerstuk 29023 nr. 739 was held (aangehouden) and not voted on. It is not policy."])

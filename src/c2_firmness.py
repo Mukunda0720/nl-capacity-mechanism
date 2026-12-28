@@ -41,8 +41,8 @@ from src import volume as vol
 RESULTS = pr.RESULTS
 K_EXP = np.log(10.8 / pr.LOLE_STD) / vol.ONLY_NL_GW        # per GW, TenneT only-NL 2030 points (10.8 h, 4.0 h at +3.7 GW)
 K_LIN = (10.8 - pr.LOLE_STD) / vol.ONLY_NL_GW
-VALUES = (5_000.0, 15_000.0, pr.VOLL)
-TDTR_MAX_HOURS = 0.15 * vol.H                                  # SOURCED: Netcode art. 7.1c, at least 85% of hours                         # EUR/MWh of lost compute. WORKING sweep, top = VoLL
+VALUES = (1_000.0, 2_000.0, 5_000.0, 15_000.0, pr.VOLL)          # EUR/MWh of lost compute. Sweep up to VoLL; 15,000 is WORKING (no source)
+TDTR_MAX_HOURS = 0.15 * vol.H                                  # SOURCED: Netcode art. 7.1c, at least 85% of hours (1,314 h/yr)
 LEVELS = {"V1 bring your own firmness": (0.5, 1.0), "V2 adequacy-only interruptible contract (proposal)": (0.5, 1.0),
           "V3 existing backup counts": (0.0, 0.25, 0.5)}
 
@@ -91,7 +91,7 @@ def dc_cost(variant: str, b_i: np.ndarray, m: pr.Market) -> dict:
             out[f"dc_cost_{shape}_{int(val)}"] = float((b_i * 1e3 * hrs * val).mean() / 1e6)
         out[f"break_even_value_{shape}"] = float(pr.net_cone(m) * 1e3 / hrs.mean())
     out["break_even_value_tdtr_max"] = float(pr.net_cone(m) * 1e3 / TDTR_MAX_HOURS)
-    out["dc_cost"] = out[f"dc_cost_exp_{int(15_000)}"]
+    out["dc_cost"] = out[f"dc_cost_exp_{int(15_000)}"]          # WORKING, no source (kept for v1 page & existing tests)
     return out
 
 

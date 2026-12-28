@@ -197,6 +197,8 @@ every MW is then paid net-CONE.
 **Item 7.** Elia's site refuses scripts, so the six Elia auction PDFs must be saved by hand. The ElaadNL profiles
 are exports from its online generator. See "Rebuild the data" in `DATA_SOURCES.md`.
 
+**Summary of assumptions and outside checks:** see [report/report.md#summary-of-assumptions-and-outside-checks](report/report.md#summary-of-assumptions-and-outside-checks) for a one-page table linking each headline number to what it rests on, the best public outside check (including Belgian CRM auction prices and published interruption-cost ranges), and what would change it most.
+
 Tests: `python -m pytest` runs the full automated test suite, including every dashboard page headless. Tests that need raw data skip when it is missing.
 
 ## Limits

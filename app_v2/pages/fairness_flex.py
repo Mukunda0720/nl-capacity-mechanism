@@ -268,16 +268,16 @@ def _build_flex_breakeven_figure(
         hovertemplate="Curtailment: %{x:,.0f} h/yr<br>Break-even value: EUR %{y:,.0f}/MWh<extra></extra>",
     ))
 
-    # Anchor 1: Scarcity-only adequacy contract (~4 h/yr)
+    # Anchor 1: Scarcity-only adequacy contract (~4 h/yr, average, not a cap)
     fig.add_trace(go.Scatter(
         x=[scar_h],
         y=[scar_mid],
         mode="markers",
-        name="Scarcity-only (~4 h/yr)",
+        name="Scarcity-only (~4 h/yr, average, not a cap)",
         marker=dict(size=13, color=theme.AMBER, symbol="circle", line=dict(color=theme.NAVY, width=2)),
         hovertemplate=(
             "<b>Scarcity-only adequacy contract</b><br>"
-            "~4 h/yr curtailment<br>"
+            "~4 h/yr curtailment (average, not a cap)<br>"
             f"Break-even: EUR {scar_lo:,.0f} to {scar_hi:,.0f}/MWh<extra></extra>"
         ),
     ))
@@ -286,7 +286,7 @@ def _build_flex_breakeven_figure(
         y=float(np.log10(scar_mid)),
         ax=96,
         ay=16,
-        text=f"<b>Scarcity-only (~4 h/yr)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
+        text=f"<b>Scarcity-only (~4 h/yr avg, not a cap)</b><br>EUR {scar_lo:,.0f}-{scar_hi:,.0f}/MWh",
         showarrow=True,
         arrowhead=2,
         arrowcolor=theme.AMBER,
@@ -388,7 +388,7 @@ def render() -> None:
         badges=[
             f"Households: {hm['hh_energy_share'] * 100:.0f}% electricity use vs {hm['hh_cost_share_r3'] * 100:.0f}-{hm['hh_cost_share_planned'] * 100:.0f}% CRM cost",
             f"TDTR85 (~1,310 h/yr): ~EUR {hm['tdtr85_breakeven_eur_mwh']:.0f}/MWh",
-            f"Scarcity-Only (~4 h/yr): EUR {hm['scarcity_breakeven_low_eur_mwh']:,.0f}-{hm['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh",
+            f"Scarcity-Only (~4 h/yr, average, not a cap): EUR {hm['scarcity_breakeven_low_eur_mwh']:,.0f}-{hm['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh",
         ],
     )
 
@@ -543,7 +543,7 @@ def render() -> None:
     theme.section_header(
         "Section 2",
         "Interactive Flex-Contract Break-Even Explorer",
-        "Slide annual curtailment hours from a 4 h/yr scarcity-only contract to the 1,314 h/yr TDTR85 transport right to see which assets fit.",
+        "Slide annual curtailment hours from a 4 h/yr (average, not a cap) scarcity-only contract to the 1,314 h/yr TDTR85 transport right to see which assets fit.",
     )
 
     flex = db.flex_contract_data()
@@ -557,7 +557,7 @@ def render() -> None:
         value=4,
         step=1,
         key="ff_curtail_hours",
-        help="4 h/yr = scarcity-only adequacy contract. ~1,310 h/yr (15% of hours) = existing TDTR85 non-firm transport right.",
+        help="4 h/yr (average, not a cap) = scarcity-only adequacy contract. ~1,310 h/yr (15% of hours) = existing TDTR85 non-firm transport right.",
     ))
 
     sel_breakeven = net_cone / float(sel_hours)
@@ -591,7 +591,7 @@ def render() -> None:
 
     theme.chart_header(
         "Flex-Contract Break-Even Value vs. Curtailment Hours (Log-Log)",
-        "Compare TDTR85 (~1,310 h/yr, ~EUR 46/MWh) against a scarcity-only contract (~4 h/yr, ~EUR 14,000/MWh).",
+        "Compare TDTR85 (~1,310 h/yr, ~EUR 46/MWh) against a scarcity-only contract (~4 h/yr, average, not a cap, ~EUR 14,000/MWh).",
     )
     fig_flex = _build_flex_breakeven_figure(flex, sel_hours)
     st.plotly_chart(fig_flex, width="stretch", config=theme.PLOTLY_CONFIG)
@@ -602,7 +602,7 @@ def render() -> None:
             (
                 "The existing Dutch non-firm transport right (TDTR85, up to 15% of hours or ~1,310 h/yr) is a grid "
                 "congestion tool. It fits industrial DSR and e-boilers with low interruption costs (~EUR 46/MWh break-even). "
-                "Data centres can only participate economically in a scarcity-only adequacy contract (~4 h/yr, "
+                "Data centres can only participate economically in a scarcity-only adequacy contract (~4 h/yr, average, not a cap, "
                 "EUR 13,800-14,700/MWh break-even), which does not yet exist in the Netherlands."
             ),
             tone="positive",

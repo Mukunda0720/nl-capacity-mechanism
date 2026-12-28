@@ -765,6 +765,10 @@ def render() -> None:
                     "coordinated pay-as-bid cost by EUR 134-222 M/yr, shrinking the gap to pay-as-cleared to EUR 64-69 M/yr."
                 ),
             )
+            st.caption(
+                "Outside check: in Belgium's pay-as-bid capacity auctions, average selected bids of existing units "
+                "ranged from about 14 to 26 kEUR/MW/yr (Elia, 2025-2026), against 15 to 30 kEUR/MW/yr in our coordinated range."
+            )
     else:
         theme.insight_box(
             "Technical Clearing Notes (DY 2029-30): EVA Income, ACER Dutch CONE, SDAC Cap & 1.3 GW Gas Sensitivity",
