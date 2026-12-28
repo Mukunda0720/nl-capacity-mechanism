@@ -584,7 +584,7 @@ def render() -> None:
             f"~{int(anchors['ratio_multiple'])}x",
             (
                 f"~EUR {anchors['tdtr85_breakeven_eur_mwh']:.0f}/MWh at 1,310 h/yr (TDTR85) vs "
-                f"EUR {anchors['scarcity_breakeven_low_eur_mwh']:,.0f}-{anchors['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh at 4 h/yr."
+                f"EUR {anchors['scarcity_breakeven_low_eur_mwh']:,.0f}-{anchors['scarcity_breakeven_high_eur_mwh']:,.0f}/MWh at 4 h/yr (average, not a cap)."
             ),
             accent="amber",
         )
