@@ -1,13 +1,14 @@
-"""Full-page screenshots of every dashboard page with headless Chrome over the DevTools protocol.
+"""Screenshots of the top of every dashboard page with headless Chrome over the DevTools protocol.
 
 Needs the app running locally (streamlit run app/streamlit_app.py, port 8501) and Chrome installed.
 Run: python scripts/screens.py [chrome.exe path]
-Writes docs/v3_screens/*.png.
+Writes report/figures/dashboard/*.png, all in Technical mode.
 """
 from __future__ import annotations
 
 import asyncio
 import base64
+import io
 import json
 import subprocess
 import sys
@@ -16,18 +17,20 @@ import time
 import urllib.request
 from pathlib import Path
 
+from PIL import Image
 from tornado.websocket import websocket_connect
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "v3_screens"
+OUT = ROOT / "report" / "figures" / "dashboard"
 BASE = "http://localhost:8501"
 CHROME = sys.argv[1] if len(sys.argv) > 1 else r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PORT = 9333
 WIDTH = 1440
-SHOTS = [("0_overview", "", None), ("1_demand", "demand", None), ("2_threshold", "threshold", None),
-         ("3_price", "price", None), ("4_policy_volume", "policy", None),
-         ("5_policy_c2", "policy", "Data centres cover load"), ("6_policy_c3", "policy", "Queue charge"),
-         ("7_who_pays", "households", None), ("8_how_it_works", "method", None)]
+TECH = "Technical Deep-Dive"
+# Kept height of each picture in pixels: the first one or two sections, so that it stays readable in the report.
+KEEP = {"0_story": 1505, "1_auction_lab": 1790, "2_demand_grid": 1575, "3_fairness_flex": 1875}
+SHOTS = [("0_story", "", TECH), ("1_auction_lab", "auction-lab", TECH), ("2_demand_grid", "demand-grid", TECH),
+         ("3_fairness_flex", "fairness-flex", TECH)]
 
 WAIT_JS = """(() => {
   const run = document.querySelector('[data-testid="stStatusWidget"]');
@@ -98,10 +101,10 @@ async def main() -> None:
             await c.call("Page.navigate", url=f"{BASE}/{path}")
             await settle(c)
             if click:
-                ok = await c.js(f"""(() => {{ const b = [...document.querySelectorAll('button')]
+                ok = await c.js(f"""(() => {{ const b = [...document.querySelectorAll('button, label')]
                     .find(x => x.innerText.trim() === {json.dumps(click)}); if (b) {{ b.click(); return true; }} return false; }})()""")
                 if not ok:
-                    raise RuntimeError(f"button {click!r} not found")
+                    raise RuntimeError(f"control {click!r} not found")
                 await settle(c, 4.0)
             # Streamlit scrolls inside its main container: grow the viewport to the content height
             for _ in range(3):
@@ -112,7 +115,8 @@ async def main() -> None:
                 await asyncio.sleep(2.5)
             await settle(c, 1.0)
             shot = await c.call("Page.captureScreenshot", format="png", captureBeyondViewport=False)
-            (OUT / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
+            img = Image.open(io.BytesIO(base64.b64decode(shot["data"])))
+            img.crop((0, 0, img.width, min(KEEP[name], img.height))).save(OUT / f"{name}.png", optimize=True)
             print(name, h)
     finally:
         proc.terminate()

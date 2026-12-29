@@ -454,7 +454,10 @@ def test_design_levers_share_one_measure() -> None:
     lv = db.design_levers_data("only NL", "1yr_non_bankable", 30.0, "default", "clear")
     d = lv["levers"].set_index("lever")
     sizing = next(i for i in d.index if i.startswith("Volume"))
-    assert d.loc[sizing, "delta_meur"] == pytest.approx(-241.3, abs=0.5)
+    # Both targets exceed the available plants, so a smaller target changes neither the bill nor the shortage.
+    assert d.loc[sizing, "delta_meur"] == pytest.approx(0.0, abs=0.01)
+    coord = db.design_levers_data("coordinated", "1yr_non_bankable", 30.0, "default", "clear")["levers"].set_index("lever")
+    assert coord.loc[sizing, "delta_meur"] == pytest.approx(-196.4, abs=0.1)
     # total cost change = auction cost change + change in the value of missing capacity
     from src import procurement as pr
 

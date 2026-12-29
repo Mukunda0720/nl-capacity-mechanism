@@ -1705,3 +1705,156 @@ numbers:
     round: 0
     text: "or 35 kEUR per MW, the price at MVZ high"
     docs: [report]
+  # ---- Household amounts on the T-4 reference (report Sections 5.7 and 5.8) ----
+  - id: hh_t4_coord_r3
+    value: 14.5
+    file: v3_bid_rule_range.csv
+    column: hh_total_r3
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "it would pay 14.5 EUR under R3 and 17.1 EUR under R2 combined in the coordinated case"
+    docs: [report]
+  - id: hh_t4_coord_r2
+    value: 17.1
+    file: v3_bid_rule_range.csv
+    column: hh_total_r2
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "it would pay 14.5 EUR under R3 and 17.1 EUR under R2 combined in the coordinated case"
+    docs: [report]
+  - id: hh_t4_onlynl_r3
+    value: 30.1
+    file: v3_bid_rule_range.csv
+    column: hh_total_r3
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 1
+    text: "and 30.1 EUR and 35.6 EUR in the only-NL case"
+    docs: [report]
+  - id: hh_t4_onlynl_r2
+    value: 35.6
+    file: v3_bid_rule_range.csv
+    column: hh_total_r2
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 1
+    text: "and 30.1 EUR and 35.6 EUR in the only-NL case"
+    docs: [report]
+  - id: hh_t4_over_r3
+    value: 5.3
+    file: v3_bid_rule_range.csv
+    column: hh_over_r3
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "of the 14.5 EUR, 5.3 EUR comes"
+    docs: [report]
+  - id: hh_t4_over_r3_be
+    value: 1.4
+    file: v3_bid_rule_range.csv
+    column: hh_over_r3
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 1
+    text: "the over-forecast part falls to 1.4 EUR"
+    docs: [report]
+  - id: hh_t4_over_r2
+    value: 6.2
+    file: v3_bid_rule_range.csv
+    column: hh_over_r2
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "the over-forecast part is 6.2 to 1.7 EUR"
+    docs: [report]
+  - id: hh_t4_over_r2_be
+    value: 1.7
+    file: v3_bid_rule_range.csv
+    column: hh_over_r2
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 1
+    text: "the over-forecast part is 6.2 to 1.7 EUR"
+    docs: [report]
+  - id: hh_t4_over_nl_r3
+    value: 6.6
+    file: v3_bid_rule_range.csv
+    column: hh_over_r3
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 1
+    text: "it is 6.6 EUR under R3 and 7.8 EUR under R2 combined"
+    docs: [report]
+  - id: hh_t4_over_nl_r2
+    value: 7.8
+    file: v3_bid_rule_range.csv
+    column: hh_over_r2
+    filter: {bid_rule: default, design: sloped, case: only NL}
+    round: 1
+    text: "it is 6.6 EUR under R3 and 7.8 EUR under R2 combined"
+    docs: [report]
+  - id: hh_t4_saving_r3
+    value: 5.9
+    file: v3_bid_rule_range.csv
+    column: hh_saving_reliable_r3
+    filter: {bid_rule: default, design: sloped, case: coordinated}
+    round: 1
+    text: "would save 5.9 to 2.3 EUR under R3"
+    docs: [report]
+  - id: hh_t4_saving_r3_be
+    value: 2.3
+    file: v3_bid_rule_range.csv
+    column: hh_saving_reliable_r3
+    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
+    round: 1
+    text: "would save 5.9 to 2.3 EUR under R3"
+    docs: [report]
+  - id: hh_baseline_r3
+    value: 9.6
+    file: v3_cisaf_policies.csv
+    column: hh_total_r3
+    filter: {bid_rule: default, case: coordinated, design: sloped, t1_new: true, sized: MVZ high, t4_share: 0.9}
+    round: 1
+    text: "the household pays 9.6 to 13.4 EUR under R3"
+    docs: [report]
+  - id: hh_baseline_r3_be
+    value: 13.4
+    file: v3_cisaf_policies.csv
+    column: hh_total_r3
+    filter: {bid_rule: Belgian-calibrated, case: coordinated, design: sloped, t1_new: true, sized: MVZ high, t4_share: 0.9}
+    round: 1
+    text: "the household pays 9.6 to 13.4 EUR under R3"
+    docs: [report]
+  - id: hh_lever_r3_battery
+    value: 4.8
+    file: v3_r1_nl_levers.csv
+    column: battery
+    filter: {rule: R3}
+    round: 1
+    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
+    docs: [report]
+  - id: hh_lever_r3_ev
+    value: 0.5
+    file: v3_r1_nl_levers.csv
+    column: smart_ev
+    filter: {rule: R3}
+    round: 1
+    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
+    docs: [report]
+  - id: hh_lever_r3_hp
+    value: 0.4
+    file: v3_r1_nl_levers.csv
+    column: flexible_hp
+    filter: {rule: R3}
+    round: 1
+    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
+    docs: [report]
+  - id: renter_r3_low
+    value: 12.0
+    file: dd_household.csv
+    column: renter_bill
+    filter: {end: low, case: coordinated, sized: MVZ high, rule: R3 ACM windows (sensitivity)}
+    round: 1
+    text: "12.0 to 24.2 EUR under R3"
+    docs: [report]
+  - id: renter_r3_high
+    value: 24.2
+    file: dd_household.csv
+    column: renter_bill
+    filter: {end: high, case: coordinated, sized: MVZ high, rule: R3 ACM windows (sensitivity)}
+    round: 1
+    text: "12.0 to 24.2 EUR under R3"
+    docs: [report]

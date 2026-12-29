@@ -58,7 +58,7 @@ numbers), **working** (no public value, swept).
 
 | Source | URL | What it feeds | Key numbers |
 |---|---|---|---|
-| Netbeheer Nederland VVT (Apr 2026) | netbeheernederland.nl/…/verkenning_vertraagde_transitie.pdf | data-centre category definition | "Datacenters & ICT": 5.6 (2023 ref), 8.5 (2025 KM), **20.0 (2030 VT)**, **26.8 (2035 VT)**, KEV25 16.9 / 19.5 TWh. VT cut DC vs KM: 25→21 TWh (2030), 38→28 (2035), "only fairly certain projects" |
+| Netbeheer Nederland VVT (Apr 2026) | netbeheernederland.nl/…/verkenning_vertraagde_transitie.pdf | data-centre category definition | "Datacenters & ICT" (p. 31; MVZ Table B3-1, p. 80, labels the same numbers "Datacenters"): 4.0 (2019 ref), 8.5 (2025 KM), **20.0 (2030 VT)**, **26.8 (2035 VT)**, KEV25 16.9 / 19.5 TWh. VT cut DC vs KM: 25→21 TWh (2030), 38→28 (2035), "only fairly certain projects" |
 | PBL, *Klimaat- en Energieverkenning (KEV) 2026* (pp. 107, 112) | pbl.nl/publicaties/klimaat-en-energieverkenning-2026 | independent 2030 data-centre demand benchmark & 2030 household base (`src/allocation.py`) | Data centres (p. 112): **21 PJ in 2025**, **56 [29–70] PJ = 15.6 [8.1–19.4] TWh in 2030**; households (p. 107): **82 [72–92] PJ = 22.8 TWh in 2030** (heat pumps inside, home EV outside) |
 | Netbeheer Nederland, *Scenario's 2025* (section 4.4.3) | netbeheernederland.nl | queue-based demand methodology context | Builds data-centre demand from connection requests × realisation probability; TenneT MVZ 2026 high uses its "extra low" path |
 
@@ -90,7 +90,7 @@ numbers), **working** (no public value, swept).
 | ERAA 2025 demand data (442 MB) | …/ERAA_2025_DemandData.zip | hourly demand shape, 36 climate years | see section 7 |
 | ERAA 2025 NTCs | …/ERAA_2025_NTCs.zip | import cap sanity check | |
 | JAO Core Publication Tool API (`maxNetPos`, `netPos`, `shadowPrices`) | https://publicationtool.jao.eu/core/api | public keyless API | empirical 2024–2026 winter NL Core Flow-Based import headroom (`-minNL`) & binding CNECs (`src/jao_fbmc_check.py` → `results/jao_fbmc_*.csv`) | 2,928 winter hours; stressed NL-import P10–P50: 3.21–4.49 GW; >=2.5 GW in 97.2% of stressed NL-import hours, >=3.7 GW in 77.4% |
-| ACER Decision 06/2026 Annex Ib / ACER CONE dataset | acer.europa.eu | consistent Dutch CONE sensitivity (`results/dutch_cone_sensitivity.csv`) | **Dutch Gas OCGT: CAPEX 956.41 EUR/kW, FOM 31.39 EUR/kW/yr, WACC 3.53% real, 30 yr -> Gross CONE 83.6, Net CONE 77.4 kEUR/MW/yr** (vs ERAA 2025 EU average 536 EUR/kW -> Net CONE 60.2) |
+| ACER EU CONE dataset (CHEST, *Techno-economic parameters*, updated 29 Jul 2026). CAPEX and FOM checked on the page on 29 Dec 2026; WACC and lifetime not re-checked | https://aegis.acer.europa.eu/chest/dataitems/1281/view | consistent Dutch CONE sensitivity (`results/dutch_cone_sensitivity.csv`) | **Dutch Gas OCGT: CAPEX 956.41 EUR/kW, FOM 31.39 EUR/kW/yr, WACC 3.53% real, 30 yr -> Gross CONE 83.6, Net CONE 77.4 kEUR/MW/yr** (vs ERAA 2025 EU average 536 EUR/kW -> Net CONE 60.2) |
 | ACER Decision 02/2026 (4 Feb 2026), ENTSO-E SDAC Harmonised Maximum Clearing Price notice (13 Sep 2022) & TenneT MVZ 2026 (p. 85) | acer.europa.eu / entsoe.eu / MVZ 2026 p. 85 | reliability-option payback price cap (`src/design_direction.py`, `results/dd_payback.csv`) | **SDAC price cap 4,000 EUR/MWh** (base, Art. 3(1) Annex I); **6,500 EUR/MWh** (MVZ p. 85 sensitivity) |
 
 ## 6. Households and allocation

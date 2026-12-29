@@ -424,7 +424,7 @@ def _render_act3(hm: dict[str, float], tech: bool) -> None:
             "**The rule is our reading.** The published text says at least 90%, and is still in the design phase. We put 90% on the "
             "loss-of-load weight of NL, BE, DE, GB and DK (R2) and 10% per kWh.",
             "**Hour count:** the published rule is the scarcest 1-5% of hours. Our R2 weight falls almost entirely in about 50 hours a year, or 0.6%. "
-            "90% on the tightest 100 hours (1.1%) gives 25.2%, on 500 hours (5.7%) 23.2%.",
+            "90% on the tightest 100 hours (1.1%) gives 25.1%, on 500 hours (5.7%) 23.2%.",
             "**R3** (without the 10% per kWh) charges small users through ACM's 8 October draft network tariff weights (0 / 0.31 / 0.48 / 0.65 / 1.00). The cabinet wants "
             "small users to pay through that tariff. The grid operators' proposal is still to come.",
             "**Source:** `results/allocation_group_shares.csv`. All shares per rule are on the Fairness page.",

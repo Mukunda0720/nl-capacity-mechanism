@@ -312,7 +312,7 @@ def _c2(case: str, design: str) -> None:
     ks = _ends(k1, "system_saving_cisaf_ev")
     ui.means([
         "**Coordinated case, our model as published.** Against the compliant baseline, consumer cost falls by "
-        f"{_r(*_ends(o, 'consumer_saving_cisaf'), 'EUR M')}, mostly because TenneT stops buying for forecast load. "
+        f"{_r(*_ends(o, 'consumer_saving_cisaf'), 'EUR M')}, mostly because the auction no longer buys for forecast load. "
         "Against a top-up already sized to the evidence, own firm capacity saves only "
         f"{_r(*_ends(o, 'system_saving_cisaf_ev'), 'EUR M')} of system cost, because the coordinated need is zero "
         "on our model up to the trigger.",

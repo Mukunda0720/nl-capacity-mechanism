@@ -343,7 +343,7 @@ def _render_who_pays(hm: dict[str, float], tech: bool) -> None:
         theme.notes([
             "**Our reading of the rule.** The published text says at least 90%, and is still in the design phase. The 10% per kWh is our choice.",
             "**Hour count:** the published rule is the scarcest 1-5% of hours. Our R2 weight falls almost entirely in about 50 hours a year (0.6%). 90% on the "
-            "tightest 100 hours (1.1%) gives 25.2%, on 500 hours (5.7%) 23.2%. R3 is shown without the 10% per kWh.",
+            "tightest 100 hours (1.1%) gives 25.1%, on 500 hours (5.7%) 23.2%. R3 is shown without the 10% per kWh.",
             "**R3:** small users pay through ACM's 8 October draft network tariff weights (0 / 0.31 / 0.48 / 0.65 / 1.00). Large users stay on R2. The "
             "cabinet wants small users to pay through that tariff. The grid operators' proposal is still to come.",
             "**Household base:** 22.8 TWh in 2030 (PBL KEV 2026, p. 107).",

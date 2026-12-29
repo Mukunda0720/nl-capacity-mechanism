@@ -10,7 +10,7 @@ Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https:/
 
 **Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full technical documentation and appendices:** report/report.pdf, 154 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full technical documentation and appendices:** report/report.pdf, 149 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 
@@ -39,13 +39,13 @@ contracted-capacity sensitivity with ~4 GW contracted in 2026 gives **10.6 TWh**
 in 2030 (p. 112). On our model as published, the Dutch need stays at zero if none of MVZ's
 'Datacenters & ICT' growth is ICT, and returns in only 6% of draws if a quarter is. Corrected for the back-test
 error, it probably returns if a quarter is ICT (80% of draws in 2030) and rarely if none is (21%). The split of
-that category decides it. If a split of this category is published, it would settle the question.
+that category largely decides it. Publishing the split would narrow the trigger band directly.
 
 **2. The identity holds under flow-based coupling (Robust).** One MW of flat load equals one MW of perfectly firm
 capacity in TenneT's model, under transfer limits and under flow-based coupling. It turns TenneT's two published
 runs into a capacity need for any demand level.
 
-**3. The pricing rule for 2029-30, like for like (Range).** With an IPC of 30 kEUR/MW a year (a working value,
+**3. The pricing rule for 2029-30, like for like (Range, on exploratory costs).** With an IPC of 30 kEUR/MW a year (a working value,
 swept at 25), bought for MVZ high (a modelling assumption; formally the Minister decides the procurement scenario
 on ACM's proposal):
 
@@ -75,7 +75,7 @@ every draw. Under pay-as-bid the IPC bounds its mark-up to EUR 16 to 53 M above 
 EUR 113 to 201 M without it. Endogenous payback pass-through under the **4,000 EUR/MWh** SDAC price cap (ACER Decision 02/2026, 4 February 2026; ENTSO-E, 13 September 2022; with
 6,500 EUR/MWh from MVZ p. 85 as a sensitivity) restores pay-as-bid net cost to EUR 224 to 357 M (cost-based: EUR 224 to 317 M; `h_infra=6.8`),
 while blocking pass-through at the IPC leaves an uncompensated EUR 33 to 111 M missing-money wedge at `h_infra=0`
-(EUR 146 to 233 M at 6,500 EUR/MWh). Admitting explicit Y-1 cross-border entry up to 3.7 GW (18 November shift) adds EUR 52 to
+(EUR 146 to 233 M at 6,500 EUR/MWh). Admitting explicit Y-1 cross-border entry up to 3.7 GW (proposed in TenneT's session 4 homework of 15 October) adds EUR 52 to
 129 M/yr in the coordinated case while eliminating the 1.64 GW only-NL shortfall once MEC reaches 2.5 GW.
 Excluding SDE++ units saves EUR 32 M on shaded bids, viable closing gas cuts EUR 103 M, a **1.3 GW** closing-gas
 case (our own, from the fleet table on MVZ p. 80) widens the only-NL shortfall to **2.6 to 2.9 GW** (2.88 GW at 30% mothballing) while
@@ -85,7 +85,7 @@ reference of 100% at T-4, and whether its over-forecast cost is insurance, are i
 
 **4. Policy options for data-centre load (Exploratory).** On the design for later delivery years (75% to 90% at
 Y-4, from 2032-33), own firm capacity for new data centres, as in Ireland, lowers consumer cost by EUR 40 to 47 M
-against the compliant baseline, mostly because TenneT stops buying for
+against the compliant baseline, mostly because the auction no longer buys for
 forecast load. Against a top-up already sized to our visible-routes floor it saves only EUR 2 to 12 M of system cost, because
 the coordinated need is zero on our model up to the trigger. If the need returns, it roughly breaks even. The
 existing non-firm transport right is no adequacy product (break-even EUR 46/MWh of lost computing). An
@@ -112,7 +112,7 @@ Before translating capacity-market costs into household bills (where dividing th
 2. **Actuarial insurance fairness and VoLL sensitivity:** On physical resource cost (a + b), buying for MVZ high delivers 6.5x to 7.1x reliability value at ACM's 68.9 kEUR/MWh VoLL. Counting consumer transfers (a + b + c), the ratio falls to 0.93x to 1.02x and drops below break-even (0.40x to 0.45x) at peer-EU VoLL (30 kEUR/MWh), an important sensitivity now that ACM has commissioned a fresh external VoLL study (Kamerbrief, 3 November 2026).
 3. **Uncoordinated national sizing (+EUR 966 M/yr auction, +EUR 1,418 M/yr social under 1-yr Y-1, +EUR 572 M/yr with backstop):** Uncoordinated sizing (Only NL) nearly triples pay-as-cleared auction cost (EUR 514 M to EUR 1,481 M) unless cross-border relief of at least 2.5 GW removes the 1.64 GW shortfall. Under later Y-4/Y-1 auctions, sizing the T-1 top-up to our visible-routes floor cuts pivotal-supplier exposure from 20-80% down to <=8%, and under 100% Y-1 lowering the IPC from 30 to 25 kEUR/MW/yr caps pivotal mark-ups (EUR 16 to 53 M down to EUR 6 to 32 M).
 4. **Value of Information (EUR 189 M scenario gap vs EUR 1.8 M uncertainty):** 89.2% of the coordinated two-stage saving (EUR 212 M/yr) comes from closing the scenario gap (such as publishing the ICT split in MVZ) versus 0.86% from stochastic demand uncertainty.
-5. **Tariff-incidence asymmetry and state-aid review:** Flat data-centre load lowers its scarcity share (7.9% per kWh to 6.7% under R2/R3), shifting cost onto households (19.9% to 27.0% planned, +41.5% for an all-electric renter) and SMEs, while ACM's evening-only W5 window (ACM/UIT/683602, 8 October draft weights) sharply reduces smart-EV rewards (~90%) and misses 19-29% of morning scarcity (07:00-10:00). Meanwhile, departing from CISAF Annex I (pay-as-bid and 100% Y-1 procurement; CISAF Annex I criterion 9 requires a cost-justified IPC exemption) may require a full CEEAG review alongside the October 2026 EC Market Reform Plan assessment of gas unprofitability (where viable closing gas cuts EUR 103 M/yr while an illustrative older-gas proxy for Article 22 retiring-gas cuts triggers a 0.4 to 1.6 GW shortfall).
+5. **Tariff-incidence asymmetry and state-aid review:** Flat data-centre load lowers its scarcity share (7.9% per kWh to 6.7% under R2/R3), shifting cost onto households (19.9% to 27.0% planned, +41.5% for an all-electric renter) and SMEs, while ACM's evening-only W5 window (ordered in ACM/UIT/683602; draft weights of 8 October in ACM/UIT/683604) sharply reduces smart-EV rewards (~90%) and misses 19-29% of morning scarcity (07:00-10:00). Meanwhile, departing from CISAF Annex I (pay-as-bid and 100% Y-1 procurement; CISAF Annex I criterion 9 requires a cost-justified IPC exemption) may require a full CEEAG review alongside the October 2026 EC Market Reform Plan assessment of gas unprofitability (where viable closing gas cuts EUR 103 M/yr while an illustrative older-gas proxy for Article 22 retiring-gas cuts triggers a 0.4 to 1.6 GW shortfall).
 
 ## Headline: euros per household per year
 
@@ -230,17 +230,20 @@ Tests: `python -m pytest` runs the full automated test suite, including every da
 
 ## The dashboard
 
-Seven pages, each built for a quick scan: a headline that states the finding, systemic metrics (`EUR M/yr`, `GW`, `%`), interactive Plotly charts, plain-English takeaways, and tables and caveats in expanders below.
+Four pages with two reading modes. **Plain-English Story** needs no background and explains every term.
+**Technical Deep-Dive** uses the terms of the report and adds method notes. Both show the same numbers.
 
-1. **Overview.** Three-KPI executive strip (`EUR M/yr` and `GW`), the CBS trigger gauge, a 4-step chain from data-centre forecast to systemic cost and rent transfer, 2x2 finding cards, and a late-2026 design levers preview.
-2. **Data-centre demand.** New load needed for MVZ high and low against visible routes, the contracted-pool sweep (reacting to ICT share), and the demand fan to 2035.
-3. **The 400 MW.** The CBS trigger gauge, threshold X below which the coordinated Dutch need is zero, and coordinated vs. only-NL need curves.
-4. **Price and auction design.** Supply curve, the (a)/(b)/(c) split of over-forecast cost, 2029–30 design-direction tornado comparison, Y-1 bankability, cross-border Y-1 with empirical JAO Core FBMC cross-check, regulatory sensitivities, and reliability-option payback.
-5. **Procurement policy.** CISAF 75%–90% Y-4/Y-1 policies, data centres covering their own load (C2), queue charges (C3), and strategic Value-of-Information & sensitivity diagnostics.
-6. **Cost allocation & tariff distortion.** Sector cost shares (`EUR M/yr` and `%`) across allocation rules and ACM tariff-window peak-signal distortion for flexibility.
-7. **How it works.** The method in one picture, caveats, assumptions, validation and downloads.
+1. **Executive Story.** The main results in four steps: when extra Dutch capacity is needed, what the auction costs,
+   who pays, and what a shortage-only contract would be worth.
+2. **Auction Lab.** Choose the case, pricing rule, bids and contract length. See the cost, the capacity still missing,
+   the supply curve and what would change the cost most.
+3. **Demand & Grid Reality.** Data-centre demand against the trigger band, when the tightest hours fall, and the Dutch
+   trade balance and import room.
+4. **Fairness & Flex Contracts.** Cost shares under each rule, how much of the household savings fixed time windows
+   keep, and the break-even value of switching off computing.
 
-The sidebar has six presets, synced sliders, and a reset button. Every choice is stored in the link, so a copied URL reopens the same view. Shared colours, number formats and the glossary live in `app/ui.py`.
+The dashboard shows costs for the whole country and shares of the total. Euro amounts per household are in the report.
+The pages live in `app_v2/`. The earlier seven-page version is kept as `app/streamlit_app_v1.py`.
 
 ## How to run
 

@@ -433,13 +433,16 @@ def design_levers_data(
         _dd_row(case, y1_regime, other_ipc, bid_rule, bids),
         "No IPC level has been published for the Netherlands. Both values are working assumptions.",
     ))
-    ev_soc = float(base.cost_evidence) + float(base.unserved_gw_evidence) * float(pr.SHORT_COST)
+    # The target does not change demand, so for the same demand the capacity still missing is the same. Only the bill can fall.
+    sizing_delta = float(base.cost_evidence) - base_auc
+    short_gw = float(base.unserved_gw_mvz_high)
     levers.append(dict(
         lever="Volume: size to our visible-routes floor, not MVZ high",
-        delta_meur=ev_soc - base_soc,
-        auction_delta_meur=float(base.cost_evidence) - base_auc,
-        shortfall_gw=float(base.unserved_gw_evidence),
-        note="Mean over 10,000 demand draws. Assumes demand really follows our floor; if it does not, capacity is short.",
+        delta_meur=sizing_delta,
+        auction_delta_meur=sizing_delta,
+        shortfall_gw=short_gw,
+        note="No effect here: either target already buys every available plant." if short_gw > 0.0
+        else "Mean over 10,000 demand draws. Assumes demand really follows our floor; if it does not, capacity is short.",
     ))
     stress: list[dict[str, object]] = []
     if one_year:
