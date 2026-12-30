@@ -186,12 +186,12 @@ Contract for shortages only (does not exist yet) & Switched off only when the wh
 
 \finding{How this study was built}
 
-\figtitle{7}{One model, from grid queues to who pays}
+\figtitle{7}{One open model, from grid queues to who pays}
 \cfig{1.0}{figures/fig_method.png}
 
 \fignote{\textbf{How to read:} each box takes the result of the box before it. The lines in a box show its main data and checks.}
 
-All data is public, and the code can be checked on GitHub. More than 400 automated tests guard the model and its results.
+All data is public and all code is open. More than 400 automated tests guard the model and its results.
 
 \vspace{0.7em}
 

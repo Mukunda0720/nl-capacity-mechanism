@@ -1,6 +1,6 @@
 # When does data-centre growth create a Dutch capacity need?
 
-A public-data model of the first Dutch capacity auction (delivery year 2029-30): how much extra capacity the Netherlands
+An open model of the first Dutch capacity auction (delivery year 2029-30): how much extra capacity the Netherlands
 needs, what the auction costs, and who pays. It follows one uncertain input through the whole chain: the electricity
 use of data centres. All data is public.
 
@@ -76,7 +76,4 @@ are skipped until you rebuild them with the steps in [DATA_SOURCES.md](DATA_SOUR
 | `tests/` | Tests, including `numbers.yaml`, which ties each published number to a results file |
 | `data/` | Small public data files that may be redistributed |
 
-## Use and copyright
-
-© 2026 Mukunda Badarinath. All rights reserved. You may read this work, run it to check the results, and quote short parts
-with credit. Please ask before you copy, adapt or reuse it. See [LICENSE](LICENSE). Data keeps the licence of its source.
+The code is under the licence in [LICENSE](LICENSE). Data keeps the licence of its source.
