@@ -362,7 +362,8 @@ def test_public_entrypoints_and_about_box() -> None:
         assert "Mukunda Badarinath" in text
         assert "Not a substitute for TenneT's own models" in text
         assert "brief/brief.pdf" in text and "report.pdf" not in text and "nl-capacity-mechanism" in text
-        assert "Four Questions Still Open" in text
+        assert "Four Open Questions for Market Design" in text
+        assert at.session_state["audience_mode"] == "Technical Deep-Dive"  # the default when the dashboard opens
 
 
 def test_app_v2_no_v1_backup_or_imperative_takeaways() -> None:

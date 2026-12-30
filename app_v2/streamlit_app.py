@@ -26,7 +26,7 @@ st.set_page_config(
 from app_v2 import theme  # noqa: E402
 from app_v2.pages import auction_lab, demand_grid, fairness_flex, story  # noqa: E402
 
-AUDIENCE_MODES = ("Plain-English Story", "Technical Deep-Dive")
+AUDIENCE_MODES = ("Technical Deep-Dive", "Plain-English Story")  # the first one is the default
 
 
 def _render_sidebar() -> None:

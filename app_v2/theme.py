@@ -57,7 +57,7 @@ PLOTLY_CONFIG: dict[str, object] = {
 # --------------------------------------------------------------------------- Mode helper
 def is_technical() -> bool:
     """Return True when the user toggled Technical Deep-Dive mode in the sidebar."""
-    return st.session_state.get("audience_mode", "Plain-English Story") == "Technical Deep-Dive"
+    return st.session_state.get("audience_mode", "Technical Deep-Dive") == "Technical Deep-Dive"
 
 
 # --------------------------------------------------------------------------- Formatting
