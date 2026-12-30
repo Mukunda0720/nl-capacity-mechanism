@@ -45,8 +45,7 @@ header-includes:
     \newcommand{\kpicard}[3]{\begin{tcolorbox}[width=0.316\textwidth,nobeforeafter,equal height group=kpis,colback=briefcard,colframe=briefborder,boxrule=0.5pt,borderline north={2pt}{0pt}{#1},sharp corners,boxsep=1pt,left=8pt,right=8pt,top=6pt,bottom=6pt]\raggedright{\large\bfseries\color{briefnavy}#2}\par\vspace{0.2em}{\footnotesize\color{briefgrey}#3\par}\end{tcolorbox}}
     \renewcommand{\maketitle}{}
     \newcommand{\briefhead}{{\footnotesize\color{briefblue}\textbf{POLICY BRIEF}\hfill\color{briefgrey}31 December 2026\par}\vspace{0.16em}{\fontsize{15.5}{19.5}\selectfont\bfseries\raggedright\color{briefnavy}When does data-centre growth create a Dutch capacity need?\par}\vspace{0.16em}{\small\color{briefgrey}Volume, auction design, and who pays in the first Dutch capacity auction (delivery year 2029-30)\\ Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft)\par}\vspace{0.2em}{\color{briefborder}\rule{\textwidth}{0.6pt}}\par}
-    \newcommand{\briefrefs}{{\scriptsize\color{briefgrey}\raggedright\textbf{Key references.} \textbf{ACER (2026)} CHEST EU CONE dataset, item 1281. \textbf{ACM (2024)} \textit{Staatscourant} 2024, 23594 (TDTR85). \textbf{ACM (2026)} \textit{Ontwerp-codebesluit volume- en tijdsafhankelijke tarieven}, ACM/UIT/683604, 8 Oct 2026, p. 4. \textbf{CBS (2026)} StatLine electricity use by data centres (5.7 TWh in 2025). \textbf{CRU (2025)} \textit{Large Energy User Connection Policy}, CRU/2025236, pp. 60--61, 82. \textbf{EC (2025)} Clean Industrial Deal State Aid Framework (CISAF), Annex I. \textbf{Elia (2025--2026)} Belgian CRM Y-4 / Y-1 auction reports. \textbf{JAO (2024--2026)} Core Flow-Based Market Coupling publication tool. \textbf{KGG (2026)} \textit{Kamerbrief capaciteitsmechanisme}, 19 Jun 2026, p. 9. \textbf{Netbeheer Nederland (2026)} \textit{Scenario's editie 2025: Verkenning vertraagde transitie}. \textbf{PBL (2026)} \textit{Klimaat- en Energieverkenning 2026}, pp. 107, 112. \textbf{TenneT (2026a)} \textit{MVZ 2026} (v3.0, Jun 2026; corrigendum DEN-26-041 v1.1, Oct 2026). \textbf{TenneT (2026b)} \textit{High-level design CRM} (6 Jul 2026).\par}}
-    \newcommand{\briefend}{{\footnotesize\color{briefgrey}\raggedright\textbf{Interactive dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\;\;$\cdot$\;\;\textbf{Code \& data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{github.com/Mukunda0720/nl-capacity-mechanism}\;\;$\cdot$\;\;\textbf{Contact:} \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\par}}
+    \newcommand{\briefrefs}{{\small\bfseries\color{briefnavy}References\par}{\scriptsize\color{briefgrey}\raggedright\setlength{\parskip}{0.12em}\par\hangindent=1.2em\hangafter=1 \textbf{ACER (2026)}\ \href{https://aegis.acer.europa.eu/chest/dataitems/1281/view}{\textit{EU CONE dataset, techno-economic parameters, Dutch gas OCGT}}. \par\hangindent=1.2em\hangafter=1 \textbf{ACM (2024)}\ \href{https://zoek.officielebekendmakingen.nl/stcrt-2024-23594.html}{\textit{Codebesluit alternatieve transportrechten}}. Staatscourant 2024, 23594 (TDTR85).\par\hangindent=1.2em\hangafter=1 \textbf{ACM (2026)}\ \href{https://www.acm.nl/system/files/documents/ontwerp-codebesluit-volume-en-tijdsafhankelijke-tarieven-voor-kleine-aansluitingen-acm.pdf}{\textit{Ontwerp codebesluit volume- en tijdsafhankelijke tarieven voor kleine aansluitingen}}. ACM/UIT/683604, 8 October, p. 4.\par\hangindent=1.2em\hangafter=1 \textbf{CBS (2026)}\ \href{https://www.cbs.nl/en-gb/news/2026/47/data-centres-consume-5-percent-of-the-netherlands-electricity}{\textit{Data centres consume 5 percent of the Netherlands' electricity}}. Statistics Netherlands, 18 November.\par\hangindent=1.2em\hangafter=1 \textbf{CRU (2025)}\ \href{https://cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com/documents/CRU2025236_Large_Energy_User_connection_policy_decision_paper.pdf}{\textit{Large energy users connection policy: Decision paper}}. CRU/2025236, Ireland, pp. 60--61, 82.\par\hangindent=1.2em\hangafter=1 \textbf{EC (2025)}\ \href{https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202503602}{\textit{Clean Industrial Deal State Aid Framework (CISAF)}}. C/2025/3602, Annex I.\par\hangindent=1.2em\hangafter=1 \textbf{Elia (2025--2026)}\ \href{https://www.elia.be/en/grid-data/adequacy/crm-auction-results}{\textit{CRM auction results}}. Auction reports of October 2025 and October 2026, pp. 6--7.\par\hangindent=1.2em\hangafter=1 \textbf{JAO (2024--2026)}\ \href{https://publicationtool.jao.eu/core/api}{\textit{Core Flow-Based Market Coupling publication tool}}. Data for sampled winter days.\par\hangindent=1.2em\hangafter=1 \textbf{KGG (2026)}\ \href{https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?id=2026Z13925\&did=2026D31210}{\textit{Voorzieningszekerheid van elektriciteit}}. Letter to parliament from the Ministry of Climate Policy and Green Growth, 19 June, p. 9.\par\hangindent=1.2em\hangafter=1 \textbf{Netbeheer Nederland (2026)}\ \href{https://www.netbeheernederland.nl/sites/default/files/2026-04/netbeheer_nederland_scenarios_editie_2025_-_verkenning_vertraagde_transitie.pdf}{\textit{Scenario's editie 2025: Verkenning vertraagde transitie}}. April.\par\hangindent=1.2em\hangafter=1 \textbf{PBL (2026)}\ \href{https://www.pbl.nl/publicaties/klimaat-en-energieverkenning-2026}{\textit{Klimaat- en Energieverkenning 2026}}. pp. 107, 112.\par\hangindent=1.2em\hangafter=1 \textbf{TenneT (2026a)}\ \href{https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/Rapport\%20Monitor\%20Voorzieningszekerheid\%202026.pdf}{\textit{Monitor Voorzieningszekerheid 2026}}. Version 3.0, June. With its \href{https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-06/MVZ2026-Datasets.zip}{dataset} and the \href{https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-10/MVZ\%202026\%20corrigendum\%20-\%20final\%20-\%201.1_0.pdf}{corrigendum} of 9 October.\par\hangindent=1.2em\hangafter=1 \textbf{TenneT (2026b)}\ \href{https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-07/High-level\%20design\%20CRM\%20-\%20Final.pdf}{\textit{High-level design CRM}}. 6 July.\par}}
     ```
 ---
 
@@ -70,7 +69,7 @@ TenneT gives these results for one level of data-centre use. Figure 1 extends th
 
 \figtitle{1}{With European coordination, data centres decide whether there is a Dutch need at all}
 \cfig{0.91}{figures/fig_need.png}
-\fignote{\textbf{How to read:} pick a level of data-centre use at the bottom and read the extra capacity on the left. The dots are TenneT's results, the lines are our extension. Lower edge of each band: all growth is data centres. Upper edge: a quarter is other ICT (see Section 3). Demand and added capacity abroad stay fixed. Sources: Statistics Netherlands (CBS, 2026), PBL (2026), TenneT (2026a), own calculation.}
+\fignote{Dots show TenneT's results for 2030 with high demand; the bands extend them to other levels of data-centre use. Lower edge of each band: all growth is data centres. Upper edge: a quarter is other ICT (Section 3). Demand and added capacity abroad are held constant. Sources: Statistics Netherlands (CBS, 2026), PBL (2026), TenneT (2026a), own calculation.}
 
 - **With European coordination, data centres decide.** The need is zero until they pass the trigger. At the 15.6 TWh that PBL projects, it is 0.2 to 0.5 GW.
 - **Without it, they do not.** Even with no data-centre growth after 2025, the Netherlands would need 2.4 GW.
@@ -81,7 +80,7 @@ TenneT gives these results for one level of data-centre use. Figure 1 extends th
 
 \figtitle{2}{Public estimates for 2030 lie below, inside and above the trigger}
 \cfig{0.80}{figures/fig_trigger.png}
-\fignote{\textbf{How to read:} on the left, measured use up to 2025, our floor and TenneT's high path. On the right, the estimates for 2030 with their ranges. An estimate above the orange band means a Dutch need, below it means none. ``TenneT high'' is TenneT's growth added to the 2025 CBS figure. Ranges: 10th to 90th percentile for our model, published range for PBL. Sources: CBS (2026), TenneT (2026a), PBL (2026, p. 112), own model.}
+\fignote{Panel A: measured use to 2025, our floor (10th to 90th percentile) and TenneT's high-demand growth added to the 2025 CBS figure. Panel B: estimates for 2030 with their ranges. Estimates above the orange band imply a Dutch need. Sources: CBS (2026), TenneT (2026a), PBL (2026, p. 112), own model.}
 
 - **Below: our floor of 9.4 TWh.** It counts only growth visible in public grid queues, less expected drop-out. It is a low estimate, not a forecast or a volume to buy.
 - **Inside: 12.5 TWh after correction.** We tested the method on nine past periods and it came out 25% too low on average. The correction may go somewhat too far.
@@ -103,7 +102,7 @@ With our corrected estimate of 12.5 TWh, a need appears once about 10\% of the g
 \end{minipage}
 
 \vspace{0.35em}
-\fignote{\textbf{How to read:} the orange line is the trigger. Follow a dashed estimate to the right: where it crosses into the shaded area, a Dutch need appears. The percentage at each dot is the share of other ICT at which that happens. All of Europe adds capacity. Sources: CBS (2026), PBL (2026), TenneT (2026a), own model.}
+\fignote{The orange line is the trigger. A Dutch need arises where an estimate (dashed) lies in the shaded area; the percentages mark the share of other ICT at which this starts. All of Europe adds capacity. Sources: CBS (2026), PBL (2026), TenneT (2026a), own model.}
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{7.2cm}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
@@ -130,7 +129,7 @@ Under pay-as-bid, the published Dutch direction (TenneT, 2026b), each winner get
 
 \figtitle{4}{Pay-as-cleared costs more on our central estimates, and far more when supply is short}
 \cfig{0.84}{figures/fig_cost.png}
-\fignote{\textbf{How to read:} each blue bar runs from the cost if plants bid their own cost to the cost if they bid up. Red diamonds show pay-as-cleared, and the red line its range for the market income of closing gas plants. The grey area is the cabinet's own estimate, for a design like Belgium's. The green line applies Belgian auction prices to our Dutch volume. Volume for high demand; 30\% of closing gas plants mothballed. Sources: KGG (2026, p. 9), Elia (2025--2026), own model.}
+\fignote{Blue bars run from bids at cost to bids raised towards the expected price. Red line: range for the market income of closing gas plants. Grey area: the cabinet's estimate for a design like Belgium's. Green line: Belgian auction prices applied to our Dutch volume. High demand; 30\% of closing gas plants mothballed. Sources: KGG (2026, p. 9), Elia (2025--2026), own model.}
 
 - **How plants bid decides the saving.** With European coordination, pay-as-bid costs EUR 224 to 450 M a year and pay-as-cleared EUR 514 M (343 to 686). If plants bid their cost, pay-as-bid saves EUR 198 to 290 M. If they bid up towards the expected price, EUR 64 to 69 M is left.
 - **A price cap limits market power.** The auction cannot be filled without the largest owner. Under pay-as-bid that owner could add EUR 16 to 53 M a year with the cap we assume, and EUR 113 to 201 M without one.
@@ -141,7 +140,7 @@ Under pay-as-bid, the published Dutch direction (TenneT, 2026b), each winner get
 
 \figtitle{5}{Who pays (A), and the flexibility reward that is left under fixed tariff windows (B)}
 \cfig{0.76}{figures/fig_shares_flex.png}
-\fignote{\textbf{How to read:} in A, grey is the share of electricity use, blue the share of cost under ACM's draft tariff windows, and navy the share if cost falls on the scarcest hours. B shows how much of a household's saving from shifting its use is left under ACM's windows, compared with a charge on the scarcest hours only. Data centres: TenneT's category. Sources: PBL (2026, p. 107), ACM (2026, p. 4), own model.}
+\fignote{Panel A: share of electricity use and share of cost under ACM's draft tariff windows and under a charge on the scarcest hours. Panel B: part of the household saving from shifting use that remains under ACM's windows, relative to a charge on the scarcest hours only. Data centres: TenneT's category. Sources: PBL (2026, p. 107), ACM (2026, p. 4), own model.}
 
 The plan puts at least 90% of the cost on the scarcest hours (CISAF; EC, 2025). Household use is relatively high then, while data-centre use is flat. So households would pay 27% of the cost, or EUR 61 to 122 M a year under pay-as-bid. Fixed tariff windows, as the regulator ACM drafts them (ACM, 2026), lower that to 24%, but they also weaken the reward for being flexible: a home battery keeps 62% of its saving, a heat pump 18% and smart EV charging 9%.
 
@@ -150,7 +149,7 @@ The plan puts at least 90% of the cost on the scarcest hours (CISAF; EC, 2025). 
 \begin{minipage}[t]{0.45\textwidth}
 \figtitle{6}{Shortage hours vary sharply by year}
 \includegraphics[width=\textwidth]{figures/fig_hours.png}
-\fignote{\textbf{How to read:} each bar is the share of TenneT's 360 simulated years with that many shortage hours, for 2030 with high demand and before capacity is added. Source: TenneT (2026a).}
+\fignote{Share of TenneT's 360 simulated years by number of shortage hours, 2030 with high demand, before capacity is added. Source: TenneT (2026a).}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.51\textwidth}\setlength{\parskip}{0.38em}
 \vspace{0.15em}
@@ -174,24 +173,12 @@ Contract for shortages only (does not exist yet) & Switched off only when the wh
 
 \newpage
 
-\begin{tcolorbox}[colback=briefpale,colframe=briefpale,borderline west={3pt}{0pt}{briefnavy},sharp corners,boxsep=1pt,left=10pt,right=9pt,top=6pt,bottom=6pt,before skip=1em,after skip=0.8em]
-{\small\bfseries\color{briefnavy}Where TenneT's view would help most}
-\begin{enumerate}\small
-\item Can the split of TenneT's ``Datacenters'' category between data centres and other ICT be shared or published? It would narrow the trigger directly.
-\item Is our reading of the two missing-capacity runs (0.4 GW and 3.7 GW) right?
-\item Can new capacity receive a multi-year contract in the Y-1 auctions, or only in later Y-4 auctions?
-\item What evidence is there on how far plants would bid above their cost under pay-as-bid?
-\end{enumerate}
-\end{tcolorbox}
+\finding{Method}
 
-\finding{How this study was built}
-
-\figtitle{7}{One open model, from grid queues to who pays}
+\figtitle{7}{Structure of the model}
 \cfig{1.0}{figures/fig_method.png}
 
-\fignote{\textbf{How to read:} each box takes the result of the box before it. The lines in a box show its main data and checks.}
-
-All data is public and all code is open. More than 400 automated tests guard the model and its results.
+\fignote{Each stage uses the result of the previous one. Source: own model.}
 
 \vspace{0.7em}
 
@@ -219,7 +206,7 @@ All data is public and all code is open. More than 400 automated tests guard the
 \begin{tcolorbox}[colback=white,colframe=briefborder,boxrule=0.5pt,borderline north={2pt}{0pt}{briefnavy},sharp corners,boxsep=1pt,left=10pt,right=10pt,top=6pt,bottom=6pt,before skip=0pt,after skip=0.6em]
 {\small\bfseries\color{briefnavy}About the author}\par\vspace{0.2em}
 {\footnotesize Mukunda Badarinath holds an MSc in Sustainable Energy Technology from TU Delft and built this study independently, both the model and the dashboard. The MSc thesis (2025, with Tata Steel as external partner) developed a stochastic bidding model with risk management for the day-ahead electricity market.\par\vspace{0.3em}
-\textbf{Dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\hfill\textbf{Code and data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{GitHub}\hfill\textbf{Contact:} \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\par}
+\textbf{Dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\qquad\textbf{Code and data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{GitHub}\par\vspace{0.15em}\textbf{Contact:} \href{mailto:mukundabadarinath@outlook.com}{mukundabadarinath@outlook.com}, \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\par}
 \end{tcolorbox}
 
 \briefrefs
