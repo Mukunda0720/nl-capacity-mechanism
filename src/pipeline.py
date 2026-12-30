@@ -53,13 +53,11 @@ STEPS = [
     ("checkpoint 2 v3", lambda: _lazy("checkpoint2_v3")),
     ("CISAF policies and cross-border reservation", lambda: _lazy("cisaf_v3")),
     ("T-1 plant ownership", lambda: _lazy("t1_ownership")),
-    ("T-1 market power under CISAF", lambda: _lazy("t1_power_cisaf")),
     ("C2 firmness and corrected case", _c2_firmness),
-    ("C3 reservation and C4 scans", lambda: _lazy("c3_c4_v3")),
     ("CONE sensitivity", lambda: _lazy("cone_sensitivity")),
-    ("price step rule Monte Carlo", lambda: _lazy("price_rule")),
     ("flow-based identity check", lambda: _lazy("identity_flowbased")),
     ("design direction for 2029-30", lambda: _lazy("design_direction")),
+    ("split between data centres and other ICT", lambda: _lazy("ict_split")),
     ("dashboard data", dashboard_data.main),
 ]
 

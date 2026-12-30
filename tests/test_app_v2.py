@@ -353,7 +353,7 @@ def test_clearing_curve_keeps_closing_gas_block_up_to_16_4_gw() -> None:
 
 
 @pytest.mark.skipif(not (ROOT / "results" / "dd_costs.csv").exists(), reason="results/ missing")
-def test_public_entrypoints_about_box_and_v1_backup() -> None:
+def test_public_entrypoints_and_about_box() -> None:
     for entry in (ROOT / "app" / "streamlit_app.py", ROOT / "app_v2" / "streamlit_app.py"):
         at = AppTest.from_file(str(entry), default_timeout=120)
         at.run()
@@ -361,13 +361,8 @@ def test_public_entrypoints_about_box_and_v1_backup() -> None:
         text = _all_text(at)
         assert "Mukunda Badarinath" in text
         assert "Not a substitute for TenneT's own models" in text
-        assert "brief.pdf" in text and "report.pdf" in text and "nl-capacity-mechanism" in text
+        assert "brief/brief.pdf" in text and "report.pdf" not in text and "nl-capacity-mechanism" in text
         assert "Four Questions Still Open" in text
-
-    # v1 backup remains runnable
-    at_v1 = AppTest.from_file(str(ROOT / "app" / "streamlit_app_v1.py"), default_timeout=120)
-    at_v1.run()
-    assert not at_v1.exception, [e.message for e in at_v1.exception]
 
 
 def test_app_v2_no_v1_backup_or_imperative_takeaways() -> None:

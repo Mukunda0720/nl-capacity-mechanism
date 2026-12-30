@@ -1,9 +1,7 @@
-"""Number trace: every headline number in the brief, README and dashboard Overview (and the C1 values in the report)
-matches its results file.
+"""Number trace: every published number matches its results file, and appears in the brief and the README as registered.
 
 The registry is tests/numbers.yaml. For each entry the test reads the source, applies the filter, aggregation, scale
-and rounding, and compares with the registered value. A second test checks that each registered number appears in
-each document as registered. The Overview is checked on its rendered text in the default state.
+and rounding, and compares with the registered value.
 """
 from __future__ import annotations
 
@@ -22,7 +20,7 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 REGISTRY = yaml.safe_load((Path(__file__).with_name("numbers.yaml")).read_text(encoding="utf-8"))["numbers"]
-DOCS = {"brief": ROOT / "report" / "brief.md", "readme": ROOT / "README.md", "report": ROOT / "report" / "report.md"}
+DOCS = {"brief": ROOT / "brief" / "brief.md", "readme": ROOT / "README.md"}
 
 
 def _round(x: float, d: int) -> float:
@@ -78,26 +76,7 @@ def _norm(s: str) -> str:
 
 @lru_cache(maxsize=None)
 def doc_text(doc: str) -> str:
-    if doc in DOCS:
-        return _norm(DOCS[doc].read_text(encoding="utf-8"))
-    return _norm(_overview_text())
-
-
-def _overview_text() -> str:
-    pytest.importorskip("streamlit")
-    if not (RESULTS / "dash_policy_grid.csv.gz").exists():
-        pytest.skip("dashboard grid missing")
-    from streamlit.testing.v1 import AppTest
-    from tests.test_app_pages import TEMPLATE
-    at = AppTest.from_string(TEMPLATE.format(app=ROOT / "app", root=ROOT, page="overview"), default_timeout=180)
-    at.run()
-    assert not at.exception, [x.message for x in at.exception]
-    parts = []
-    for kind in ("title", "header", "subheader", "markdown", "caption", "info", "text"):
-        parts += [str(x.value) for x in getattr(at, kind)]
-    for m in at.metric:
-        parts += [str(m.label), str(m.value), str(getattr(m, "help", "") or "")]
-    return "\n".join(parts)
+    return _norm(DOCS[doc].read_text(encoding="utf-8"))
 
 
 IDS = [e["id"] for e in REGISTRY]

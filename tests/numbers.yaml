@@ -1,1913 +1,2857 @@
-# Registry of the headline numbers in the brief (report/brief.md), the README and the dashboard Overview.
-# Read by tests/test_headline_numbers.py.
+# Registry of the published numbers. Each entry ties a number to a results file, and to its text in the brief
+# (brief/brief.md) and the README. Read by tests/test_headline_numbers.py.
 #
-# Each entry:
 #   id        short name
 #   value     the number as the documents show it (after scale and rounding)
 #   file      results file (in results/), or python: "module:ATTR" for a sourced constant
 #   column    column of that file
-#   filter    column: value pairs that select the rows (strings compared as text, numbers with a tolerance,
-#             a list matches any of its values)
+#   filter    column: value pairs that select the rows (a list matches any of its values)
 #   agg       only (default, exactly one row), min, max or mean over the selected rows
-#   minus     optional second filter on the same file and column. Its value is subtracted (a difference)
-#   scale     multiplier before rounding (100 for a share shown in %, -1 for a saving shown as a change)
+#   minus     optional second filter on the same file and column. Its value is subtracted
+#   scale     multiplier before rounding (100 for a share shown in %)
 #   round     decimals (negative rounds to tens, hundreds)
-#   text      the string that must appear in each document: one string for all, or one per document
-#   docs      which documents show it: brief, readme, overview, report
-#
-# Ranges run default bid rule first, then Belgian-calibrated, as in the documents.
+#   text      the string that must appear in each document
+#   docs      which documents show it: brief, readme (empty: checked against the results file only)
 
 numbers:
-  # ---- Design direction for 2029-30 (src/design_direction.py) -------------------------------------
-  - id: dd_cost_mvz_high_low
-    value: 224
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", overview: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
-    docs: [brief, readme, overview, report]
-  - id: dd_cost_mvz_high_high
-    value: 450
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: {brief: "224 to 450", readme: "EUR 224 to 450 M", overview: "EUR 224 to 450 M", report: "EUR 224 to 450 M"}
-    docs: [brief, readme, overview, report]
-  - id: dd_cost_only_nl_low
-    value: 280
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: "280 to 506"
-    docs: [brief, readme, overview, report]
-  - id: dd_cost_only_nl_high
-    value: 506
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: "280 to 506"
-    docs: [brief, readme, overview, report]
-  - id: dd_over_low
-    value: 25
-    file: dd_costs.csv
-    column: over_cost
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: {brief: "25 to 128", readme: "EUR 25 to 128 M", overview: "EUR 25 to 128 M", report: "EUR 25 to 128 M"}
-    docs: [brief, overview, report]
-  - id: dd_over_high
-    value: 128
-    file: dd_costs.csv
-    column: over_cost
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: {brief: "25 to 128", readme: "EUR 25 to 128 M", overview: "EUR 25 to 128 M", report: "EUR 25 to 128 M"}
-    docs: [brief, overview, report]
-  - id: dd_over_only_nl
-    value: 0
-    file: dd_costs.csv
-    column: over_cost
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: "0"
-    docs: []
-  - id: dd_over_only_nl_backstop
-    value: 53
-    file: dd_costs.csv
-    column: over_cost
-    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: "53"
-    docs: []
-  - id: dd_over_ipc25_high
-    value: 56
-    file: dd_costs.csv
-    column: over_cost
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 25.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: {overview: "to EUR 56 M", report: "cuts the shaded case on our default rule to EUR 56 M"}
-    docs: [overview, report]
-  - id: dd_c_per_ab_high
-    value: 3.8
-    file: dd_costs.csv
-    column: c_per_ab
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 1
-    text: "0.1 to 3.8 euros per euro"
-    docs: [report]
-  - id: dd_c_per_ab_low
-    value: 0.1
-    file: dd_costs.csv
-    column: c_per_ab
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 1
-    text: "0.1 to 3.8 euros per euro"
-    docs: [report]
-  - id: dd_unserved_only_nl
-    value: 1.64
-    file: dd_costs.csv
-    column: unserved_gw_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 2
-    text: "1.64 GW"
-    docs: [overview]
-  - id: dd_shortfall_only_nl
-    value: 452
-    file: dd_costs.csv
-    column: shortfall_value_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: "EUR 452 M"
-    docs: [overview]
-  - id: dd_new_gw_only_nl
-    value: 1.64
-    file: dd_costs.csv
-    column: new_gw_mvz_high
-    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 2
-    text: "1.64 GW"
-    docs: []
-  # ---- The pricing rule for 2029-30, like for like (results/dd_pricing.csv) ----------------------
-  - id: pc_cost_coordinated
-    value: 514
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: {brief: "Pay-as-cleared costs EUR 514 M (343 to 686)", readme: "| 224 to 450 | 514 (343 to 686) |", overview: "EUR 514 M", report: "EUR 514 M under pay-as-cleared"}
-    docs: [brief, readme, overview, report]
-  - id: pc_cost_only_nl
-    value: 1481
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: "1,481"
-    docs: [brief, readme, overview, report]
-  - id: my_only_nl_low
-    value: 378
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: "378 to 605"
-    docs: [brief, readme, report]
-  - id: my_only_nl_high
-    value: 605
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: "378 to 605"
-    docs: [brief, readme, report]
-  - id: my_only_nl_clear
-    value: 1086
-    file: dd_costs.csv
-    column: cost_mvz_high
-    filter: {y1_regime: multiyear_backstop, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: "1,086"
-    docs: [brief, readme, report]
-  - id: pc_stake_low
-    value: 64
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: {readme: "| 64 to 290 |", overview: "EUR 64 to 290 M", report: "| 64 to 290 |"}
-    docs: [readme, overview, report]
-  - id: pc_stake_high
-    value: 290
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: {readme: "| 64 to 290 |", overview: "EUR 64 to 290 M", report: "| 64 to 290 |"}
-    docs: [readme, overview, report]
-  - id: pc_stake_cost_low
-    value: 198
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: cost}
-    agg: min
-    round: 0
-    text: "EUR 198 to 290 M"
-    docs: [readme, report]
-  - id: pc_stake_shaded_low
-    value: 64
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: shaded}
-    agg: min
-    round: 0
-    text: {brief: "EUR 64 to 69 M", readme: "EUR 64 to 69 M", overview: "EUR 64 to 69 M", report: "EUR 64 to 69 M"}
-    docs: [brief, readme, overview, report]
-  - id: pc_stake_shaded_high
-    value: 69
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bids: shaded}
-    agg: max
-    round: 0
-    text: {brief: "EUR 64 to 69 M", readme: "EUR 64 to 69 M", overview: "EUR 64 to 69 M", report: "EUR 64 to 69 M"}
-    docs: [brief, readme, overview, report]
-  - id: pc_stake_only_nl_low
-    value: 975
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 0
-    text: "975 to 1,201"
-    docs: [readme, report]
-  - id: pc_stake_only_nl_high
-    value: 1201
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 0
-    text: "975 to 1,201"
-    docs: [readme, report]
-  - id: pc_stake_shaded_ipc25_low
-    value: 114
-    file: dd_pricing.csv
-    column: stake_mvz_high
-    filter: {case: coordinated, ipc: 25.0, bids: shaded}
-    agg: min
-    round: 0
-    text: "EUR 114 to 141 M"
-    docs: [report]
-  - id: pc_shading_default
-    value: 222
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bid_rule: default, bids: shaded}
-    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
-    round: 0
-    text: "EUR 134 to 222 M"
-    docs: [readme, report]
-  - id: pc_shading_belgian
-    value: 134
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: shaded}
-    minus: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: cost}
-    round: 0
-    text: "EUR 134 to 222 M"
-    docs: [readme, report]
-  - id: pc_bidrule_cost
-    value: 92
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: cost}
-    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
-    round: 0
-    text: "EUR 5 to 92 M"
-    docs: [readme, report]
-  - id: pc_bidrule_shaded
-    value: 5
-    file: dd_pricing.csv
-    column: cost_mvz_high
-    filter: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: shaded}
-    minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: shaded}
-    round: 0
-    text: "EUR 5 to 92 M"
-    docs: [readme, report]
-  - id: pc_over_low
-    value: 56
-    file: dd_pricing.csv
-    column: over_cost
-    filter: {case: coordinated, ipc: 30.0, bids: clear}
-    agg: min
-    round: 0
-    text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
-    docs: [readme, overview, report]
-  - id: pc_over_high
-    value: 196
-    file: dd_pricing.csv
-    column: over_cost
-    filter: {case: coordinated, ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
-    docs: [readme, overview, report]
-  - id: pc_over_only_nl
-    value: 0
-    file: dd_pricing.csv
-    column: over_cost
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 0
-    text: "0"
-    docs: []
-  - id: pc_bill
-    value: 16.4
-    file: dd_pricing.csv
-    column: eur_hh_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: clear}
-    agg: max
-    round: 1
-    text: {brief: "EUR 16.4 under pay-as-cleared", readme: "EUR 16.4 under pay-as-cleared", report: "16.4 EUR under pay-as-cleared"}
-    docs: [brief, readme, report]
-  - id: pc_bill_only_nl
-    value: 47.2
-    file: dd_pricing.csv
-    column: eur_hh_mvz_high
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: "only NL", ipc: 30.0, bids: clear}
-    agg: max
-    round: 1
-    text: "47.2"
-    docs: [readme, report]
-  - id: dd_uplift_ipc_low
-    value: 16
-    file: dd_market_power.csv
-    column: uplift_pivotal_ipc
-    filter: {mothball: 0.3, ipc: 30.0, bids: cost}
-    agg: min
-    round: 0
-    text: {brief: "16 to 53", readme: "EUR 16 to 53 M", report: "EUR 16 to 53 M"}
-    docs: [readme, report]
-  - id: dd_uplift_ipc_high
-    value: 53
-    file: dd_market_power.csv
-    column: uplift_pivotal_ipc
-    filter: {mothball: 0.3, ipc: 30.0, bids: cost}
-    agg: max
-    round: 0
-    text: {brief: "16 to 53", readme: "EUR 16 to 53 M", report: "EUR 16 to 53 M"}
-    docs: [readme, report]
-  - id: dd_uplift_ipc25_high
-    value: 32
-    file: dd_market_power.csv
-    column: uplift_pivotal_ipc
-    filter: {mothball: 0.3, ipc: 25.0, bids: cost}
-    agg: max
-    round: 0
-    text: "EUR 6 to 32 M"
-    docs: [report]
-  - id: dd_uplift_no_ipc_low
-    value: 113
-    file: dd_market_power.csv
-    column: uplift_pivotal_no_ipc
-    filter: {mothball: 0.3, ipc: 30.0, sized: MVZ high, bids: cost}
-    agg: min
-    round: 0
-    text: "113 to 201"
-    docs: [readme, report]
-  - id: dd_uplift_no_ipc_high
-    value: 201
-    file: dd_market_power.csv
-    column: uplift_pivotal_no_ipc
-    filter: {mothball: 0.3, ipc: 30.0, sized: MVZ high, bids: cost}
-    agg: max
-    round: 0
-    text: "113 to 201"
-    docs: [readme, report]
-  - id: dd_pivotal_share_min
-    value: 1.0
-    file: dd_market_power.csv
-    column: pivotal_share
-    filter: {mothball: 0.3, ipc: 30.0}
-    agg: min
-    round: 1
-    text: {brief: "needed to meet demand in every simulation", readme: "pivotal in every draw", report: "pivotal in every draw"}
-    docs: [brief, readme, report]
-  - id: dd_payback_low
-    value: 169
-    file: dd_payback.csv
-    column: payback_low
-    filter: {hmmcp: 4000.0, ro_mode: fixed_bids, h_infra: 0.0, case: coordinated, sized: MVZ high, bids: [cost, shaded], strike: 500.0}
-    agg: min
-    round: 0
-    text: "169"
-    docs: []
-  - id: dd_payback_high
-    value: 194
-    file: dd_payback.csv
-    column: payback_low
-    filter: {hmmcp: 4000.0, ro_mode: fixed_bids, h_infra: 0.0, case: coordinated, sized: MVZ high, bids: [cost, shaded], strike: 500.0}
-    agg: max
-    round: 0
-    text: "194"
-    docs: []
-  - id: dd_payback_net_fixed_high
-    value: 257
-    file: dd_payback.csv
-    column: net_high
-    filter: {hmmcp: 4000.0, ro_mode: fixed_bids, h_infra: 0.0, case: coordinated, sized: MVZ high, bids: [cost, shaded], strike: 500.0}
-    agg: max
-    round: 0
-    text: "EUR 55 to 257 M"
-    docs: [report]
-  - id: dd_payback_per_mw
-    value: 14
-    file: dd_payback.csv
-    column: payback_per_mw_kEUR
-    filter: {hmmcp: 4000.0, ro_mode: fixed_bids, h_infra: 0.0, strike: 500.0}
-    agg: max
-    round: 0
-    text: "14.0 kEUR/MW/yr"
-    docs: [report]
-  - id: dd_payback_per_mw_infra
-    value: 20.8
-    file: dd_payback.csv
-    column: payback_per_mw_kEUR
-    filter: {hmmcp: 4000.0, ro_mode: fixed_bids, h_infra: 6.8, strike: 500.0}
-    agg: max
-    round: 1
-    text: "20.8 kEUR/MW/yr"
-    docs: [report]
-  - id: dd_payback_endo_exempt_cost
-    value: 224
-    file: dd_payback.csv
-    column: net_high
-    filter: {hmmcp: 4000.0, ro_mode: endogenous_ipc_exempt, h_infra: 6.8, bid_rule: default, case: coordinated, sized: MVZ high, bids: cost, strike: 500.0}
-    round: 0
-    text: "224"
-    docs: []
-  - id: dd_payback_endo_exempt_shaded
-    value: 265
-    file: dd_payback.csv
-    column: net_high
-    filter: {hmmcp: 4000.0, ro_mode: endogenous_ipc_exempt, h_infra: 6.8, bid_rule: default, case: coordinated, sized: MVZ high, bids: shaded, strike: 500.0}
-    round: 0
-    text: "265"
-    docs: []
-  - id: dd_payback_endo_exempt_clear
-    value: 534
-    file: dd_payback.csv
-    column: net_high
-    filter: {hmmcp: 4000.0, ro_mode: endogenous_ipc_exempt, h_infra: 6.8, bid_rule: default, case: coordinated, sized: MVZ high, bids: clear, strike: 500.0}
-    round: 0
-    text: "534"
-    docs: []
-  - id: dd_payback_endo_capped_wedge_default
-    value: 107
-    file: dd_payback.csv
-    column: ipc_wedge_meur
-    filter: {hmmcp: 4000.0, ro_mode: endogenous_ipc_capped, h_infra: 6.8, bid_rule: default, case: coordinated, sized: MVZ high, bids: cost, strike: 500.0}
-    round: 0
-    text: "107"
-    docs: []
-  - id: dd_payback_endo_capped_wedge_belgian
-    value: 194
-    file: dd_payback.csv
-    column: ipc_wedge_meur
-    filter: {hmmcp: 4000.0, ro_mode: endogenous_ipc_capped, h_infra: 6.8, bid_rule: Belgian-calibrated, case: coordinated, sized: MVZ high, bids: cost, strike: 500.0}
-    round: 0
-    text: "194"
-    docs: []
-  # ---- R1 Cross-border, regulatory sensitivities, CISAF XB reservation & VoLL-sloped ---------------
-  - id: xb_nov18_delta_low
-    value: 52
-    file: dd_cross_border.csv
-    column: delta_cost_vs_derogation
-    filter: {xb_regime: Nov18_explicit_Y1_XB, mec_gw: 3.7, ipc: 30.0}
-    agg: min
-    round: 0
-    text: "52 to 129"
-    docs: [overview]
-  - id: xb_nov18_delta_high
-    value: 129
-    file: dd_cross_border.csv
-    column: delta_cost_vs_derogation
-    filter: {xb_regime: Nov18_explicit_Y1_XB, mec_gw: 3.7, ipc: 30.0}
-    agg: max
-    round: 0
-    text: "52 to 129"
-    docs: [overview]
-  - id: xb_relief_only_nl_social_saving_low
-    value: 1305
-    file: dd_cross_border.csv
-    column: delta_social_cost_vs_only_nl_no_xb
-    filter: {xb_regime: OnlyNL_with_XB_relief, mec_gw: [2.5, 3.7], bids: clear, ipc: 30.0}
-    agg: max
-    scale: -1
-    round: 0
-    text: "1,305 to 1,514"
-    docs: [overview]
-  - id: xb_relief_only_nl_social_saving_high
-    value: 1514
-    file: dd_cross_border.csv
-    column: delta_social_cost_vs_only_nl_no_xb
-    filter: {xb_regime: OnlyNL_with_XB_relief, mec_gw: [2.5, 3.7], bids: clear, ipc: 30.0}
-    agg: min
-    scale: -1
-    round: 0
-    text: "1,305 to 1,514"
-    docs: [overview]
-  - id: xb_relief_only_nl_unserved_mec15
-    value: 0.14
-    file: dd_cross_border.csv
-    column: unserved_gw_mvz_high
-    filter: {xb_regime: OnlyNL_with_XB_relief, mec_gw: 1.5, p_xb_keur: 14.01, bid_rule: default, ipc: 30.0, bids: clear}
-    round: 2
-    text: "0.14"
-    docs: []
-  - id: reg_sde_saving_low
-    value: 32
-    file: dd_regulatory.csv
-    column: delta_cost_vs_base
-    filter: {lever: sde_excluded, case: coordinated, bids: [shaded, clear], ipc: 30.0}
-    agg: max
-    scale: -1
-    round: 0
-    text: "32 to 38"
-    docs: [overview]
-  - id: reg_sde_saving_high
-    value: 38
-    file: dd_regulatory.csv
-    column: delta_cost_vs_base
-    filter: {lever: sde_excluded, case: coordinated, bids: [shaded, clear], ipc: 30.0}
-    agg: min
-    scale: -1
-    round: 0
-    text: "32 to 38"
-    docs: [overview]
-  - id: reg_gas_viable_clear_saving
-    value: 171
-    file: dd_regulatory.csv
-    column: delta_cost_vs_base
-    filter: {lever: gas_viable_no_exit, case: coordinated, bid_rule: default, bids: clear, ipc: 30.0}
-    scale: -1
-    round: 0
-    text: "171"
-    docs: []
-  - id: reg_art22_plus_ocgt_unserved
-    value: 1.60
-    file: dd_regulatory.csv
-    column: unserved_gw_mvz_high
-    filter: {lever: art22_plus_1.2gw_ocgt, case: coordinated, bid_rule: default, bids: clear, ipc: 30.0}
-    round: 2
-    text: "1.60"
-    docs: []
-  - id: reg_dsr_split_rsi
-    value: 0.88
-    file: dd_regulatory.csv
-    column: rsi_median
-    filter: {lever: dsr_eraa_split_0.85, case: coordinated, bid_rule: default, bids: clear, ipc: 30.0}
-    round: 2
-    text: "0.88"
-    docs: []
-  - id: reg_voll_sloped_68_9_cost
-    value: 529
-    file: dd_regulatory.csv
-    column: cost_mvz_high
-    filter: {lever: voll_sloped_68.9, case: coordinated, bid_rule: default, bids: clear, ipc: 30.0}
-    round: 0
-    text: "529"
-    docs: []
-  - id: reg_voll_sloped_30_0_cost
-    value: 547
-    file: dd_regulatory.csv
-    column: cost_mvz_high
-    filter: {lever: voll_sloped_30.0, case: coordinated, bid_rule: default, bids: clear, ipc: 30.0}
-    round: 0
-    text: "547"
-    docs: []
-  - id: cisaf_xb_t4_max_share_222
-    value: 0.75
-    file: v3_cisaf_xb.csv
-    column: t4_max_share
-    filter: {bid_rule: default, design: sloped, case: coordinated, sized: MVZ high, mec_gw: 2.22, p_xb_keur: 14.01}
-    round: 2
-    text: "0.75"
-    docs: []
-  - id: cisaf_xb_coord_total_222
-    value: 428
-    file: v3_cisaf_xb.csv
-    column: total
-    filter: {bid_rule: default, design: sloped, case: coordinated, sized: MVZ high, mec_gw: 2.22, p_xb_keur: 14.01}
-    round: 0
-    text: "428"
-    docs: []
-  - id: pd_voll_sloped_68_9_coord
-    value: 526
-    file: procurement_designs.csv
-    column: cost_h_meur
-    filter: {extra_mw: 0, market: "pay-as-clear, VoLL-sloped (68.9 kEUR/MWh)", case: coordinated}
-    round: 0
-    text: "526"
-    docs: []
-  - id: pd_voll_sloped_30_0_coord
-    value: 542
-    file: procurement_designs.csv
-    column: cost_h_meur
-    filter: {extra_mw: 0, market: "pay-as-clear, VoLL-sloped (30.0 kEUR/MWh)", case: coordinated}
-    round: 0
-    text: "542"
-    docs: []
-  - id: dd_share_planned
-    value: 27
-    file: dd_household_shares.csv
-    column: household_share
-    filter: {rule: "Planned: 90% on R2 combined, 10% per kWh"}
-    scale: 100
-    round: 0
-    text: {brief: "would pay 27\\%", readme: "**27%**", overview: "27%", report: "would pay 27%"}
-    docs: [brief, readme, overview, report]
-  - id: dd_share_planned_1dp
-    value: 27.0
-    file: dd_household_shares.csv
-    column: household_share
-    filter: {rule: "Planned: 90% on R2 combined, 10% per kWh"}
-    scale: 100
-    round: 1
-    text: "27.0%"
-    docs: [readme, report]
-  - id: dd_share_r3
-    value: 24
-    file: dd_household_shares.csv
-    column: household_share
-    filter: {rule: "R3 ACM windows (sensitivity)"}
-    scale: 100
-    round: 0
-    text: {brief: "draft tariff windows it is 24\\%, or EUR 6.2 to 12.5 a year under pay-as-bid", readme: "**24%** (23.5%) if small users", report: "23.5%"}
-    docs: [brief, readme, report]
-  - id: dd_share_top500
-    value: 23.2
-    file: dd_household_shares.csv
-    column: household_share
-    filter: {rule: "90% on top 500 combined hours (about 6%), 10% per kWh"}
-    scale: 100
-    round: 1
-    text: "23.2%"
-    docs: [report]
-  - id: dd_bill_low
-    value: 7.1
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "7.1 to 14.4"
-    docs: [brief, readme, report]
-  - id: dd_bill_high
-    value: 14.4
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "7.1 to 14.4"
-    docs: [brief, readme, report]
-  - id: dd_bill_only_nl_low
-    value: 8.9
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: "only NL", rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "8.9 to 16.1"
-    docs: [readme, report]
-  - id: dd_bill_only_nl_high
-    value: 16.1
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: "only NL", rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "8.9 to 16.1"
-    docs: [readme, report]
-  - id: dd_bill_evidence_low
-    value: 6.4
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: evidence}
-    agg: min
-    round: 1
-    text: "6.4"
-    docs: []
-  - id: dd_bill_r3_high
-    value: 12.5
-    file: dd_household.csv
-    column: eur_per_household
-    filter: {case: coordinated, rule: "R3 ACM windows (sensitivity)", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "6.2 to 12.5"
-    docs: [readme, report]
-  - id: dd_battery_low
-    value: 3.1
-    file: dd_household.csv
-    column: battery_saving
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "3.1 to 6.3"
-    docs: [readme, report]
-  - id: dd_battery_high
-    value: 6.3
-    file: dd_household.csv
-    column: battery_saving
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "3.1 to 6.3"
-    docs: [readme, report]
-  - id: dd_smart_ev_low
-    value: 2.3
-    file: dd_household.csv
-    column: smart_ev_saving
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "2.3 to 4.6"
-    docs: [readme, report]
-  - id: dd_smart_ev_high
-    value: 4.6
-    file: dd_household.csv
-    column: smart_ev_saving
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "2.3 to 4.6"
-    docs: [readme, report]
-  - id: dd_smart_ev_r3_low
-    value: 0.2
-    file: dd_household.csv
-    column: smart_ev_saving
-    filter: {case: coordinated, rule: "R3 ACM windows (sensitivity)", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "0.2 to 0.5"
-    docs: [readme, report]
-  - id: dd_smart_ev_r3_high
-    value: 0.5
-    file: dd_household.csv
-    column: smart_ev_saving
-    filter: {case: coordinated, rule: "R3 ACM windows (sensitivity)", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "0.2 to 0.5"
-    docs: [readme, report]
-  - id: dd_battery_r3_high
-    value: 4.2
-    file: dd_household.csv
-    column: battery_saving
-    filter: {case: coordinated, rule: "R3 ACM windows (sensitivity)", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "2.1 to 4.2"
-    docs: [readme, report]
-  - id: dd_flex_hp_high
-    value: 1.9
-    file: dd_household.csv
-    column: flex_hp_saving
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "0.9 to 1.9"
-    docs: [report]
-  - id: dd_renter_shift_low
-    value: 4.4
-    file: dd_household.csv
-    column: renter_shift
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: min
-    round: 1
-    text: "4.4 to 8.8"
-    docs: [readme, report]
-  - id: dd_renter_shift_high
-    value: 8.8
-    file: dd_household.csv
-    column: renter_shift
-    filter: {case: coordinated, rule: "Planned: 90% on R2 combined, 10% per kWh", sized: MVZ high}
-    agg: max
-    round: 1
-    text: "4.4 to 8.8"
-    docs: [readme, report]
-  - id: dd_over_hh_low
-    value: 0.8
-    file: dd_costs.csv
-    column: eur_hh_over
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: min
-    round: 1
-    text: "0.8 to 4.1"
-    docs: [readme, report]
-  - id: dd_over_hh_high
-    value: 4.1
-    file: dd_costs.csv
-    column: eur_hh_over
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 1
-    text: "0.8 to 4.1"
-    docs: [readme, report]
-  - id: dd_over_hh_r3_high
-    value: 3.5
-    file: dd_costs.csv
-    column: eur_hh_over_r3
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 30.0, bids: [cost, shaded]}
-    agg: max
-    round: 1
-    text: "0.7 to 3.5"
-    docs: [readme, report]
-  - id: dd_ipc25_hh_high
-    value: 2.3
-    file: dd_costs.csv
-    column: ipc25_saving_eur_hh
-    filter: {y1_regime: 1yr_non_bankable, mothball: 0.3, case: coordinated, ipc: 25.0, bids: [cost, shaded]}
-    agg: max
-    round: 1
-    text: "0.0 to 2.3"
-    docs: [report]
-  # ---- 1. The CBS trigger -------------------------------------------------------------------------
-  - id: trigger_2030_ict25
-    value: 10.8
-    file: v3_cbs_trigger.csv
-    column: cbs_trigger_twh
-    filter: {year: "2030", basis: growth, ict_share: 0.25}
-    round: 1
-    text: "10.8"
-    docs: [brief, readme, overview]
-  - id: trigger_2030_ict0
-    value: 13.7
-    file: v3_cbs_trigger.csv
-    column: cbs_trigger_twh
-    filter: {year: "2030", basis: growth, ict_share: 0.0}
-    round: 1
-    text: {brief: "10.8 to 13.7", readme: "10.8 to 13.7", overview: "13.7 TWh if none is"}
-    docs: [brief, readme, overview]
-  - id: cbs_2025
-    value: 5.7
-    file: "python: src.volume:CBS_2025_TWH"
-    round: 1
-    text: "5.7 TWh"
-    docs: [brief, readme]
-  - id: mvz_2025
-    value: 8.5
-    file: "python: src.volume:MVZ_REF_2025"
-    round: 1
-    text: "8.5 TWh"
-    docs: [brief]
-  - id: model_2030_p50
-    value: 9.4
-    file: v3_backtest_corrected.csv
-    column: dc_2030_p50
-    filter: {correction: model as published}
-    round: 1
-    text: "9.4 TWh"
-    docs: [brief, readme]
-  - id: need_share_published_ict25
-    value: 6
-    file: v3_backtest_corrected.csv
-    column: share_need_2030_ict25
-    filter: {correction: model as published}
-    scale: 100
-    round: 0
-    text: "6% of draws"
-    docs: [readme, overview]
-  - id: need_share_corrected_ict25
-    value: 80
-    file: v3_backtest_corrected.csv
-    column: share_need_2030_ict25
-    filter: {correction: mean}
-    scale: 100
-    round: 0
-    text: {brief: "returns in 80% of 2030 simulations", readme: "(80% of draws in 2030)"}
-    docs: [brief, readme]
-  - id: need_share_corrected_ict0
-    value: 21
-    file: v3_backtest_corrected.csv
-    column: share_need_2030_ict0
-    filter: {correction: mean}
-    scale: 100
-    round: 0
-    text: {brief: "and in 21% if none is", readme: "(21%)"}
-    docs: [brief, readme]
-
-  # ---- 2. The identity ----------------------------------------------------------------------------
-  - id: only_nl_need_mvz_high
-    value: 3.64
-    file: volume_summary.csv
-    column: need_at_mvz_high
-    filter: {year: DY2029-30, case: only NL}
-    round: 2
-    text: {brief: "3.64 GW", overview: "3.64"}
-    docs: [brief, overview]
-  - id: only_nl_need_p50
-    value: 2.79
-    file: volume_summary.csv
-    column: need_p50
-    filter: {year: DY2029-30, case: only NL}
-    round: 2
-    text: {brief: "2.79 GW", overview: "2.79 GW"}
-    docs: [brief, overview]
-
-  # ---- 3. Forecast error under a compliant auction -----------------------------------------------
-  - id: sizing_saving_default
-    value: 34
-    file: v3_cisaf_sizing.csv
-    column: saving_sizing
-    filter: {bid_rule: default, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
-    round: 0
-    text: "34 to 31"
-    docs: [overview]
-  - id: sizing_saving_belgian
-    value: 31
-    file: v3_cisaf_sizing.csv
-    column: saving_sizing
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
-    round: 0
-    text: "34 to 31"
-    docs: [overview]
-  - id: own_firm_consumer_default
-    value: 40
-    file: v3_c2_firmness.csv
-    column: consumer_saving_cisaf
-    filter: &v1_default {variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: default}
-    round: 0
-    text: "40 to 47"
-    docs: [brief, readme]
-  - id: own_firm_consumer_belgian
-    value: 47
-    file: v3_c2_firmness.csv
-    column: consumer_saving_cisaf
-    filter: &v1_belgian {variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
-    round: 0
-    text: "40 to 47"
-    docs: [brief, readme]
-  - id: own_firm_dc_cost
-    value: 12
-    file: v3_c2_firmness.csv
-    column: dc_cost
-    filter: *v1_default
-    round: 0
-    text: "bear EUR 12 M"
-    docs: [report]
-  - id: own_firm_system_ev_default
-    value: 2
-    file: v3_c2_firmness.csv
-    column: system_saving_cisaf_ev
-    filter: *v1_default
-    round: 0
-    text: "2 to 12"
-    docs: [brief, readme]
-  - id: own_firm_system_ev_belgian
-    value: 12
-    file: v3_c2_firmness.csv
-    column: system_saving_cisaf_ev
-    filter: *v1_belgian
-    round: 0
-    text: "2 to 12"
-    docs: [brief, readme]
-  - id: own_firm_corrected_consumer_default
-    value: 7
-    file: v3_c2_firmness_corrected.csv
-    column: consumer_saving_cisaf_ev
-    filter: &v1c_default {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: default}
-    round: 0
-    text: "EUR 7 to 17 M"
-    docs: [report]
-  - id: own_firm_corrected_consumer_belgian
-    value: 17
-    file: v3_c2_firmness_corrected.csv
-    column: consumer_saving_cisaf_ev
-    filter: &v1c_belgian {demand_case: "back-test corrected (mean error), ICT share 25%", variant: V1 bring your own firmness, level: 1.0, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
-    round: 0
-    text: "EUR 7 to 17 M"
-    docs: [report]
-  - id: own_firm_corrected_system_default
-    value: 8
-    file: v3_c2_firmness_corrected.csv
-    column: system_saving_cisaf_ev
-    filter: *v1c_default
-    scale: -1
-    round: 0
-    text: "EUR +8 to -1 M"
-    docs: [report]
-  - id: own_firm_corrected_system_belgian
-    value: -1
-    file: v3_c2_firmness_corrected.csv
-    column: system_saving_cisaf_ev
-    filter: *v1c_belgian
-    scale: -1
-    round: 0
-    text: "EUR +8 to -1 M"
-    docs: [report]
-  - id: break_even_tdtr
-    value: 46
-    file: v3_c2_firmness.csv
-    column: break_even_value_tdtr_max
-    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 1.0, design: sloped, case: coordinated, bid_rule: default}
-    round: 0
-    text: {brief: "EUR 46/MWh", readme: "EUR 46/MWh", overview: "EUR 46 per MWh"}
-    docs: [brief, readme, overview]
-  - id: break_even_interruptible_low
-    value: 13800
-    file: v3_c2_firmness.csv
-    column: break_even_value_lin
-    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 1.0, design: sloped, case: coordinated, bid_rule: default}
-    round: -2
-    text: "13,800 to 14,700"
-    docs: [brief, readme, overview]
-  - id: break_even_interruptible_high
-    value: 14700
-    file: v3_c2_firmness.csv
-    column: break_even_value_exp
-    filter: {variant: "V2 adequacy-only interruptible contract (proposal)", level: 0.5, design: sloped, case: coordinated, bid_rule: default}
-    round: -2
-    text: "13,800 to 14,700"
-    docs: [brief, readme, overview]
-  - id: queue_charge_default
-    value: 21
-    file: v3_c3_reservation.csv
-    column: over_cost
-    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: default}
-    minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: default}
-    round: 0
-    text: "only EUR 21 M"
-    docs: [report]
-  - id: queue_charge_belgian
-    value: 21
-    file: v3_c3_reservation.csv
-    column: over_cost
-    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
-    minus: {exit: AEP share leaves, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
-    round: 0
-    text: "only EUR 21 M"
-    docs: [report]
-
-  # ---- 5. Who pays --------------------------------------------------------------------------------
-  - id: energy_share_households
-    value: 20
-    file: headline.csv
-    column: household_share
-    filter: {case: coordinated, rule: R0 per kWh}
-    scale: 100
-    round: 0
-    text: {brief: "use 20\\% of the electricity", readme: "20%", overview: "20%"}
-    docs: [brief, readme, overview]
-  - id: cost_share_households_r3_1dp
-    value: 23.5
-    file: headline.csv
-    column: household_share
-    filter: {case: coordinated, rule: "R3 windows ACM draft, large on R2 combined"}
-    scale: 100
-    round: 1
-    text: "23.5%"
-    docs: [readme]
-  - id: sizing_household_default
-    value: 0.9
-    file: v3_cisaf_sizing.csv
-    column: hh_saving_sizing_r3
-    filter: {bid_rule: default, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
-    round: 1
-    text: "0.9 to 0.9"
-    docs: [readme]
-  - id: sizing_household_belgian
-    value: 0.9
-    file: v3_cisaf_sizing.csv
-    column: hh_saving_sizing_r3
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated, t1_new: true, t4_share: 0.9}
-    round: 1
-    text: "0.9 to 0.9"
-    docs: [readme]
-  # ---- README caveat: CONE sensitivity ------------------------------------------------------------
-  - id: cone_hours_plus30
-    value: 1.0
-    file: v3_cone_sensitivity.csv
-    column: hours_net
-    filter: {capex_scale: 1.3, bid_rule: default, case: only NL}
-    round: 1
-    text: "1.0 to 1.2 hours"
-    docs: [readme]
-  - id: cone_hours_plus50
-    value: 1.2
-    file: v3_cone_sensitivity.csv
-    column: hours_net
-    filter: {capex_scale: 1.5, bid_rule: default, case: only NL}
-    round: 1
-    text: "1.0 to 1.2 hours"
-    docs: [readme]
-  - id: cone_only_nl_plus30
-    value: 12
-    file: v3_cone_sensitivity.csv
-    column: change_vs_base
-    filter: {capex_scale: 1.3, bid_rule: default, case: only NL}
-    round: 0
-    text: "EUR 12 to 19 M"
-    docs: [readme]
-  - id: cone_only_nl_plus50
-    value: 19
-    file: v3_cone_sensitivity.csv
-    column: change_vs_base
-    filter: {capex_scale: 1.5, bid_rule: default, case: only NL}
-    round: 0
-    text: "EUR 12 to 19 M"
-    docs: [readme]
-
-  # ---- C1: three parts of the two-stage saving (report, Section 5 and the procurement appendix) ---------
-  - id: c1_saving_coord
-    value: 212
-    file: v3_value_of_information.csv
-    column: saving_reliable
-    filter: {case: coordinated, design: sloped, mothball: 0.3}
-    round: 0
-    text: "saves EUR 212 M a year in the coordinated case"
-    docs: [report]
-  - id: c1_segmentation_default
-    value: 25
-    file: v3_c3_reservation.csv
-    column: segmentation
-    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: default}
-    round: 0
-    text: "is worth EUR 25 to 32 M"
-    docs: [report]
-  - id: c1_segmentation_belgian
-    value: 32
-    file: v3_c3_reservation.csv
-    column: segmentation
-    filter: {exit: no exit, design: sloped, case: coordinated, bid_rule: Belgian-calibrated}
-    round: 0
-    text: "is worth EUR 25 to 32 M"
-    docs: [report]
-  - id: c1_uncertainty_coord
-    value: 2
-    file: v3_value_of_information.csv
-    column: uncertainty_reliable
-    filter: {case: coordinated, design: sloped, mothball: 0.3}
-    round: 0
-    text: "costs EUR 2 M or less"
-    docs: [report]
-  - id: c1_uncertainty_only_nl
-    value: 342
-    file: v3_value_of_information.csv
-    column: uncertainty_reliable
-    filter: {case: only NL, design: sloped, mothball: 0.3}
-    round: 0
-    text: "not knowing the draw costs EUR 342 M"
-    docs: [report]
-  - id: c1_price_step_only_nl
-    value: 329
-    file: v3_value_of_information.csv
-    column: unc_price_step
-    filter: {case: only NL, design: sloped, mothball: 0.3}
-    round: 0
-    text: "EUR 329 M of it is the price step"
-    docs: [report]
-  - id: c1_remainder_only_nl
-    value: 13
-    file: v3_value_of_information.csv
-    column: unc_remainder
-    filter: {case: only NL, design: sloped, mothball: 0.3}
-    round: 0
-    text: "The remainder, EUR 13 M"
-    docs: [report]
-  - id: c1_share_draws_step
-    value: 74
-    file: v3_value_of_information.csv
-    column: unc_share_draws_step
-    filter: {case: only NL, design: sloped, mothball: 0.3}
-    scale: 100
-    round: 0
-    text: "In 74% of draws"
-    docs: [report]
-  - id: c1_saving_only_nl
-    value: 32
-    file: v3_value_of_information.csv
-    column: saving_reliable
-    filter: {case: only NL, design: sloped, mothball: 0.3}
-    round: 0
-    text: "the saving at equal reliability is EUR 32 M"
-    docs: [report]
-  - id: c1_saving_coord_mb0
-    value: 215
-    file: v3_value_of_information.csv
-    column: saving_reliable
-    filter: {case: coordinated, design: sloped, mothball: 0.0}
-    round: 0
-    text: "| 215 | 237 |"
-    docs: [report]
-  - id: c1_segmentation_coord_mb0
-    value: 26
-    file: v3_value_of_information.csv
-    column: segmentation
-    filter: {case: coordinated, design: sloped, mothball: 0.0}
-    round: 0
-    text: "| 26 | "
-    docs: [report]
-  - id: c1_saving_coord_mb30
-    value: 212
-    file: v3_value_of_information.csv
-    column: saving_reliable
-    filter: {case: coordinated, design: sloped, mothball: 0.3}
-    round: 0
-    text: "| 212 | 237 |"
-    docs: [report]
-  - id: c1_segmentation_coord_mb30
-    value: 25
-    file: v3_value_of_information.csv
-    column: segmentation
-    filter: {case: coordinated, design: sloped, mothball: 0.3}
-    round: 0
-    text: "| 25 | "
-    docs: [report]
-  - id: c1_saving_coord_mb60
-    value: 207
-    file: v3_value_of_information.csv
-    column: saving_reliable
-    filter: {case: coordinated, design: sloped, mothball: 0.6}
-    round: 0
-    text: "| 207 | 237 |"
-    docs: [report]
-  - id: c1_segmentation_coord_mb60
-    value: 18
-    file: v3_value_of_information.csv
-    column: segmentation
-    filter: {case: coordinated, design: sloped, mothball: 0.6}
-    round: 0
-    text: "| 18 | "
-    docs: [report]
-
-  # ---- Over-forecast cost in three parts: a extra MW at the old price, b step on the extra MW, c step on MW bought anyway
-  - id: inframarginal_default
-    value: 6.0
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    text: "transfers EUR 6.0 to inframarginal capacity"
-    round: 1
-    docs: [report]
-  - id: inframarginal_belgian
-    value: 0.7
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    text: {brief: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", readme: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", overview: "about 0.7 to 6 euros per euro of extra capacity, depending on the size of the price step", report: "EUR 0.7 on the Belgian-calibrated rule"}
-    round: 1
-    docs: [report]
-  - id: inframarginal_stepped_default
-    value: 5.5
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: default, design: clear, case: coordinated}
-    round: 1
-    text: "EUR 5.5 and 0.9 under stepped supply"
-    docs: [report]
-  - id: inframarginal_stepped_belgian
-    value: 0.9
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: Belgian-calibrated, design: clear, case: coordinated}
-    round: 1
-    text: "EUR 5.5 and 0.9 under stepped supply"
-    docs: [report]
-  - id: inframarginal_only_nl
-    value: 4.0
-    file: v3_bid_rule_range.csv
-    column: inframarginal_per_extra
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 1
-    text: "the ratio is 4.0 under the sloped design"
-    docs: [report]
-  - id: extra_capacity_default
-    value: 27
-    file: v3_bid_rule_range.csv
-    column: extra_capacity
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "the extra capacity costs EUR 27 M a year"
-    docs: [report]
-  - id: extra_capacity_belgian
-    value: 30
-    file: v3_bid_rule_range.csv
-    column: extra_capacity
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 0
-    text: "it costs EUR 30 M for 0.86 GW"
-    docs: [report]
-  - id: part_a_default
-    value: 18
-    file: v3_bid_rule_range.csv
-    column: extra_at_old_price
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "EUR 18 M for the extra MW at the old price"
-    docs: [report]
-  - id: part_b_default
-    value: 9
-    file: v3_bid_rule_range.csv
-    column: step_on_extra
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "EUR 9 M for the price step on those MW"
-    docs: [report]
-  - id: part_c_default
-    value: 162
-    file: v3_bid_rule_range.csv
-    column: step_on_need
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 0
-    text: "EUR 162 M a year in the coordinated default"
-    docs: [report]
-  - id: part_c_belgian
-    value: 22
-    file: v3_bid_rule_range.csv
-    column: step_on_need
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 0
-    text: "EUR 22 M with Belgian-calibrated bids"
-    docs: [report]
-  - id: insurance_value_curve
-    value: 176
-    file: v3_insurance.csv
-    column: eens_curve_value_meur
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: {report: "worth EUR 176 to 194 M at VoLL", readme: "worth EUR 176 to 215 M"}
-    docs: [report]
-  - id: insurance_value_upper
-    value: 194
-    file: v3_insurance.csv
-    column: eens_upper_value_meur
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "worth EUR 176 to 194 M at VoLL"
-    docs: [report]
-  - id: insurance_value_upper_max
-    value: 215
-    file: v3_insurance.csv
-    column: eens_upper_value_meur
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "against EUR 193 to 215 M"
-    docs: [report]
-  - id: insurance_value_curve_belgian
-    value: 191
-    file: v3_insurance.csv
-    column: eens_curve_value_meur
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 0
-    text: "against EUR 191 to 212 M"
-    docs: [report]
-  - id: insurance_value_upper_belgian
-    value: 212
-    file: v3_insurance.csv
-    column: eens_upper_value_meur
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 0
-    text: "against EUR 191 to 212 M"
-    docs: [report]
-  - id: insurance_value_curve_stepped
-    value: 193
-    file: v3_insurance.csv
-    column: eens_curve_value_meur
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "against EUR 193 to 215 M"
-    docs: [report]
-  - id: insurance_value_upper_stepped_belgian
-    value: 215
-    file: v3_insurance.csv
-    column: eens_upper_value_meur
-    filter: {bid_rule: Belgian-calibrated, design: clear}
-    round: 0
-    text: "against EUR 193 to 215 M"
-    docs: [report]
-  - id: insurance_gwh_curve
-    value: 2.6
-    file: v3_insurance.csv
-    column: eens_curve_gwh
-    filter: {bid_rule: default, design: sloped}
-    round: 1
-    text: "remove 2.6 to 2.8 GWh"
-    docs: [report]
-  - id: insurance_gwh_upper
-    value: 2.8
-    file: v3_insurance.csv
-    column: eens_upper_gwh
-    filter: {bid_rule: default, design: sloped}
-    round: 1
-    text: "remove 2.6 to 2.8 GWh"
-    docs: [report]
-  - id: insurance_per_mw_curve
-    value: 225
-    file: v3_insurance.csv
-    column: eens_curve_value_keur_per_mw
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "225 to 248 kEUR per MW"
-    docs: [report]
-  - id: insurance_per_mw_upper
-    value: 248
-    file: v3_insurance.csv
-    column: eens_upper_value_keur_per_mw
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "225 to 248 kEUR per MW"
-    docs: [report]
-  - id: insurance_first_mw
-    value: 276
-    file: v3_insurance.csv
-    column: marginal_value_keur_per_mw_at_standard
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "VoLL, 276 kEUR a year"
-    docs: [report]
-  - id: insurance_last_mw
-    value: 224
-    file: v3_insurance.csv
-    column: marginal_value_keur_per_mw_at_lole_with_extra
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "times VoLL, 224 kEUR"
-    docs: [report]
-  - id: insurance_last_mw_lole
-    value: 3.2
-    file: v3_insurance.csv
-    column: lole_with_extra_mean
-    filter: {bid_rule: default, design: sloped}
-    round: 1
-    text: "the last about 3.2 hours"
-    docs: [report]
-  - id: insurance_value_per_cost_low
-    value: 6
-    file: v3_insurance.csv
-    column: eens_curve_value_per_cost
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: {report: "six to seven times", brief: "six to seven times their cost"}
-    docs: [report]
-  - id: insurance_value_per_cost_high
-    value: 7
-    file: v3_insurance.csv
-    column: eens_upper_value_per_cost
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: {report: "six to seven times", brief: "six to seven times their cost"}
-    docs: [report]
-  - id: insurance_curve_shave_gw
-    value: 1.2
-    file: v3_insurance.csv
-    column: curve_shave_to_standard_gw
-    filter: {bid_rule: default, design: sloped}
-    round: 1
-    text: "which takes 1.2 GW"
-    docs: [report]
-  - id: insurance_depth_share
-    value: 0.67
-    file: v3_insurance.csv
-    column: curve_depth_share
-    filter: {bid_rule: default, design: sloped}
-    round: 2
-    text: "about two thirds of the standard"
-    docs: [report]
-  - id: consumer_breakeven_low_default
-    value: 63
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_upper_keur
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "63 to 70 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_high_default
-    value: 74
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_curve_keur
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "67 to 74 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_sloped_low
-    value: 67
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_upper_keur
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "is 67 to 74 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_stepped_high
-    value: 70
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_curve_keur
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "63 to 70 kEUR/MWh under stepped"
-    docs: [report]
-  - id: consumer_breakeven_low_belgian
-    value: 17
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_upper_keur
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 0
-    text: "17 to 19 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_high_belgian
-    value: 20
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_curve_keur
-    filter: {bid_rule: Belgian-calibrated, design: clear}
-    round: 0
-    text: "18 to 20 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_belgian_sloped_high
-    value: 19
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_curve_keur
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 0
-    text: "17 to 19 kEUR/MWh"
-    docs: [report]
-  - id: consumer_breakeven_belgian_stepped_low
-    value: 18
-    file: v3_insurance.csv
-    column: breakeven_voll_consumer_upper_keur
-    filter: {bid_rule: Belgian-calibrated, design: clear}
-    round: 0
-    text: "18 to 20 kEUR/MWh under stepped"
-    docs: [report]
-  - id: system_breakeven_low
-    value: 10
-    file: v3_insurance.csv
-    column: breakeven_voll_system_upper_keur
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "about 10 to 11 kEUR/MWh"
-    docs: [report]
-  - id: system_breakeven_high
-    value: 11
-    file: v3_insurance.csv
-    column: breakeven_voll_system_curve_keur
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "about 10 to 11 kEUR/MWh"
-    docs: [report]
-  - id: consumer_full_cost_stepped
-    value: 196
-    file: v3_insurance.csv
-    column: over_cost
-    filter: {bid_rule: default, design: clear}
-    round: 0
-    text: "EUR 196 M under stepped supply against EUR 193 to 215 M"
-    docs: [report]
-  - id: consumer_full_cost_belgian
-    value: 52
-    file: v3_insurance.csv
-    column: over_cost
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 0
-    text: "EUR 52 M against EUR 191 to 212 M"
-    docs: [report]
-  - id: consumer_full_cost_belgian_stepped
-    value: 56
-    file: v3_insurance.csv
-    column: over_cost
-    filter: {bid_rule: Belgian-calibrated, design: clear}
-    round: 0
-    text: "EUR 56 M against EUR 193 to 215 M"
-    docs: [report]
-  - id: vollsens_def_system_ratio_lower_30
-    value: 2.8
-    file: v3_insurance_voll.csv
-    column: system_ratio_lower
-    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
-    round: 1
-    text: " 2.8 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_lower_30
-    value: 0.40
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_lower
-    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
-    round: 2
-    text: " 0.40 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_upper_30
-    value: 0.45
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_upper
-    filter: {bid_rule: default, design: sloped, voll_keur: 30.0}
-    round: 2
-    text: " 0.45 "
-    docs: [report]
-  - id: vollsens_bel_consumer_ratio_lower_30
-    value: 1.6
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_lower
-    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 30.0}
-    round: 1
-    text: " 1.6 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_upper_50
-    value: 0.74
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_upper
-    filter: {bid_rule: default, design: sloped, voll_keur: 50.0}
-    round: 2
-    text: " 0.74 "
-    docs: [report]
-  - id: vollsens_bel_system_ratio_upper_50
-    value: 5.1
-    file: v3_insurance_voll.csv
-    column: system_ratio_upper
-    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 50.0}
-    round: 1
-    text: " 5.1 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_lower_68_887
-    value: 0.93
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_lower
-    filter: {bid_rule: default, design: sloped, voll_keur: 68.887}
-    round: 2
-    text: " 0.93 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_upper_68_887
-    value: 1.02
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_upper
-    filter: {bid_rule: default, design: sloped, voll_keur: 68.887}
-    round: 2
-    text: " 1.02 "
-    docs: [report]
-  - id: vollsens_bel_consumer_ratio_lower_68_887
-    value: 3.7
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_lower
-    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 68.887}
-    round: 1
-    text: " 3.7 "
-    docs: [report]
-  - id: vollsens_bel_consumer_ratio_upper_68_887
-    value: 4.1
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_upper
-    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 68.887}
-    round: 1
-    text: " 4.1 "
-    docs: [report]
-  - id: vollsens_def_system_ratio_upper_100
-    value: 10.4
-    file: v3_insurance_voll.csv
-    column: system_ratio_upper
-    filter: {bid_rule: default, design: sloped, voll_keur: 100.0}
-    round: 1
-    text: " 10.4 "
-    docs: [report]
-  - id: vollsens_def_consumer_ratio_lower_100
-    value: 1.35
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_lower
-    filter: {bid_rule: default, design: sloped, voll_keur: 100.0}
-    round: 2
-    text: " 1.35 "
-    docs: [report]
-  - id: vollsens_bel_consumer_ratio_upper_100
-    value: 5.9
-    file: v3_insurance_voll.csv
-    column: consumer_ratio_upper
-    filter: {bid_rule: Belgian-calibrated, design: sloped, voll_keur: 100.0}
-    round: 1
-    text: " 5.9 "
-    docs: [report]
-  - id: insurance_extra_gw_belgian
-    value: 0.86
-    file: v3_insurance.csv
-    column: extra_gw_mean
-    filter: {bid_rule: Belgian-calibrated, design: sloped}
-    round: 2
-    text: "EUR 30 M for 0.86 GW"
-    docs: [report]
-  - id: insurance_keur_per_mw
-    value: 35
-    file: v3_insurance.csv
-    column: extra_capacity_keur_per_mw
-    filter: {bid_rule: default, design: sloped}
-    round: 0
-    text: "or 35 kEUR per MW, the price at MVZ high"
-    docs: [report]
-  # ---- Household amounts on the T-4 reference (report Sections 5.7 and 5.8) ----
-  - id: hh_t4_coord_r3
-    value: 14.5
-    file: v3_bid_rule_range.csv
-    column: hh_total_r3
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "it would pay 14.5 EUR under R3 and 17.1 EUR under R2 combined in the coordinated case"
-    docs: [report]
-  - id: hh_t4_coord_r2
-    value: 17.1
-    file: v3_bid_rule_range.csv
-    column: hh_total_r2
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "it would pay 14.5 EUR under R3 and 17.1 EUR under R2 combined in the coordinated case"
-    docs: [report]
-  - id: hh_t4_onlynl_r3
-    value: 30.1
-    file: v3_bid_rule_range.csv
-    column: hh_total_r3
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 1
-    text: "and 30.1 EUR and 35.6 EUR in the only-NL case"
-    docs: [report]
-  - id: hh_t4_onlynl_r2
-    value: 35.6
-    file: v3_bid_rule_range.csv
-    column: hh_total_r2
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 1
-    text: "and 30.1 EUR and 35.6 EUR in the only-NL case"
-    docs: [report]
-  - id: hh_t4_over_r3
-    value: 5.3
-    file: v3_bid_rule_range.csv
-    column: hh_over_r3
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "of the 14.5 EUR, 5.3 EUR comes"
-    docs: [report]
-  - id: hh_t4_over_r3_be
-    value: 1.4
-    file: v3_bid_rule_range.csv
-    column: hh_over_r3
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 1
-    text: "the over-forecast part falls to 1.4 EUR"
-    docs: [report]
-  - id: hh_t4_over_r2
-    value: 6.2
-    file: v3_bid_rule_range.csv
-    column: hh_over_r2
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "the over-forecast part is 6.2 to 1.7 EUR"
-    docs: [report]
-  - id: hh_t4_over_r2_be
-    value: 1.7
-    file: v3_bid_rule_range.csv
-    column: hh_over_r2
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 1
-    text: "the over-forecast part is 6.2 to 1.7 EUR"
-    docs: [report]
-  - id: hh_t4_over_nl_r3
-    value: 6.6
-    file: v3_bid_rule_range.csv
-    column: hh_over_r3
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 1
-    text: "it is 6.6 EUR under R3 and 7.8 EUR under R2 combined"
-    docs: [report]
-  - id: hh_t4_over_nl_r2
-    value: 7.8
-    file: v3_bid_rule_range.csv
-    column: hh_over_r2
-    filter: {bid_rule: default, design: sloped, case: only NL}
-    round: 1
-    text: "it is 6.6 EUR under R3 and 7.8 EUR under R2 combined"
-    docs: [report]
-  - id: hh_t4_saving_r3
-    value: 5.9
-    file: v3_bid_rule_range.csv
-    column: hh_saving_reliable_r3
-    filter: {bid_rule: default, design: sloped, case: coordinated}
-    round: 1
-    text: "would save 5.9 to 2.3 EUR under R3"
-    docs: [report]
-  - id: hh_t4_saving_r3_be
-    value: 2.3
-    file: v3_bid_rule_range.csv
-    column: hh_saving_reliable_r3
-    filter: {bid_rule: Belgian-calibrated, design: sloped, case: coordinated}
-    round: 1
-    text: "would save 5.9 to 2.3 EUR under R3"
-    docs: [report]
-  - id: hh_baseline_r3
-    value: 9.6
-    file: v3_cisaf_policies.csv
-    column: hh_total_r3
-    filter: {bid_rule: default, case: coordinated, design: sloped, t1_new: true, sized: MVZ high, t4_share: 0.9}
-    round: 1
-    text: "the household pays 9.6 to 13.4 EUR under R3"
-    docs: [report]
-  - id: hh_baseline_r3_be
-    value: 13.4
-    file: v3_cisaf_policies.csv
-    column: hh_total_r3
-    filter: {bid_rule: Belgian-calibrated, case: coordinated, design: sloped, t1_new: true, sized: MVZ high, t4_share: 0.9}
-    round: 1
-    text: "the household pays 9.6 to 13.4 EUR under R3"
-    docs: [report]
-  - id: hh_lever_r3_battery
-    value: 4.8
-    file: v3_r1_nl_levers.csv
-    column: battery
-    filter: {rule: R3}
-    round: 1
-    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
-    docs: [report]
-  - id: hh_lever_r3_ev
-    value: 0.5
-    file: v3_r1_nl_levers.csv
-    column: smart_ev
-    filter: {rule: R3}
-    round: 1
-    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
-    docs: [report]
-  - id: hh_lever_r3_hp
-    value: 0.4
-    file: v3_r1_nl_levers.csv
-    column: flexible_hp
-    filter: {rule: R3}
-    round: 1
-    text: "the home battery saves 4.8 EUR a year, while smart EV charging saves 0.5 EUR and a flexible heat pump 0.4 EUR"
-    docs: [report]
-  - id: renter_r3_low
-    value: 12.0
-    file: dd_household.csv
-    column: renter_bill
-    filter: {end: low, case: coordinated, sized: MVZ high, rule: R3 ACM windows (sensitivity)}
-    round: 1
-    text: "12.0 to 24.2 EUR under R3"
-    docs: [report]
-  - id: renter_r3_high
-    value: 24.2
-    file: dd_household.csv
-    column: renter_bill
-    filter: {end: high, case: coordinated, sized: MVZ high, rule: R3 ACM windows (sensitivity)}
-    round: 1
-    text: "12.0 to 24.2 EUR under R3"
-    docs: [report]
-
-  # ---- Shown only in the three-page brief ----------------------------------------------------------
-  - id: brief_corrected_p50
-    value: 12.5
-    file: v3_backtest_corrected.csv
-    column: dc_2030_p50
-    filter: {correction: mean}
-    round: 1
-    text: "Corrected, it is 12.5 TWh"
-    docs: [brief]
-  - id: brief_trigger_ict33
-    value: 9.8
-    file: v3_cbs_trigger.csv
-    column: cbs_trigger_twh
-    filter: {year: "2030", basis: growth, ict_share: 0.3333333333333333}
-    round: 1
-    text: "9.8 to 15.4 TWh"
-    docs: [brief]
-  - id: brief_trigger_base_gap
-    value: 15.4
-    file: v3_cbs_trigger.csv
-    column: cbs_trigger_twh
-    filter: {year: "2030", basis: 2023_base_gap}
-    round: 1
-    text: "9.8 to 15.4 TWh"
-    docs: [brief]
-  - id: brief_years_without_shortage
-    value: 52
-    file: shortage_hours_spread.csv
-    column: share_zero
-    filter: {run_id: 2030_high}
-    scale: 100
-    round: 0
-    text: "Half of the simulated years have no shortage"
-    docs: [brief]
-  - id: brief_years_over_30h
-    value: 10
-    file: shortage_hours_spread.csv
-    column: share_gt_30h
-    filter: {run_id: 2030_high}
-    scale: 100
-    round: 0
-    text: "one in ten has more than 30 hours"
-    docs: [brief]
-  - id: brief_clear_highest_gas_cost
-    value: 1180
-    file: eva_gas_income_sensitivity.csv
-    column: clear_mvz_high_meur
-    filter: {ipc: 30.0}
-    agg: max
-    round: 0
-    text: "as much as EUR 1,180 M"
-    docs: [brief]
+- id: dd_cost_mvz_high_low
+  value: 224
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text:
+    brief: 224 to 450
+    readme: 224 to 450
+  docs:
+  - brief
+  - readme
+- id: dd_cost_mvz_high_high
+  value: 450
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text:
+    brief: 224 to 450
+    readme: 224 to 450
+  docs:
+  - brief
+  - readme
+- id: dd_cost_only_nl_low
+  value: 280
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: dd_cost_only_nl_high
+  value: 506
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_over_low
+  value: 25
+  file: dd_costs.csv
+  column: over_cost
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text:
+    brief: 25 to 128
+  docs:
+  - brief
+- id: dd_over_high
+  value: 128
+  file: dd_costs.csv
+  column: over_cost
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text:
+    brief: 25 to 128
+  docs:
+  - brief
+- id: dd_over_only_nl
+  value: 0
+  file: dd_costs.csv
+  column: over_cost
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_over_only_nl_backstop
+  value: 53
+  file: dd_costs.csv
+  column: over_cost
+  filter:
+    y1_regime: multiyear_backstop
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_over_ipc25_high
+  value: 56
+  file: dd_costs.csv
+  column: over_cost
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 25.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_c_per_ab_high
+  value: 3.8
+  file: dd_costs.csv
+  column: c_per_ab
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_c_per_ab_low
+  value: 0.1
+  file: dd_costs.csv
+  column: c_per_ab
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_unserved_only_nl
+  value: 1.64
+  file: dd_costs.csv
+  column: unserved_gw_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 2
+  text:
+    brief: 1.64 GW
+  docs:
+  - brief
+- id: dd_shortfall_only_nl
+  value: 452
+  file: dd_costs.csv
+  column: shortfall_value_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_new_gw_only_nl
+  value: 1.64
+  file: dd_costs.csv
+  column: new_gw_mvz_high
+  filter:
+    y1_regime: multiyear_backstop
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 2
+  text:
+    brief: 1.64 GW
+  docs:
+  - brief
+- id: pc_cost_coordinated
+  value: 514
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text:
+    brief: EUR 514 M
+    readme: EUR 514 M
+  docs:
+  - brief
+  - readme
+- id: pc_cost_only_nl
+  value: 1481
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text:
+    brief: 1,481
+  docs:
+  - brief
+- id: my_only_nl_low
+  value: 378
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: multiyear_backstop
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: my_only_nl_high
+  value: 605
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: multiyear_backstop
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: my_only_nl_clear
+  value: 1086
+  file: dd_costs.csv
+  column: cost_mvz_high
+  filter:
+    y1_regime: multiyear_backstop
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text:
+    brief: 1,086
+  docs:
+  - brief
+- id: pc_stake_low
+  value: 64
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: pc_stake_high
+  value: 290
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: pc_stake_cost_low
+  value: 198
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: cost
+  agg: min
+  round: 0
+  text:
+    brief: EUR 198 to 290 M
+    readme: EUR 198 to 290 M
+  docs:
+  - brief
+  - readme
+- id: pc_stake_shaded_low
+  value: 64
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: shaded
+  agg: min
+  round: 0
+  text:
+    brief: EUR 64 to 69 M
+    readme: EUR 64 to 69 M
+  docs:
+  - brief
+  - readme
+- id: pc_stake_shaded_high
+  value: 69
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: shaded
+  agg: max
+  round: 0
+  text:
+    brief: EUR 64 to 69 M
+    readme: EUR 64 to 69 M
+  docs:
+  - brief
+  - readme
+- id: pc_stake_only_nl_low
+  value: 975
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: pc_stake_only_nl_high
+  value: 1201
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: pc_stake_shaded_ipc25_low
+  value: 114
+  file: dd_pricing.csv
+  column: stake_mvz_high
+  filter:
+    case: coordinated
+    ipc: 25.0
+    bids: shaded
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: pc_shading_default
+  value: 222
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: default
+    bids: shaded
+  minus:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: default
+    bids: cost
+  round: 0
+  text: {}
+  docs: []
+- id: pc_shading_belgian
+  value: 134
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: Belgian-calibrated
+    bids: shaded
+  minus:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: Belgian-calibrated
+    bids: cost
+  round: 0
+  text: {}
+  docs: []
+- id: pc_bidrule_cost
+  value: 92
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: Belgian-calibrated
+    bids: cost
+  minus:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: default
+    bids: cost
+  round: 0
+  text: {}
+  docs: []
+- id: pc_bidrule_shaded
+  value: 5
+  file: dd_pricing.csv
+  column: cost_mvz_high
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: Belgian-calibrated
+    bids: shaded
+  minus:
+    case: coordinated
+    ipc: 30.0
+    bid_rule: default
+    bids: shaded
+  round: 0
+  text: {}
+  docs: []
+- id: pc_over_low
+  value: 56
+  file: dd_pricing.csv
+  column: over_cost
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: clear
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: pc_over_high
+  value: 196
+  file: dd_pricing.csv
+  column: over_cost
+  filter:
+    case: coordinated
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: pc_over_only_nl
+  value: 0
+  file: dd_pricing.csv
+  column: over_cost
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: pc_bill
+  value: 16.4
+  file: dd_pricing.csv
+  column: eur_hh_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: pc_bill_only_nl
+  value: 47.2
+  file: dd_pricing.csv
+  column: eur_hh_mvz_high
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: only NL
+    ipc: 30.0
+    bids: clear
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_uplift_ipc_low
+  value: 16
+  file: dd_market_power.csv
+  column: uplift_pivotal_ipc
+  filter:
+    mothball: 0.3
+    ipc: 30.0
+    bids: cost
+  agg: min
+  round: 0
+  text:
+    brief: 16 to 53
+  docs:
+  - brief
+- id: dd_uplift_ipc_high
+  value: 53
+  file: dd_market_power.csv
+  column: uplift_pivotal_ipc
+  filter:
+    mothball: 0.3
+    ipc: 30.0
+    bids: cost
+  agg: max
+  round: 0
+  text:
+    brief: 16 to 53
+  docs:
+  - brief
+- id: dd_uplift_ipc25_high
+  value: 32
+  file: dd_market_power.csv
+  column: uplift_pivotal_ipc
+  filter:
+    mothball: 0.3
+    ipc: 25.0
+    bids: cost
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_uplift_no_ipc_low
+  value: 113
+  file: dd_market_power.csv
+  column: uplift_pivotal_no_ipc
+  filter:
+    mothball: 0.3
+    ipc: 30.0
+    sized: MVZ high
+    bids: cost
+  agg: min
+  round: 0
+  text:
+    brief: 113 to 201
+  docs:
+  - brief
+- id: dd_uplift_no_ipc_high
+  value: 201
+  file: dd_market_power.csv
+  column: uplift_pivotal_no_ipc
+  filter:
+    mothball: 0.3
+    ipc: 30.0
+    sized: MVZ high
+    bids: cost
+  agg: max
+  round: 0
+  text:
+    brief: 113 to 201
+  docs:
+  - brief
+- id: dd_pivotal_share_min
+  value: 1.0
+  file: dd_market_power.csv
+  column: pivotal_share
+  filter:
+    mothball: 0.3
+    ipc: 30.0
+  agg: min
+  round: 1
+  text:
+    brief: cannot be filled without the largest owner
+  docs:
+  - brief
+- id: dd_payback_low
+  value: 169
+  file: dd_payback.csv
+  column: payback_low
+  filter:
+    hmmcp: 4000.0
+    ro_mode: fixed_bids
+    h_infra: 0.0
+    case: coordinated
+    sized: MVZ high
+    bids:
+    - cost
+    - shaded
+    strike: 500.0
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_high
+  value: 194
+  file: dd_payback.csv
+  column: payback_low
+  filter:
+    hmmcp: 4000.0
+    ro_mode: fixed_bids
+    h_infra: 0.0
+    case: coordinated
+    sized: MVZ high
+    bids:
+    - cost
+    - shaded
+    strike: 500.0
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_net_fixed_high
+  value: 257
+  file: dd_payback.csv
+  column: net_high
+  filter:
+    hmmcp: 4000.0
+    ro_mode: fixed_bids
+    h_infra: 0.0
+    case: coordinated
+    sized: MVZ high
+    bids:
+    - cost
+    - shaded
+    strike: 500.0
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_per_mw
+  value: 14
+  file: dd_payback.csv
+  column: payback_per_mw_kEUR
+  filter:
+    hmmcp: 4000.0
+    ro_mode: fixed_bids
+    h_infra: 0.0
+    strike: 500.0
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_per_mw_infra
+  value: 20.8
+  file: dd_payback.csv
+  column: payback_per_mw_kEUR
+  filter:
+    hmmcp: 4000.0
+    ro_mode: fixed_bids
+    h_infra: 6.8
+    strike: 500.0
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_payback_endo_exempt_cost
+  value: 224
+  file: dd_payback.csv
+  column: net_high
+  filter:
+    hmmcp: 4000.0
+    ro_mode: endogenous_ipc_exempt
+    h_infra: 6.8
+    bid_rule: default
+    case: coordinated
+    sized: MVZ high
+    bids: cost
+    strike: 500.0
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_endo_exempt_shaded
+  value: 265
+  file: dd_payback.csv
+  column: net_high
+  filter:
+    hmmcp: 4000.0
+    ro_mode: endogenous_ipc_exempt
+    h_infra: 6.8
+    bid_rule: default
+    case: coordinated
+    sized: MVZ high
+    bids: shaded
+    strike: 500.0
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_endo_exempt_clear
+  value: 534
+  file: dd_payback.csv
+  column: net_high
+  filter:
+    hmmcp: 4000.0
+    ro_mode: endogenous_ipc_exempt
+    h_infra: 6.8
+    bid_rule: default
+    case: coordinated
+    sized: MVZ high
+    bids: clear
+    strike: 500.0
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_endo_capped_wedge_default
+  value: 107
+  file: dd_payback.csv
+  column: ipc_wedge_meur
+  filter:
+    hmmcp: 4000.0
+    ro_mode: endogenous_ipc_capped
+    h_infra: 6.8
+    bid_rule: default
+    case: coordinated
+    sized: MVZ high
+    bids: cost
+    strike: 500.0
+  round: 0
+  text: {}
+  docs: []
+- id: dd_payback_endo_capped_wedge_belgian
+  value: 194
+  file: dd_payback.csv
+  column: ipc_wedge_meur
+  filter:
+    hmmcp: 4000.0
+    ro_mode: endogenous_ipc_capped
+    h_infra: 6.8
+    bid_rule: Belgian-calibrated
+    case: coordinated
+    sized: MVZ high
+    bids: cost
+    strike: 500.0
+  round: 0
+  text: {}
+  docs: []
+- id: xb_nov18_delta_low
+  value: 52
+  file: dd_cross_border.csv
+  column: delta_cost_vs_derogation
+  filter:
+    xb_regime: Nov18_explicit_Y1_XB
+    mec_gw: 3.7
+    ipc: 30.0
+  agg: min
+  round: 0
+  text: {}
+  docs: []
+- id: xb_nov18_delta_high
+  value: 129
+  file: dd_cross_border.csv
+  column: delta_cost_vs_derogation
+  filter:
+    xb_regime: Nov18_explicit_Y1_XB
+    mec_gw: 3.7
+    ipc: 30.0
+  agg: max
+  round: 0
+  text: {}
+  docs: []
+- id: xb_relief_only_nl_social_saving_low
+  value: 1305
+  file: dd_cross_border.csv
+  column: delta_social_cost_vs_only_nl_no_xb
+  filter:
+    xb_regime: OnlyNL_with_XB_relief
+    mec_gw:
+    - 2.5
+    - 3.7
+    bids: clear
+    ipc: 30.0
+  agg: max
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: xb_relief_only_nl_social_saving_high
+  value: 1514
+  file: dd_cross_border.csv
+  column: delta_social_cost_vs_only_nl_no_xb
+  filter:
+    xb_regime: OnlyNL_with_XB_relief
+    mec_gw:
+    - 2.5
+    - 3.7
+    bids: clear
+    ipc: 30.0
+  agg: min
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: xb_relief_only_nl_unserved_mec15
+  value: 0.14
+  file: dd_cross_border.csv
+  column: unserved_gw_mvz_high
+  filter:
+    xb_regime: OnlyNL_with_XB_relief
+    mec_gw: 1.5
+    p_xb_keur: 14.01
+    bid_rule: default
+    ipc: 30.0
+    bids: clear
+  round: 2
+  text: {}
+  docs: []
+- id: reg_sde_saving_low
+  value: 32
+  file: dd_regulatory.csv
+  column: delta_cost_vs_base
+  filter:
+    lever: sde_excluded
+    case: coordinated
+    bids:
+    - shaded
+    - clear
+    ipc: 30.0
+  agg: max
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: reg_sde_saving_high
+  value: 38
+  file: dd_regulatory.csv
+  column: delta_cost_vs_base
+  filter:
+    lever: sde_excluded
+    case: coordinated
+    bids:
+    - shaded
+    - clear
+    ipc: 30.0
+  agg: min
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: reg_gas_viable_clear_saving
+  value: 171
+  file: dd_regulatory.csv
+  column: delta_cost_vs_base
+  filter:
+    lever: gas_viable_no_exit
+    case: coordinated
+    bid_rule: default
+    bids: clear
+    ipc: 30.0
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: reg_art22_plus_ocgt_unserved
+  value: 1.6
+  file: dd_regulatory.csv
+  column: unserved_gw_mvz_high
+  filter:
+    lever: art22_plus_1.2gw_ocgt
+    case: coordinated
+    bid_rule: default
+    bids: clear
+    ipc: 30.0
+  round: 2
+  text: {}
+  docs: []
+- id: reg_dsr_split_rsi
+  value: 0.88
+  file: dd_regulatory.csv
+  column: rsi_median
+  filter:
+    lever: dsr_eraa_split_0.85
+    case: coordinated
+    bid_rule: default
+    bids: clear
+    ipc: 30.0
+  round: 2
+  text: {}
+  docs: []
+- id: reg_voll_sloped_68_9_cost
+  value: 529
+  file: dd_regulatory.csv
+  column: cost_mvz_high
+  filter:
+    lever: voll_sloped_68.9
+    case: coordinated
+    bid_rule: default
+    bids: clear
+    ipc: 30.0
+  round: 0
+  text: {}
+  docs: []
+- id: reg_voll_sloped_30_0_cost
+  value: 547
+  file: dd_regulatory.csv
+  column: cost_mvz_high
+  filter:
+    lever: voll_sloped_30.0
+    case: coordinated
+    bid_rule: default
+    bids: clear
+    ipc: 30.0
+  round: 0
+  text: {}
+  docs: []
+- id: cisaf_xb_t4_max_share_222
+  value: 0.75
+  file: v3_cisaf_xb.csv
+  column: t4_max_share
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+    sized: MVZ high
+    mec_gw: 2.22
+    p_xb_keur: 14.01
+  round: 2
+  text: {}
+  docs: []
+- id: cisaf_xb_coord_total_222
+  value: 428
+  file: v3_cisaf_xb.csv
+  column: total
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+    sized: MVZ high
+    mec_gw: 2.22
+    p_xb_keur: 14.01
+  round: 0
+  text: {}
+  docs: []
+- id: pd_voll_sloped_68_9_coord
+  value: 526
+  file: procurement_designs.csv
+  column: cost_h_meur
+  filter:
+    extra_mw: 0
+    market: pay-as-clear, VoLL-sloped (68.9 kEUR/MWh)
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: pd_voll_sloped_30_0_coord
+  value: 542
+  file: procurement_designs.csv
+  column: cost_h_meur
+  filter:
+    extra_mw: 0
+    market: pay-as-clear, VoLL-sloped (30.0 kEUR/MWh)
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: dd_share_planned
+  value: 27
+  file: dd_household_shares.csv
+  column: household_share
+  filter:
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+  scale: 100
+  round: 0
+  text:
+    brief: would pay 27% of the cost
+    readme: would pay 27%
+  docs:
+  - brief
+  - readme
+- id: dd_share_planned_1dp
+  value: 27.0
+  file: dd_household_shares.csv
+  column: household_share
+  filter:
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+  scale: 100
+  round: 1
+  text: {}
+  docs: []
+- id: dd_share_r3
+  value: 24
+  file: dd_household_shares.csv
+  column: household_share
+  filter:
+    rule: R3 ACM windows (sensitivity)
+  scale: 100
+  round: 0
+  text:
+    brief: lower that to 24%
+  docs:
+  - brief
+- id: dd_share_top500
+  value: 23.2
+  file: dd_household_shares.csv
+  column: household_share
+  filter:
+    rule: 90% on top 500 combined hours (about 6%), 10% per kWh
+  scale: 100
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_low
+  value: 7.1
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_high
+  value: 14.4
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_only_nl_low
+  value: 8.9
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: only NL
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_only_nl_high
+  value: 16.1
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: only NL
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_evidence_low
+  value: 6.4
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: evidence
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_bill_r3_high
+  value: 12.5
+  file: dd_household.csv
+  column: eur_per_household
+  filter:
+    case: coordinated
+    rule: R3 ACM windows (sensitivity)
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_battery_low
+  value: 3.1
+  file: dd_household.csv
+  column: battery_saving
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_battery_high
+  value: 6.3
+  file: dd_household.csv
+  column: battery_saving
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_smart_ev_low
+  value: 2.3
+  file: dd_household.csv
+  column: smart_ev_saving
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_smart_ev_high
+  value: 4.6
+  file: dd_household.csv
+  column: smart_ev_saving
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_smart_ev_r3_low
+  value: 0.2
+  file: dd_household.csv
+  column: smart_ev_saving
+  filter:
+    case: coordinated
+    rule: R3 ACM windows (sensitivity)
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_smart_ev_r3_high
+  value: 0.5
+  file: dd_household.csv
+  column: smart_ev_saving
+  filter:
+    case: coordinated
+    rule: R3 ACM windows (sensitivity)
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_battery_r3_high
+  value: 4.2
+  file: dd_household.csv
+  column: battery_saving
+  filter:
+    case: coordinated
+    rule: R3 ACM windows (sensitivity)
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_flex_hp_high
+  value: 1.9
+  file: dd_household.csv
+  column: flex_hp_saving
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_renter_shift_low
+  value: 4.4
+  file: dd_household.csv
+  column: renter_shift
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_renter_shift_high
+  value: 8.8
+  file: dd_household.csv
+  column: renter_shift
+  filter:
+    case: coordinated
+    rule: 'Planned: 90% on R2 combined, 10% per kWh'
+    sized: MVZ high
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_over_hh_low
+  value: 0.8
+  file: dd_costs.csv
+  column: eur_hh_over
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: min
+  round: 1
+  text: {}
+  docs: []
+- id: dd_over_hh_high
+  value: 4.1
+  file: dd_costs.csv
+  column: eur_hh_over
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_over_hh_r3_high
+  value: 3.5
+  file: dd_costs.csv
+  column: eur_hh_over_r3
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 30.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: dd_ipc25_hh_high
+  value: 2.3
+  file: dd_costs.csv
+  column: ipc25_saving_eur_hh
+  filter:
+    y1_regime: 1yr_non_bankable
+    mothball: 0.3
+    case: coordinated
+    ipc: 25.0
+    bids:
+    - cost
+    - shaded
+  agg: max
+  round: 1
+  text: {}
+  docs: []
+- id: trigger_2030_ict25
+  value: 10.8
+  file: v3_cbs_trigger.csv
+  column: cbs_trigger_twh
+  filter:
+    year: '2030'
+    basis: growth
+    ict_share: 0.25
+  round: 1
+  text:
+    brief: 13.7 & 10.8 & 9.8
+  docs:
+  - brief
+- id: trigger_2030_ict0
+  value: 13.7
+  file: v3_cbs_trigger.csv
+  column: cbs_trigger_twh
+  filter:
+    year: '2030'
+    basis: growth
+    ict_share: 0.0
+  round: 1
+  text:
+    brief: 13.7 & 10.8 & 9.8
+    readme: 10.8 to 13.7
+  docs:
+  - brief
+  - readme
+- id: cbs_2025
+  value: 5.7
+  file: 'python: src.volume:CBS_2025_TWH'
+  round: 1
+  text:
+    brief: they used 5.7 TWh
+    readme: 5.7 TWh
+  docs:
+  - brief
+  - readme
+- id: mvz_2025
+  value: 8.5
+  file: 'python: src.volume:MVZ_REF_2025'
+  round: 1
+  text: {}
+  docs: []
+- id: model_2030_p50
+  value: 9.4
+  file: v3_backtest_corrected.csv
+  column: dc_2030_p50
+  filter:
+    correction: model as published
+  round: 1
+  text:
+    brief: our floor of 9.4 TWh
+  docs:
+  - brief
+- id: need_share_published_ict25
+  value: 6
+  file: v3_backtest_corrected.csv
+  column: share_need_2030_ict25
+  filter:
+    correction: model as published
+  scale: 100
+  round: 0
+  text:
+    brief: 0\% & 6\% & 34\%
+  docs:
+  - brief
+- id: need_share_corrected_ict25
+  value: 80
+  file: v3_backtest_corrected.csv
+  column: share_need_2030_ict25
+  filter:
+    correction: mean
+  scale: 100
+  round: 0
+  text:
+    brief: 80\% & 91\%
+  docs:
+  - brief
+- id: need_share_corrected_ict0
+  value: 21
+  file: v3_backtest_corrected.csv
+  column: share_need_2030_ict0
+  filter:
+    correction: mean
+  scale: 100
+  round: 0
+  text:
+    brief: 21\% & 80\%
+  docs:
+  - brief
+- id: only_nl_need_mvz_high
+  value: 3.64
+  file: volume_summary.csv
+  column: need_at_mvz_high
+  filter:
+    year: DY2029-30
+    case: only NL
+  round: 2
+  text: {}
+  docs: []
+- id: only_nl_need_p50
+  value: 2.79
+  file: volume_summary.csv
+  column: need_p50
+  filter:
+    year: DY2029-30
+    case: only NL
+  round: 2
+  text: {}
+  docs: []
+- id: sizing_saving_default
+  value: 34
+  file: v3_cisaf_sizing.csv
+  column: saving_sizing
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+    t1_new: true
+    t4_share: 0.9
+  round: 0
+  text: {}
+  docs: []
+- id: sizing_saving_belgian
+  value: 31
+  file: v3_cisaf_sizing.csv
+  column: saving_sizing
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+    t1_new: true
+    t4_share: 0.9
+  round: 0
+  text: {}
+  docs: []
+- id: own_firm_consumer_default
+  value: 40
+  file: v3_c2_firmness.csv
+  column: consumer_saving_cisaf
+  filter: &id001
+    variant: V1 bring your own firmness
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: default
+  round: 0
+  text:
+    brief: 40 to 47
+  docs:
+  - brief
+- id: own_firm_consumer_belgian
+  value: 47
+  file: v3_c2_firmness.csv
+  column: consumer_saving_cisaf
+  filter: &id002
+    variant: V1 bring your own firmness
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: Belgian-calibrated
+  round: 0
+  text:
+    brief: 40 to 47
+  docs:
+  - brief
+- id: own_firm_dc_cost
+  value: 12
+  file: v3_c2_firmness.csv
+  column: dc_cost
+  filter: *id001
+  round: 0
+  text: {}
+  docs: []
+- id: own_firm_system_ev_default
+  value: 2
+  file: v3_c2_firmness.csv
+  column: system_saving_cisaf_ev
+  filter: *id001
+  round: 0
+  text:
+    brief: 2 to 12
+  docs:
+  - brief
+- id: own_firm_system_ev_belgian
+  value: 12
+  file: v3_c2_firmness.csv
+  column: system_saving_cisaf_ev
+  filter: *id002
+  round: 0
+  text:
+    brief: 2 to 12
+  docs:
+  - brief
+- id: own_firm_corrected_consumer_default
+  value: 7
+  file: v3_c2_firmness_corrected.csv
+  column: consumer_saving_cisaf_ev
+  filter: &id003
+    demand_case: back-test corrected (mean error), ICT share 25%
+    variant: V1 bring your own firmness
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: default
+  round: 0
+  text: {}
+  docs: []
+- id: own_firm_corrected_consumer_belgian
+  value: 17
+  file: v3_c2_firmness_corrected.csv
+  column: consumer_saving_cisaf_ev
+  filter: &id004
+    demand_case: back-test corrected (mean error), ICT share 25%
+    variant: V1 bring your own firmness
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: Belgian-calibrated
+  round: 0
+  text: {}
+  docs: []
+- id: own_firm_corrected_system_default
+  value: 8
+  file: v3_c2_firmness_corrected.csv
+  column: system_saving_cisaf_ev
+  filter: *id003
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: own_firm_corrected_system_belgian
+  value: -1
+  file: v3_c2_firmness_corrected.csv
+  column: system_saving_cisaf_ev
+  filter: *id004
+  scale: -1
+  round: 0
+  text: {}
+  docs: []
+- id: break_even_tdtr
+  value: 46
+  file: v3_c2_firmness.csv
+  column: break_even_value_tdtr_max
+  filter:
+    variant: V2 adequacy-only interruptible contract (proposal)
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: default
+  round: 0
+  text:
+    brief: EUR 46/MWh
+    readme: EUR 46/MWh
+  docs:
+  - brief
+  - readme
+- id: break_even_interruptible_low
+  value: 13800
+  file: v3_c2_firmness.csv
+  column: break_even_value_lin
+  filter:
+    variant: V2 adequacy-only interruptible contract (proposal)
+    level: 1.0
+    design: sloped
+    case: coordinated
+    bid_rule: default
+  round: -2
+  text:
+    brief: 13,800 to 14,700
+    readme: 13,800 to 14,700
+  docs:
+  - brief
+  - readme
+- id: break_even_interruptible_high
+  value: 14700
+  file: v3_c2_firmness.csv
+  column: break_even_value_exp
+  filter:
+    variant: V2 adequacy-only interruptible contract (proposal)
+    level: 0.5
+    design: sloped
+    case: coordinated
+    bid_rule: default
+  round: -2
+  text:
+    brief: 13,800 to 14,700
+    readme: 13,800 to 14,700
+  docs:
+  - brief
+  - readme
+- id: energy_share_households
+  value: 20
+  file: headline.csv
+  column: household_share
+  filter:
+    case: coordinated
+    rule: R0 per kWh
+  scale: 100
+  round: 0
+  text:
+    brief: 27\% of the cost for 20\% of the electricity use
+  docs:
+  - brief
+- id: cost_share_households_r3_1dp
+  value: 23.5
+  file: headline.csv
+  column: household_share
+  filter:
+    case: coordinated
+    rule: R3 windows ACM draft, large on R2 combined
+  scale: 100
+  round: 1
+  text: {}
+  docs: []
+- id: sizing_household_default
+  value: 0.9
+  file: v3_cisaf_sizing.csv
+  column: hh_saving_sizing_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+    t1_new: true
+    t4_share: 0.9
+  round: 1
+  text: {}
+  docs: []
+- id: sizing_household_belgian
+  value: 0.9
+  file: v3_cisaf_sizing.csv
+  column: hh_saving_sizing_r3
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+    t1_new: true
+    t4_share: 0.9
+  round: 1
+  text: {}
+  docs: []
+- id: cone_hours_plus30
+  value: 1.0
+  file: v3_cone_sensitivity.csv
+  column: hours_net
+  filter:
+    capex_scale: 1.3
+    bid_rule: default
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: cone_hours_plus50
+  value: 1.2
+  file: v3_cone_sensitivity.csv
+  column: hours_net
+  filter:
+    capex_scale: 1.5
+    bid_rule: default
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: cone_only_nl_plus30
+  value: 12
+  file: v3_cone_sensitivity.csv
+  column: change_vs_base
+  filter:
+    capex_scale: 1.3
+    bid_rule: default
+    case: only NL
+  round: 0
+  text: {}
+  docs: []
+- id: cone_only_nl_plus50
+  value: 19
+  file: v3_cone_sensitivity.csv
+  column: change_vs_base
+  filter:
+    capex_scale: 1.5
+    bid_rule: default
+    case: only NL
+  round: 0
+  text: {}
+  docs: []
+- id: c1_saving_coord
+  value: 212
+  file: v3_value_of_information.csv
+  column: saving_reliable
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_uncertainty_coord
+  value: 2
+  file: v3_value_of_information.csv
+  column: uncertainty_reliable
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_uncertainty_only_nl
+  value: 342
+  file: v3_value_of_information.csv
+  column: uncertainty_reliable
+  filter:
+    case: only NL
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_price_step_only_nl
+  value: 329
+  file: v3_value_of_information.csv
+  column: unc_price_step
+  filter:
+    case: only NL
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_remainder_only_nl
+  value: 13
+  file: v3_value_of_information.csv
+  column: unc_remainder
+  filter:
+    case: only NL
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_share_draws_step
+  value: 74
+  file: v3_value_of_information.csv
+  column: unc_share_draws_step
+  filter:
+    case: only NL
+    design: sloped
+    mothball: 0.3
+  scale: 100
+  round: 0
+  text: {}
+  docs: []
+- id: c1_saving_only_nl
+  value: 32
+  file: v3_value_of_information.csv
+  column: saving_reliable
+  filter:
+    case: only NL
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_saving_coord_mb0
+  value: 215
+  file: v3_value_of_information.csv
+  column: saving_reliable
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.0
+  round: 0
+  text: {}
+  docs: []
+- id: c1_segmentation_coord_mb0
+  value: 26
+  file: v3_value_of_information.csv
+  column: segmentation
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.0
+  round: 0
+  text: {}
+  docs: []
+- id: c1_saving_coord_mb30
+  value: 212
+  file: v3_value_of_information.csv
+  column: saving_reliable
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_segmentation_coord_mb30
+  value: 25
+  file: v3_value_of_information.csv
+  column: segmentation
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.3
+  round: 0
+  text: {}
+  docs: []
+- id: c1_saving_coord_mb60
+  value: 207
+  file: v3_value_of_information.csv
+  column: saving_reliable
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.6
+  round: 0
+  text: {}
+  docs: []
+- id: c1_segmentation_coord_mb60
+  value: 18
+  file: v3_value_of_information.csv
+  column: segmentation
+  filter:
+    case: coordinated
+    design: sloped
+    mothball: 0.6
+  round: 0
+  text: {}
+  docs: []
+- id: inframarginal_default
+  value: 6.0
+  file: v3_bid_rule_range.csv
+  column: inframarginal_per_extra
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  text: {}
+  round: 1
+  docs: []
+- id: inframarginal_belgian
+  value: 0.7
+  file: v3_bid_rule_range.csv
+  column: inframarginal_per_extra
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  text: {}
+  round: 1
+  docs: []
+- id: inframarginal_stepped_default
+  value: 5.5
+  file: v3_bid_rule_range.csv
+  column: inframarginal_per_extra
+  filter:
+    bid_rule: default
+    design: clear
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: inframarginal_stepped_belgian
+  value: 0.9
+  file: v3_bid_rule_range.csv
+  column: inframarginal_per_extra
+  filter:
+    bid_rule: Belgian-calibrated
+    design: clear
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: inframarginal_only_nl
+  value: 4.0
+  file: v3_bid_rule_range.csv
+  column: inframarginal_per_extra
+  filter:
+    bid_rule: default
+    design: sloped
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: extra_capacity_default
+  value: 27
+  file: v3_bid_rule_range.csv
+  column: extra_capacity
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: extra_capacity_belgian
+  value: 30
+  file: v3_bid_rule_range.csv
+  column: extra_capacity
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: part_a_default
+  value: 18
+  file: v3_bid_rule_range.csv
+  column: extra_at_old_price
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: part_b_default
+  value: 9
+  file: v3_bid_rule_range.csv
+  column: step_on_extra
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: part_c_default
+  value: 162
+  file: v3_bid_rule_range.csv
+  column: step_on_need
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: part_c_belgian
+  value: 22
+  file: v3_bid_rule_range.csv
+  column: step_on_need
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_curve
+  value: 176
+  file: v3_insurance.csv
+  column: eens_curve_value_meur
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_upper
+  value: 194
+  file: v3_insurance.csv
+  column: eens_upper_value_meur
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_upper_max
+  value: 215
+  file: v3_insurance.csv
+  column: eens_upper_value_meur
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_curve_belgian
+  value: 191
+  file: v3_insurance.csv
+  column: eens_curve_value_meur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_upper_belgian
+  value: 212
+  file: v3_insurance.csv
+  column: eens_upper_value_meur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_curve_stepped
+  value: 193
+  file: v3_insurance.csv
+  column: eens_curve_value_meur
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_upper_stepped_belgian
+  value: 215
+  file: v3_insurance.csv
+  column: eens_upper_value_meur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_gwh_curve
+  value: 2.6
+  file: v3_insurance.csv
+  column: eens_curve_gwh
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 1
+  text: {}
+  docs: []
+- id: insurance_gwh_upper
+  value: 2.8
+  file: v3_insurance.csv
+  column: eens_upper_gwh
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 1
+  text: {}
+  docs: []
+- id: insurance_per_mw_curve
+  value: 225
+  file: v3_insurance.csv
+  column: eens_curve_value_keur_per_mw
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_per_mw_upper
+  value: 248
+  file: v3_insurance.csv
+  column: eens_upper_value_keur_per_mw
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_first_mw
+  value: 276
+  file: v3_insurance.csv
+  column: marginal_value_keur_per_mw_at_standard
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_last_mw
+  value: 224
+  file: v3_insurance.csv
+  column: marginal_value_keur_per_mw_at_lole_with_extra
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_last_mw_lole
+  value: 3.2
+  file: v3_insurance.csv
+  column: lole_with_extra_mean
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 1
+  text: {}
+  docs: []
+- id: insurance_value_per_cost_low
+  value: 6
+  file: v3_insurance.csv
+  column: eens_curve_value_per_cost
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_value_per_cost_high
+  value: 7
+  file: v3_insurance.csv
+  column: eens_upper_value_per_cost
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: insurance_curve_shave_gw
+  value: 1.2
+  file: v3_insurance.csv
+  column: curve_shave_to_standard_gw
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 1
+  text: {}
+  docs: []
+- id: insurance_depth_share
+  value: 0.67
+  file: v3_insurance.csv
+  column: curve_depth_share
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 2
+  text: {}
+  docs: []
+- id: consumer_breakeven_low_default
+  value: 63
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_upper_keur
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_high_default
+  value: 74
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_curve_keur
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_sloped_low
+  value: 67
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_upper_keur
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_stepped_high
+  value: 70
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_curve_keur
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_low_belgian
+  value: 17
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_upper_keur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_high_belgian
+  value: 20
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_curve_keur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_belgian_sloped_high
+  value: 19
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_curve_keur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_breakeven_belgian_stepped_low
+  value: 18
+  file: v3_insurance.csv
+  column: breakeven_voll_consumer_upper_keur
+  filter:
+    bid_rule: Belgian-calibrated
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: system_breakeven_low
+  value: 10
+  file: v3_insurance.csv
+  column: breakeven_voll_system_upper_keur
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: system_breakeven_high
+  value: 11
+  file: v3_insurance.csv
+  column: breakeven_voll_system_curve_keur
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_full_cost_stepped
+  value: 196
+  file: v3_insurance.csv
+  column: over_cost
+  filter:
+    bid_rule: default
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_full_cost_belgian
+  value: 52
+  file: v3_insurance.csv
+  column: over_cost
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: consumer_full_cost_belgian_stepped
+  value: 56
+  file: v3_insurance.csv
+  column: over_cost
+  filter:
+    bid_rule: Belgian-calibrated
+    design: clear
+  round: 0
+  text: {}
+  docs: []
+- id: vollsens_def_system_ratio_lower_30
+  value: 2.8
+  file: v3_insurance_voll.csv
+  column: system_ratio_lower
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 30.0
+  round: 1
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_lower_30
+  value: 0.4
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_lower
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 30.0
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_upper_30
+  value: 0.45
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_upper
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 30.0
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_bel_consumer_ratio_lower_30
+  value: 1.6
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_lower
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    voll_keur: 30.0
+  round: 1
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_upper_50
+  value: 0.74
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_upper
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 50.0
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_bel_system_ratio_upper_50
+  value: 5.1
+  file: v3_insurance_voll.csv
+  column: system_ratio_upper
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    voll_keur: 50.0
+  round: 1
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_lower_68_887
+  value: 0.93
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_lower
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 68.887
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_upper_68_887
+  value: 1.02
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_upper
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 68.887
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_bel_consumer_ratio_lower_68_887
+  value: 3.7
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_lower
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    voll_keur: 68.887
+  round: 1
+  text:
+    readme: ' 3.7 '
+  docs:
+  - readme
+- id: vollsens_bel_consumer_ratio_upper_68_887
+  value: 4.1
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_upper
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    voll_keur: 68.887
+  round: 1
+  text: {}
+  docs: []
+- id: vollsens_def_system_ratio_upper_100
+  value: 10.4
+  file: v3_insurance_voll.csv
+  column: system_ratio_upper
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 100.0
+  round: 1
+  text: {}
+  docs: []
+- id: vollsens_def_consumer_ratio_lower_100
+  value: 1.35
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_lower
+  filter:
+    bid_rule: default
+    design: sloped
+    voll_keur: 100.0
+  round: 2
+  text: {}
+  docs: []
+- id: vollsens_bel_consumer_ratio_upper_100
+  value: 5.9
+  file: v3_insurance_voll.csv
+  column: consumer_ratio_upper
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    voll_keur: 100.0
+  round: 1
+  text: {}
+  docs: []
+- id: insurance_extra_gw_belgian
+  value: 0.86
+  file: v3_insurance.csv
+  column: extra_gw_mean
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+  round: 2
+  text: {}
+  docs: []
+- id: insurance_keur_per_mw
+  value: 35
+  file: v3_insurance.csv
+  column: extra_capacity_keur_per_mw
+  filter:
+    bid_rule: default
+    design: sloped
+  round: 0
+  text: {}
+  docs: []
+- id: hh_t4_coord_r3
+  value: 14.5
+  file: v3_bid_rule_range.csv
+  column: hh_total_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_coord_r2
+  value: 17.1
+  file: v3_bid_rule_range.csv
+  column: hh_total_r2
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_onlynl_r3
+  value: 30.1
+  file: v3_bid_rule_range.csv
+  column: hh_total_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_onlynl_r2
+  value: 35.6
+  file: v3_bid_rule_range.csv
+  column: hh_total_r2
+  filter:
+    bid_rule: default
+    design: sloped
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_r3
+  value: 5.3
+  file: v3_bid_rule_range.csv
+  column: hh_over_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_r3_be
+  value: 1.4
+  file: v3_bid_rule_range.csv
+  column: hh_over_r3
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_r2
+  value: 6.2
+  file: v3_bid_rule_range.csv
+  column: hh_over_r2
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_r2_be
+  value: 1.7
+  file: v3_bid_rule_range.csv
+  column: hh_over_r2
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_nl_r3
+  value: 6.6
+  file: v3_bid_rule_range.csv
+  column: hh_over_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_over_nl_r2
+  value: 7.8
+  file: v3_bid_rule_range.csv
+  column: hh_over_r2
+  filter:
+    bid_rule: default
+    design: sloped
+    case: only NL
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_saving_r3
+  value: 5.9
+  file: v3_bid_rule_range.csv
+  column: hh_saving_reliable_r3
+  filter:
+    bid_rule: default
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_t4_saving_r3_be
+  value: 2.3
+  file: v3_bid_rule_range.csv
+  column: hh_saving_reliable_r3
+  filter:
+    bid_rule: Belgian-calibrated
+    design: sloped
+    case: coordinated
+  round: 1
+  text: {}
+  docs: []
+- id: hh_baseline_r3
+  value: 9.6
+  file: v3_cisaf_policies.csv
+  column: hh_total_r3
+  filter:
+    bid_rule: default
+    case: coordinated
+    design: sloped
+    t1_new: true
+    sized: MVZ high
+    t4_share: 0.9
+  round: 1
+  text: {}
+  docs: []
+- id: hh_baseline_r3_be
+  value: 13.4
+  file: v3_cisaf_policies.csv
+  column: hh_total_r3
+  filter:
+    bid_rule: Belgian-calibrated
+    case: coordinated
+    design: sloped
+    t1_new: true
+    sized: MVZ high
+    t4_share: 0.9
+  round: 1
+  text: {}
+  docs: []
+- id: hh_lever_r3_battery
+  value: 4.8
+  file: v3_r1_nl_levers.csv
+  column: battery
+  filter:
+    rule: R3
+  round: 1
+  text: {}
+  docs: []
+- id: hh_lever_r3_ev
+  value: 0.5
+  file: v3_r1_nl_levers.csv
+  column: smart_ev
+  filter:
+    rule: R3
+  round: 1
+  text: {}
+  docs: []
+- id: hh_lever_r3_hp
+  value: 0.4
+  file: v3_r1_nl_levers.csv
+  column: flexible_hp
+  filter:
+    rule: R3
+  round: 1
+  text: {}
+  docs: []
+- id: renter_r3_low
+  value: 12.0
+  file: dd_household.csv
+  column: renter_bill
+  filter:
+    end: low
+    case: coordinated
+    sized: MVZ high
+    rule: R3 ACM windows (sensitivity)
+  round: 1
+  text: {}
+  docs: []
+- id: renter_r3_high
+  value: 24.2
+  file: dd_household.csv
+  column: renter_bill
+  filter:
+    end: high
+    case: coordinated
+    sized: MVZ high
+    rule: R3 ACM windows (sensitivity)
+  round: 1
+  text: {}
+  docs: []
+- id: brief_corrected_p50
+  value: 12.5
+  file: v3_backtest_corrected.csv
+  column: dc_2030_p50
+  filter:
+    correction: mean
+  round: 1
+  text:
+    brief: 12.5 TWh after correction
+  docs:
+  - brief
+- id: brief_trigger_ict33
+  value: 9.8
+  file: v3_cbs_trigger.csv
+  column: cbs_trigger_twh
+  filter:
+    year: '2030'
+    basis: growth
+    ict_share: 0.3333333333333333
+  round: 1
+  text:
+    brief: 13.7 & 10.8 & 9.8
+  docs:
+  - brief
+- id: brief_trigger_base_gap
+  value: 15.4
+  file: v3_cbs_trigger.csv
+  column: cbs_trigger_twh
+  filter:
+    year: '2030'
+    basis: 2023_base_gap
+  round: 1
+  text:
+    brief: it would be 15.4 TWh
+  docs:
+  - brief
+- id: brief_years_without_shortage
+  value: 52
+  file: shortage_hours_spread.csv
+  column: share_zero
+  filter:
+    run_id: 2030_high
+  scale: 100
+  round: 0
+  text:
+    brief: Half of the simulated years have no shortage
+  docs:
+  - brief
+- id: brief_years_over_30h
+  value: 10
+  file: shortage_hours_spread.csv
+  column: share_gt_30h
+  filter:
+    run_id: 2030_high
+  scale: 100
+  round: 0
+  text:
+    brief: one in ten has more than 30 hours
+  docs:
+  - brief
+- id: brief_clear_highest_gas_cost
+  value: 1180
+  file: eva_gas_income_sensitivity.csv
+  column: clear_mvz_high_meur
+  filter:
+    ipc: 30.0
+  agg: max
+  round: 0
+  text:
+    brief: EUR 1,180 M/yr
+  docs:
+  - brief
+- id: ict_floor_none
+  value: 0
+  file: ict_split.csv
+  column: share_floor_above
+  filter:
+    ict_share: 0.0
+  round: 0
+  scale: 100
+  text:
+    brief: 0\% & 6\% & 34\%
+  docs:
+  - brief
+- id: ict_floor_third
+  value: 34
+  file: ict_split.csv
+  column: share_floor_above
+  filter:
+    ict_share: 0.3333333333333333
+  round: 0
+  scale: 100
+  text:
+    brief: 0\% & 6\% & 34\%
+  docs:
+  - brief
+- id: ict_corrected_third
+  value: 91
+  file: ict_split.csv
+  column: share_corrected_above
+  filter:
+    ict_share: 0.3333333333333333
+  round: 0
+  scale: 100
+  text:
+    brief: 21\% & 80\% & 91\%
+  docs:
+  - brief
+- id: ict_corrected_quarter
+  value: 80
+  file: ict_split.csv
+  column: share_corrected_above
+  filter:
+    ict_share: 0.25
+  round: 0
+  scale: 100
+  text:
+    brief: 21\% & 80\% & 91\%
+  docs:
+  - brief
+- id: ict_need_pbl_none
+  value: 0.2
+  file: ict_split.csv
+  column: need_at_pbl_gw
+  filter:
+    ict_share: 0.0
+  round: 1
+  text:
+    brief: 0.2 GW & 0.5 GW & 0.7 GW
+  docs:
+  - brief
+- id: ict_need_pbl_quarter
+  value: 0.55
+  file: ict_split.csv
+  column: need_at_pbl_gw
+  filter:
+    ict_share: 0.25
+  round: 2
+  text: {}
+  docs: []
+- id: ict_need_pbl_third
+  value: 0.7
+  file: ict_split.csv
+  column: need_at_pbl_gw
+  filter:
+    ict_share: 0.3333333333333333
+  round: 1
+  text:
+    brief: 0.2 GW & 0.5 GW & 0.7 GW
+  docs:
+  - brief
+- id: ict_trigger_quarter
+  value: 10.8
+  file: ict_split.csv
+  column: trigger_twh
+  filter:
+    ict_share: 0.25
+  round: 1
+  text:
+    brief: 13.7 & 10.8 & 9.8
+  docs:
+  - brief
+- id: import_room_3_7
+  value: 0.65
+  file: jao_fbmc_summary.csv
+  column: share_ge_3_7_gw
+  filter:
+    slice: Winter 2025-26 Stressed
+  round: 2
+  text: {}
+  docs: []

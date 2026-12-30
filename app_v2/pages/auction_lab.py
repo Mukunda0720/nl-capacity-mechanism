@@ -171,7 +171,7 @@ def _build_clearing_figure(
             y=global_cap * 0.80,
             ax=-110,
             ay=0,
-            text=f"<b>{unserved_gw:.2f} GW missing</b>",
+            text=f"<b>{unserved_gw:.2f} GW {'short' if tech else 'missing'}</b>",
             showarrow=True,
             arrowhead=2,
             arrowcolor=theme.CORAL,
@@ -203,7 +203,7 @@ def _build_clearing_figure(
     fig.add_vline(x=target_gw, line=dict(color=target_col, width=2.4, dash="dash"))
     fig.add_annotation(
         x=target_gw, y=0.97, yref="paper",
-        text=f"<b>Volume bought: {target_gw:.2f} GW</b>" if tech else f"<b>Needed: {target_gw:.1f} GW</b>",
+        text=f"<b>Volume to buy: {target_gw:.2f} GW</b>" if tech else f"<b>To buy: {target_gw:.1f} GW</b>",
         showarrow=False, xanchor="right", xshift=-6,
         font=dict(size=11, color=target_col),
         bgcolor="rgba(255,255,255,0.92)", borderpad=3,
@@ -272,7 +272,7 @@ def _build_delta_figure(d: pd.DataFrame, height: int) -> go.Figure:
             "<b>%{y}</b><br>"
             "Total cost: EUR %{x:+,.0f} million a year<br>"
             "of which auction cost: EUR %{customdata[0]:+,.0f} million<br>"
-            "Capacity still missing: %{customdata[1]:.2f} GW<br>"
+            "Auction still short by: %{customdata[1]:.2f} GW<br>"
             "%{customdata[2]}<extra></extra>"
         ),
     ))
@@ -319,9 +319,9 @@ def _controls(tech: bool) -> tuple[str, str, str, str, float, float, str]:
                     ("Coordinated" if v == "coordinated" else "Only NL") if tech
                     else ("Neighbours too" if v == "coordinated" else "Netherlands alone")
                 ),
-                help="Coordinated: about 12.8 GW is also added abroad. Only NL: only the Netherlands adds capacity. TenneT calls that need "
+                help="Coordinated: about 12.8 GW is also added abroad. Only NL: only the Netherlands adds capacity. TenneT calls that amount "
                 "very likely an overestimate (MVZ 2026, p. 62)." if tech
-                else "TenneT ran both. It calls the 'Netherlands alone' need very likely too high.",
+                else "TenneT ran both. It says the 'Netherlands alone' amount is very likely too high.",
             )
         with cols[1]:
             pricing = st.radio(
@@ -351,8 +351,8 @@ def _controls(tech: bool) -> tuple[str, str, str, str, float, float, str]:
                 options=["1yr_non_bankable", "multiyear_backstop"], key="al_regime", horizontal=not tech,
                 format_func=lambda v: "1 year" if v == "1yr_non_bankable" else "Long, for new plants",
                 help="Assumption: no new plant on a 1-year contract. Long contracts let new plants in at net CONE (60.2 kEUR/MW/yr, a gas "
-                "turbine). TenneT's sounding board material caps contracts at 8 years for fossil and 15 for new non-fossil plants, so a "
-                "real turbine could need more." if tech
+                "turbine). ACM's proposal in the 8 October sounding board caps contracts at 8 years for existing "
+                "plants and 15 for new non-fossil ones. Its preparatory paper suggests 8 for new fossil plants, so a new gas turbine could need more." if tech
                 else "We assume nobody builds a new plant for a 1-year contract: that is too little certainty.",
             )
 
@@ -363,7 +363,7 @@ def _controls(tech: bool) -> tuple[str, str, str, str, float, float, str]:
                     "Cross-border capacity (GW, derated)" if tech else "Foreign plants allowed in (GW)",
                     options=[0.0, 1.5, 2.5, 3.7], key="al_mec", disabled=regime == "multiyear_backstop",
                     format_func=lambda v: "none" if v == 0.0 else f"{v:.1f} GW",
-                    help="Modelled for 1-year contracts only. TenneT's indicative figure of 18 November is 2.22 GW; 2.5 is the nearest level "
+                    help="Modelled for 1-year contracts only. TenneT's indicative maximum entry capacity of 18 November is 2.22 GW; 2.5 is the nearest level "
                     "we ran." if tech else "Only works with 1-year contracts in our model.",
                 ))
             with c2:
@@ -452,14 +452,14 @@ def render() -> None:
         theme.kpi_card(
             "Capacity shortfall" if tech else "Missing backup power",
             theme.fmt_gw(missing) if tech or missing > 0.01 else "None",
-            (f"{sc['cleared_gw']:.2f} of {sc['target_gw']:.2f} GW bought" if tech else (f"The auction needs {sc['target_gw']:.1f} GW and gets {sc['cleared_gw']:.1f}" if missing > 0.01
+            (f"{sc['cleared_gw']:.2f} of {sc['target_gw']:.2f} GW bought" if tech else (f"The auction aims to buy {sc['target_gw']:.1f} GW and gets {sc['cleared_gw']:.1f}" if missing > 0.01
                 else f"It buys {sc['cleared_gw']:.1f} GW, mostly from plants that already exist")),
             accent="coral" if missing > 0.01 else "emerald",
         )
     with k3:
         theme.kpi_card(
             "Total cost incl. shortfall" if tech else "Cost including the shortage", money(total),
-            "Adds missing GW x 4 h x VoLL (68.9 kEUR/MWh). A low estimate: hours rise above 4 when capacity is missing" if tech
+            "Adds shortfall (GW) x 4 h x VoLL (value of lost load, 68.9 kEUR/MWh). A low estimate: shortage hours rise above 4 when the auction falls short" if tech
             else ("Adds the damage from the missing power. The real damage could be higher" if missing > 0.01
                   else "Nothing is missing, so this equals the auction cost"),
             accent="coral" if missing > 0.01 else "cyan",
@@ -484,7 +484,7 @@ def render() -> None:
             body = (
                 f"No new plant is assumed on a 1-year contract at Y-1, so supply stops at {sc['cleared_gw']:.2f} GW. "
                 + (f"Pay-as-cleared then pays every unit the global cap of {hm['global_cap_keur_mw_yr']:.1f} kEUR/MW/yr. " if bids == "clear" else "")
-                + fix + " TenneT calls the Only-NL need 'very likely an overestimate' (MVZ 2026, p. 62)."
+                + fix + " TenneT calls the Only-NL missing capacity 'very likely an overestimate' (MVZ 2026, p. 62)."
             )
         else:
             body = (
@@ -492,7 +492,7 @@ def render() -> None:
                 + ("Every plant then gets the highest price allowed. That is why this design is so expensive. " if bids == "clear" else "")
                 + fix
             )
-        theme.insight_box(f"Why {missing:.2f} GW is missing", body, tone="alert")
+        theme.insight_box(f"Why the auction is {missing:.2f} GW short", body, tone="alert")
 
     # ---------------------------------------------------------------- Step 3: supply curve
     theme.section_header(
@@ -513,7 +513,7 @@ def render() -> None:
             f"**Stack:** existing fleet plus 70% of closing gas. IPC {ipc:.0f} kEUR/MW/yr (our working value, no Dutch level is published) with a proven-cost exemption. Net CONE "
             f"{hm['net_cone_keur_mw_yr']:.1f}, global cap {hm['global_cap_keur_mw_yr']:.1f} (1.5 x net CONE). VoLL 68.9 kEUR/MWh (Ecorys and SEO for "
             "ACM, 2022).",
-            f"**Closing gas sets the coordinated price** at 34.8 kEUR/MW/yr. Its assumed income moves EUR 514 M to "
+            f"**Closing gas sets the coordinated price** at 34.8 kEUR/MW/yr. These plants would otherwise close. Other assumptions about their income turn EUR 514 M into "
             f"{hm['coord_pac_sweep_low_meur']:.0f}-{hm['coord_pac_sweep_high_meur']:.0f} M, and up to EUR {hm['coord_pac_eva_high_meur']:,.0f} M with "
             "TenneT's range of gas-plant fixed costs. Pay-as-bid runs from EUR 9 to 581 M in the same cases (`results/eva_gas_income_sensitivity.csv`). With an IPC of 34.8 or more, shaded pay-as-bid costs "
             "the same as pay-as-cleared.",
@@ -521,7 +521,7 @@ def render() -> None:
             "Of the three Y-1 auctions, the closest match, two bought capacity, at about 14 and 16. The third bought none; its bids averaged 10.1. So our "
             "upper end is high by that measure.",
             "**ACER cost data** (net CONE 77.4): Only-NL pay-as-cleared is EUR 1,396 M/yr with long contracts and 1,904 M/yr with 1-year contracts.",
-            "**Payback obligation:** not included here. The report tests it with the 4,000 EUR/MWh day-ahead cap (ACER Decision 02/2026).",
+            "**Payback obligation:** not included here. We test it separately with the 4,000 EUR/MWh day-ahead cap (ACER Decision 02/2026).",
         ], label="Assumptions and checks")
     else:
         theme.insight_box(
@@ -542,7 +542,7 @@ def render() -> None:
     theme.section_header(
         "Step 4",
         "What Moves Cost Most?" if tech else "What Would Change the Bill Most?",
-        "One change at a time from your design. Measure: auction cost plus the value of missing capacity (4 h x VoLL)." if tech
+        "One change at a time from your design. Measure: auction cost plus the value of the shortfall (4 h x VoLL)." if tech
         else "Each bar changes one thing and keeps the rest of your design the same. Green makes it cheaper, red more expensive.",
     )
     levers, stress = lv["levers"], lv["stress"]
@@ -576,13 +576,13 @@ def render() -> None:
             st.dataframe(
                 both[["kind", "lever", "delta_meur", "auction_delta_meur", "shortfall_gw", "note"]].rename(columns={
                     "kind": "Type", "lever": "Change", "delta_meur": "Total cost (EUR M/yr)",
-                    "auction_delta_meur": "Of which auction cost", "shortfall_gw": "Capacity missing (GW)", "note": "Note",
+                    "auction_delta_meur": "Of which auction cost", "shortfall_gw": "Shortfall (GW)", "note": "Note",
                 }),
                 hide_index=True, width="stretch",
                 column_config={
                     "Total cost (EUR M/yr)": st.column_config.NumberColumn(format="%+.0f"),
                     "Of which auction cost": st.column_config.NumberColumn(format="%+.0f"),
-                    "Capacity missing (GW)": st.column_config.NumberColumn(format="%.2f"),
+                    "Shortfall (GW)": st.column_config.NumberColumn(format="%.2f"),
                 },
             )
             st.markdown("**All 2029-30 designs** (`results/dd_costs.csv`, 30% mothballing)")

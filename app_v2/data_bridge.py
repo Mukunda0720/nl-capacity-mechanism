@@ -1,6 +1,6 @@
 """Read-only data bridge for Dashboard v2.
 
-Wraps app/calc.py, app/ui.py, src/, and precomputed results/ CSVs without
+Wraps app_v2/calc.py, src/, and precomputed results/ CSVs without
 duplicating model math. Never exposes per-household EUR/yr bill or savings
 columns: all monetary metrics are systemic EUR M/yr or EUR/MWh.
 """
@@ -14,15 +14,12 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_DIR = ROOT / "app"
 RES_DIR = ROOT / "results"
 
-for _p in (str(ROOT), str(APP_DIR)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import calc as v1_calc  # noqa: E402
-import ui as v1_ui  # noqa: E402
+from app_v2 import calc  # noqa: E402
 from src import dashboard_model as dm  # noqa: E402
 from src import procurement as pr  # noqa: E402
 from src import volume as vol  # noqa: E402
@@ -54,12 +51,12 @@ def _drop_hh_eur_cols(df: pd.DataFrame) -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def headline_metrics() -> dict[str, float]:
-    """Canonical audited headline numbers matching report/brief.md v3.5.
+    """Canonical audited headline numbers matching brief/brief.md.
 
     Every value is read directly from precomputed results/ CSVs.
     Monetary figures are strictly systemic (EUR M/yr, kEUR/MW/yr, EUR/MWh).
     """
-    dd = v1_ui.csv("dd_costs.csv")
+    dd = calc.csv("dd_costs.csv")
     dd30 = dd[(dd.mothball == 0.3) & np.isclose(dd.ipc, 30.0)]
 
     c_1yr = dd30[(dd30.y1_regime == "1yr_non_bankable") & (dd30.case == "coordinated")]
@@ -77,15 +74,15 @@ def headline_metrics() -> dict[str, float]:
     c_shaded_only = c_1yr[c_1yr.bids == "shaded"]
     c_pac_mean = float(c_pac.cost_mvz_high.mean())
 
-    trig = v1_ui.csv("v3_cbs_trigger.csv")
+    trig = calc.csv("v3_cbs_trigger.csv")
     trig_2030 = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share")
 
-    bt = v1_ui.csv("v3_backtest_corrected.csv").set_index("correction")
+    bt = calc.csv("v3_backtest_corrected.csv").set_index("correction")
 
     dc0 = dm.dc_twh(0.0)
-    alloc0 = v1_calc.sector_allocation_df(c_pac_mean, dc0).pivot(index="rule", columns="sector", values="share")
+    alloc0 = calc.sector_allocation_df(c_pac_mean, dc0).pivot(index="rule", columns="sector", values="share")
 
-    c2 = v1_ui.csv("v3_c2_firmness.csv")
+    c2 = calc.csv("v3_c2_firmness.csv")
     v2_rows = c2[c2.variant.str.startswith("V2")]
 
     # Shading swing (shaded - cost) across default and Belgian-calibrated rules
@@ -95,15 +92,15 @@ def headline_metrics() -> dict[str, float]:
     pac_vs_cost_diffs = c_pac_mean - by_rule_cost.to_numpy()
     pac_vs_shaded_diffs = c_pac_mean - by_rule_shaded.to_numpy()
 
-    nc_dy = v1_calc.need_curves("DY2029-30", 0.0)
+    nc_dy = calc.need_curves("DY2029-30", 0.0)
 
     return dict(
         # Demand & trigger (TWh)
-        cbs_2025_twh=float(v1_calc.CBS_2025),
-        mvz_ref_2025_twh=float(v1_calc.MVZ_REF_2025),
+        cbs_2025_twh=float(calc.CBS_2025),
+        mvz_ref_2025_twh=float(calc.MVZ_REF_2025),
         mvz_high_2030_twh=20.0,  # MVZ's own "Datacenters & ICT" definition (8.5 -> 20.0 TWh)
         mvz_high_cbs_equiv_2030_twh=float(
-            v1_ui.csv("dash_mvz_paths.csv")
+            calc.csv("dash_mvz_paths.csv")
             .query("scenario == 'high' and year == 2030")
             .twh.iloc[0]
         ),  # CBS-rebased 2030 growth equivalent (5.7 + 11.5 = 17.2 TWh)
@@ -131,7 +128,7 @@ def headline_metrics() -> dict[str, float]:
         coord_belgian_shaded_meur=float(by_rule_shaded["Belgian-calibrated"]),
         coord_pac_sweep_low_meur=343.0,
         coord_pac_sweep_high_meur=686.0,
-        coord_pac_eva_high_meur=float(v1_ui.csv("eva_gas_income_sensitivity.csv").clear_mvz_high_meur.max()),
+        coord_pac_eva_high_meur=float(calc.csv("eva_gas_income_sensitivity.csv").clear_mvz_high_meur.max()),
         only_nl_1yr_pab_low_meur=float(nl_1yr_pab.cost_mvz_high.min()),
         only_nl_1yr_pab_high_meur=float(nl_1yr_pab.cost_mvz_high.max()),
         only_nl_1yr_pac_meur=float(nl_1yr_pac.cost_mvz_high.mean()),
@@ -174,7 +171,7 @@ def headline_metrics() -> dict[str, float]:
 def evaluate_demand_point(dc_2030_twh: float) -> dict[str, object]:
     """Map any 2030 Dutch data-centre demand level (TWh) to capacity needs and analogies.
 
-    Uses the 1:1 flat-load identity (report section 4.4; Tindemans et al., 2019) against the trigger band
+    Uses the 1:1 flat-load identity (lower constant demand replaces firm capacity one for one) against the trigger band
     (10.8 TWh at 25% ICT share, 13.7 TWh at 0% ICT share). Every value is for calendar year 2030.
     """
     hm = headline_metrics()
@@ -196,13 +193,13 @@ def evaluate_demand_point(dc_2030_twh: float) -> dict[str, object]:
 
     if twh < lo:
         zone = "below"
-        zone_label = "Below the trigger: no coordinated Dutch need in this calculation"
+        zone_label = "Below the trigger: no coordinated missing capacity in this calculation"
     elif twh <= hi:
         zone = "uncertainty"
         zone_label = "Inside the 10.8-13.7 TWh zone: depends on the unpublished ICT split"
     else:
         zone = "above"
-        zone_label = "Above the trigger: a coordinated Dutch need returns"
+        zone_label = "Above the trigger: coordinated missing capacity is above zero"
 
     delta_vs_2025_twh = max(0.0, twh - hm["cbs_2025_twh"])
     delta_gw_flat = delta_vs_2025_twh * 1000.0 / HOURS_PER_YEAR
@@ -228,9 +225,9 @@ def evaluate_demand_point(dc_2030_twh: float) -> dict[str, object]:
 @st.cache_data(show_spinner=False)
 def demand_paths_data(extra_mw: int = 0, ict_share: float = 0.0) -> dict[str, object]:
     """Monte Carlo demand paths (10,000 draws), CBS history, MVZ paths, and scenario presets."""
-    fan_all = v1_ui.csv("dash_dc_fan.csv")
-    paths = v1_ui.csv("dash_mvz_paths.csv")
-    bt = v1_ui.csv("v3_backtest_corrected.csv").set_index("correction")
+    fan_all = calc.csv("dash_dc_fan.csv")
+    paths = calc.csv("dash_mvz_paths.csv")
+    bt = calc.csv("v3_backtest_corrected.csv").set_index("correction")
     hm = headline_metrics()
 
     def _shifted(view: str, last_year: int) -> pd.DataFrame:
@@ -278,7 +275,7 @@ def demand_paths_data(extra_mw: int = 0, ict_share: float = 0.0) -> dict[str, ob
             prob_cross_ict0=float(bt_mean["share_need_2030_ict0"]),
             note=(
                 f"Our model scaled up by its average miss in 9 past CBS pairs (-25.3%, range -11.3% to -46.0%): "
-                f"{float(bt_mean['dc_2030_p50']):.1f} TWh median. The report explains why this probably over-corrects."
+                f"{float(bt_mean['dc_2030_p50']):.1f} TWh median. This probably over-corrects, because the test leaves out new sites."
             ),
         ),
         "What if: +500 MW extra load": dict(
@@ -322,11 +319,11 @@ def demand_paths_data(extra_mw: int = 0, ict_share: float = 0.0) -> dict[str, ob
 @st.cache_data(show_spinner=False)
 def trigger_curve_data(year: str = "2030", ict_share: float = 0.0) -> dict[str, object]:
     """Coordinated vs Only-NL firm capacity need curves and Threshold X statistics."""
-    nc = v1_calc.need_curves(year, float(ict_share))
-    xr = v1_calc.x_row(year, float(ict_share))
-    xa, xb = v1_calc.x_range(year)
-    xc = v1_calc.corrected_x(year, float(ict_share))
-    share_c = v1_calc.corrected_need_share(year, float(ict_share))
+    nc = calc.need_curves(year, float(ict_share))
+    xr = calc.x_row(year, float(ict_share))
+    xa, xb = calc.x_range(year)
+    xc = calc.corrected_x(year, float(ict_share))
+    share_c = calc.corrected_need_share(year, float(ict_share))
     hm = headline_metrics()
     return dict(
         curves=nc.copy(),
@@ -351,7 +348,7 @@ def trigger_curve_data(year: str = "2030", ict_share: float = 0.0) -> dict[str, 
 @st.cache_data(show_spinner=False)
 def auction_grid_data() -> dict[str, object]:
     """2029-30 Y-1 cost grid (30% mothballing) and the coordinated pay-as-cleared reference row."""
-    dd = _drop_hh_eur_cols(v1_ui.csv("dd_costs.csv").query("mothball == 0.3"))
+    dd = _drop_hh_eur_cols(calc.csv("dd_costs.csv").query("mothball == 0.3"))
     base_mask = (
         (dd.y1_regime == "1yr_non_bankable")
         & (dd.case == "coordinated")
@@ -364,7 +361,7 @@ def auction_grid_data() -> dict[str, object]:
 
 def _dd_row(case: str, y1_regime: str, ipc: float, bid_rule: str, bids: str) -> pd.Series:
     """One row of results/dd_costs.csv at 30% mothballing."""
-    dd = v1_ui.csv("dd_costs.csv")
+    dd = calc.csv("dd_costs.csv")
     return dd[
         (dd.mothball == 0.3)
         & (dd.y1_regime == y1_regime)
@@ -377,7 +374,7 @@ def _dd_row(case: str, y1_regime: str, ipc: float, bid_rule: str, bids: str) -> 
 
 def _xb_row(case: str, ipc: float, bid_rule: str, bids: str, mec_gw: float) -> pd.Series:
     """One exact grid point of results/dd_cross_border.csv (never interpolated)."""
-    xb = v1_ui.dd_cross_border(ipc=float(ipc), bid_rule=bid_rule, bids=bids)
+    xb = calc.dd_cross_border(ipc=float(ipc), bid_rule=bid_rule, bids=bids)
     regime = "Nov18_explicit_Y1_XB" if case == "coordinated" else "OnlyNL_with_XB_relief"
     sub = xb[(xb.xb_regime == regime) & np.isclose(xb.mec_gw, float(mec_gw)) & np.isclose(xb.p_xb_keur, XB_BID_KEUR)]
     if len(sub) == 0:
@@ -425,13 +422,13 @@ def design_levers_data(
     levers.append(from_row(
         "Contracts: allow long contracts for new plants" if one_year else "Contracts: 1 year only",
         _dd_row(case, other, ipc, bid_rule, bids),
-        "Long contracts let new plants in at net CONE (60.2 kEUR/MW/yr). No effect when no new plant is needed.",
+        "Long contracts let new plants in, at the yearly cost of a new gas turbine (net CONE, 60.2 kEUR/MW/yr). No effect when no new plant is needed.",
     ))
     other_ipc = 25.0 if np.isclose(ipc, 30.0) else 30.0
     levers.append(from_row(
         f"Price cap for existing plants (IPC): {other_ipc:.0f} instead of {ipc:.0f}",
         _dd_row(case, y1_regime, other_ipc, bid_rule, bids),
-        "No IPC level has been published for the Netherlands. Both values are working assumptions.",
+        "No level for this cap (IPC) has been published for the Netherlands. Both values are working assumptions.",
     ))
     # The target does not change demand, so for the same demand the capacity still missing is the same. Only the bill can fall.
     sizing_delta = float(base.cost_evidence) - base_auc
@@ -442,19 +439,19 @@ def design_levers_data(
         auction_delta_meur=sizing_delta,
         shortfall_gw=short_gw,
         note="No effect here: either target already buys every available plant." if short_gw > 0.0
-        else "Mean over 10,000 demand draws. Assumes demand really follows our floor; if it does not, capacity is short.",
+        else "Average of 10,000 model runs. Assumes demand really follows our low estimate (the floor); if it does not, capacity is short.",
     ))
     stress: list[dict[str, object]] = []
     if one_year:
         levers.append(from_row(
             f"Cross-border: allow {mec_gw:g} GW of foreign capacity",
             _xb_row(case, ipc, bid_rule, bids, mec_gw),
-            "The target also rises by the same GW (Art. 26 gross-up), so cost goes up."
+            "The target also rises by the same GW (gross-up, Article 26 of the EU Electricity Regulation), so cost goes up."
             if case == "coordinated"
             else "The target is not raised here. This only helps if the foreign capacity comes on top of the 3.7 GW of imports "
             "already in TenneT's run. If it does not, the 1.64 GW gap stays.",
         ))
-        reg = v1_ui.dd_regulatory(case=case, ipc=float(ipc), bid_rule=bid_rule)
+        reg = calc.dd_regulatory(case=case, ipc=float(ipc), bid_rule=bid_rule)
         reg = reg[reg.bids == bids].set_index("lever")
         b0 = reg.loc["baseline"]
 
@@ -479,7 +476,7 @@ def design_levers_data(
             from_reg(
                 "art22_no_retiring",
                 "No closing gas can be kept",
-                "Same result for an illustrative Article 22 CO2 proxy and for closures that cannot be reversed.",
+                "Same result for our illustrative proxy of the CO2 limit in Article 22 of the EU Electricity Regulation and for closures that cannot be reversed.",
             ),
             from_reg(
                 "art22_plus_1.2gw_ocgt",
@@ -591,22 +588,22 @@ def supply_curve_data(
 @st.cache_data(show_spinner=False)
 def trade_balance_data() -> pd.DataFrame:
     """Dutch net electricity exports per year, all borders (CBS). Negative means net import."""
-    return v1_ui.csv("cbs_net_trade.csv").copy()
+    return calc.csv("cbs_net_trade.csv").copy()
 
 
 @st.cache_data(show_spinner=False)
 def jao_fbmc_data() -> dict[str, object]:
     """Empirical JAO Core Flow-Based winter cross-check and ERAA 36-weather-year scarcity profile."""
-    summary = v1_ui.csv("jao_fbmc_summary.csv").copy()
-    cnecs = v1_ui.csv("jao_fbmc_binding_cnecs.csv").copy()
-    scarcity = v1_ui.csv("scarcity_hours_comparison.csv").copy()
+    summary = calc.csv("jao_fbmc_summary.csv").copy()
+    cnecs = calc.csv("jao_fbmc_binding_cnecs.csv").copy()
+    scarcity = calc.csv("scarcity_hours_comparison.csv").copy()
 
     all_row = summary[summary["slice"] == "All winter hours (2024-2026)"].iloc[0]
     st_all = summary[summary["slice"] == "Stressed (shadowPrice >= 50 EUR/MWh)"].iloc[0]
 
     # Import room over all sampled hours of the two earlier winters. Nov-Dec 2026 is kept apart: room there is more than
     # double, for a reason we have not established.
-    hourly = v1_ui.csv("jao_fbmc_nl_hourly.csv")
+    hourly = calc.csv("jao_fbmc_nl_hourly.csv")
     earlier = hourly[hourly.winter_season != "2026-27"].max_import_gw
     latest = hourly[hourly.winter_season == "2026-27"].max_import_gw
 
@@ -646,8 +643,8 @@ def allocation_data(cost_meur: float = 514.0, dc_twh: float = 9.4) -> dict[str, 
     dc_twh is on the CBS definition, as on every slider. The allocation model uses MVZ's broader 'Datacenters & ICT'
     definition, so the 2025 base difference (8.5 - 5.7 TWh) is added first. No per-household EUR/yr figures.
     """
-    sectors = v1_calc.sector_allocation_df(float(cost_meur), float(dc_twh) + CBS_TO_MVZ_TWH)
-    dist = v1_calc.peak_signal_distortion_df()
+    sectors = calc.sector_allocation_df(float(cost_meur), float(dc_twh) + CBS_TO_MVZ_TWH)
+    dist = calc.peak_signal_distortion_df()
     piv = sectors.pivot(index="rule", columns="sector", values="share")
 
     ev_ret = float(dist.loc[dist["flexibility"].str.contains("EV"), "signal_retained_pct"].iat[0])
@@ -702,10 +699,16 @@ def _c2_summary(c2: pd.DataFrame) -> pd.DataFrame:
     ])
 
 
+def ict_split_data() -> dict[str, object]:
+    """The trigger and the chance of a Dutch need against the share of growth that is other ICT."""
+    bt = calc.csv("v3_backtest_corrected.csv").set_index("correction").dc_2030_p50
+    return dict(table=calc.csv("ict_split.csv"), floor=float(bt.loc["model as published"]), corrected=float(bt.loc["mean"]), pbl=15.6)
+
+
 @st.cache_data(show_spinner=False)
 def shortage_spread_data() -> dict[str, object]:
     """Spread of simulated yearly shortage hours in TenneT's MVZ 2026 runs, before capacity is added."""
-    d = v1_ui.csv("shortage_hours_spread.csv").set_index("run_id")
+    d = calc.csv("shortage_hours_spread.csv").set_index("run_id")
     low, high = d.loc["2030_low"], d.loc["2030_high"]
     table = pd.DataFrame({
         "TenneT run (360 simulated years)": [
@@ -732,7 +735,7 @@ def shortage_spread_data() -> dict[str, object]:
 @st.cache_data(show_spinner=False)
 def flex_contract_data() -> dict[str, object]:
     """Flexibility contract break-even curve (EUR/MWh vs curtailment hours/yr) and C2 firmness options."""
-    c2_raw = v1_ui.csv("v3_c2_firmness.csv")
+    c2_raw = calc.csv("v3_c2_firmness.csv")
     c2 = _drop_hh_eur_cols(c2_raw)
     v2 = c2[c2.variant.str.startswith("V2")]
 

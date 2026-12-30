@@ -571,8 +571,7 @@ def plotly_layout(
 
 REPO_URL = "https://github.com/Mukunda0720/nl-capacity-mechanism"
 LINKEDIN_URL = "https://www.linkedin.com/in/mukunda-badarinath-79b282213"
-BRIEF_URL = f"{REPO_URL}/raw/main/report/brief.pdf"
-REPORT_URL = f"{REPO_URL}/raw/main/report/report.pdf"
+BRIEF_URL = f"{REPO_URL}/raw/main/brief/brief.pdf"
 
 
 def notes(points: list[str], label: str = "How sure are we?") -> None:
@@ -585,6 +584,9 @@ GLOSSARY = (
     ("TenneT", "The company that runs the Dutch high-voltage grid. It will run the auction."),
     ("Backup power (capacity)", "Power plants, batteries and other sources that promise to be ready when power is short. Measured in GW. "
      "One GW is about two and a half large gas plants."),
+    ("Missing capacity (extra backup)", "TenneT's term for the extra firm (always available) capacity the Netherlands must add to get back to the norm for "
+     "shortage hours. In everyday words we call it extra backup."),
+    ("Trigger", "Our term, not TenneT's: the yearly data-centre use above which the Netherlands needs extra backup, even if neighbours build too."),
     ("TWh", "Electricity used over a year. The whole Netherlands uses about 120 TWh."),
     ("Capacity auction", "TenneT, the grid operator, pays plants to be ready. The cheapest offers win. The first auction is planned "
      "for 2028 and covers 2029-30 (delivery year, DY)."),
@@ -594,11 +596,15 @@ GLOSSARY = (
     ("Own price (pay-as-bid)", "Each winning plant gets the price it asked for. This is the current plan."),
     ("One price (pay-as-cleared)", "Every winning plant gets the same price: that of the most expensive plant needed."),
     ("Asking for more (bid shading)", "A cheap plant asks more than it needs, because it guesses others will ask more."),
-    ("IPC", "A lower price cap for plants that already exist. Plants that prove higher costs are exempt."),
-    ("Net CONE", "The yearly cost of a new gas plant that its power sales do not cover: about EUR 60,000 per MW."),
-    ("Shortage hours (LOLE)", "The average number of hours a year in which supply falls short. The Dutch norm is 4 hours."),
+    ("Intermediate price cap (IPC)", "A lower price cap for plants that already exist. Plants that prove higher costs are exempt."),
+    ("Net CONE (net cost of new entry)", "The yearly cost of a new gas plant that its power sales do not cover: about EUR 60,000 per MW."),
+    ("Shortage hours (loss of load expectation, LOLE)", "The average number of hours a year in which supply falls short. The Dutch norm is 4 hours; it still has to be formally set."),
+    ("Value of lost load (VoLL)", "What a power cut costs users, per MWh that is not delivered."),
+    ("Closing gas", "Older gas plants that would otherwise close. A capacity contract could keep them open."),
     ("Y-1", "An auction held one year before the power is needed. Y-4 is four years before."),
     ("MVZ", "TenneT's yearly report on whether the Netherlands will have enough power (Monitor Voorzieningszekerheid)."),
+    ("ICT share", "TenneT's data-centre category ('Datacenters') has the same values as Netbeheer Nederland's 'Datacenters & ICT', so we read it as including other "
+     "IT. How much is not public."),
     ("MVZ high", "TenneT's high-demand case. Our cost figures assume enough is bought for it."),
     ("Low estimate (visible-routes floor)", "Our model of data-centre growth. It only counts growth that shows up in public data."),
 )
@@ -616,9 +622,9 @@ def render_about_box() -> None:
     with st.container(border=True):
         st.markdown(
             f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
-            f"Version 3.5. Built from public data only. Not a substitute for TenneT's own models. Costs rest on public plant data "
-            f"and assumed bids. We keep plants' income from selling power fixed, so savings are upper limits. "
-            f"[Three-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
+            f"Built from public data only. Not a substitute for TenneT's own models. Costs rest on public plant data "
+            f"and assumed bids; use them to compare designs, not as a budget estimate. "
+            f"[Policy brief]({BRIEF_URL}) · "
             f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
             f"Comments welcome."
         )

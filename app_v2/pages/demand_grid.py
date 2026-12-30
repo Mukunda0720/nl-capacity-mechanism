@@ -28,7 +28,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         "Section 1",
         "Floor Median Below the Trigger, Corrected Median Inside It, PBL's Central Value Above It" if tech
         else "Our Low Estimate Is Below the Line for Extra Backup. The Government's Projection Is Above It",
-        "10,000 Monte Carlo draws from public connection data, on the CBS base, against the coordinated trigger of 10.8-13.7 TWh." if tech
+        "10,000 Monte Carlo draws from public connection data (our visible-routes floor, a low estimate), on the CBS base. The coordinated trigger, 10.8-13.7 TWh, is the use at which Dutch missing capacity rises above zero if all of Europe adds capacity." if tech
         else "The orange band is where extra backup starts to be needed: 10.8-13.7 TWh a year. Pick a case and see where it ends in 2030.",
     )
 
@@ -46,7 +46,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         )
     with c_tog:
         show_2035 = st.toggle(
-            "Show 2031-2035 (outside-queue scenario)" if tech else "Show 2031 to 2035",
+            "Show 2031-2035 (if the queue outside the congested areas connects)" if tech else "Show 2031 to 2035",
             key="dg_show_2035",
         )
 
@@ -76,10 +76,10 @@ def _render_demand_fan_section(tech: bool) -> None:
         )
     with k3:
         theme.kpi_card(
-            "PBL KEV 2026" if tech else "The government expects",
+            "PBL KEV 2026" if tech else "The planning agency expects",
             "15.6 TWh" + ("/yr" if tech else " in 2030"),
             "Range 8.1 to 19.4 (56 [29-70] PJ, p. 112). Central value is above the trigger." if tech
-            else "Between 8.1 and 19.4, says its planning agency PBL. At 15.6, our sum says extra backup is needed.",
+            else "Between 8.1 and 19.4, says PBL, the government's planning agency. At 15.6, our calculation says extra backup is needed.",
             accent="slate",
         )
 
@@ -109,7 +109,7 @@ def _render_demand_fan_section(tech: bool) -> None:
         sc = dp["scenario_2035"]
         fig.add_vrect(x0=2030.5, x1=2035.4, fillcolor="rgba(100, 116, 139, 0.08)", line_width=0, layer="below")
         fig.add_annotation(
-            x=2033.0, y=0.98, yref="paper", text="Outside-queue scenario" if tech else "A what-if, not a forecast",
+            x=2033.0, y=0.98, yref="paper", text="Queue outside congested areas connects" if tech else "A what-if, not a forecast",
             showarrow=False, font=dict(color=theme.MUTED, size=12),
         )
         fig.add_trace(
@@ -131,7 +131,7 @@ def _render_demand_fan_section(tech: bool) -> None:
                 mode="lines",
                 line=dict(color=theme.SLATE, width=2, dash="dash"),
                 name="2031-2035 scenario P50" if tech else "Middle of that what-if",
-                hovertemplate="%{x}: %{y:.1f} TWh (scenario P50)<extra></extra>",
+                hovertemplate="%{x}: %{y:.1f} TWh (scenario P50)<extra></extra>" if tech else "%{x}: %{y:.1f} TWh (middle of the what-if)<extra></extra>",
             )
         )
 
@@ -157,7 +157,8 @@ def _render_demand_fan_section(tech: bool) -> None:
             line=dict(color=theme.NAVY, width=3),
             name="Visible-routes floor P50 (9.4 TWh in 2030)" if tech else "Our low estimate (9.4 in 2030)",
             customdata=np.c_[fan.p10, fan.p90],
-            hovertemplate="%{x}: Floor P50 %{y:.1f} TWh (P10 %{customdata[0]:.1f}, P90 %{customdata[1]:.1f})<extra></extra>",
+            hovertemplate="%{x}: Floor P50 %{y:.1f} TWh (P10 %{customdata[0]:.1f}, P90 %{customdata[1]:.1f})<extra></extra>" if tech
+            else "%{x}: %{y:.1f} TWh (most model runs: %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>",
         )
     )
 
@@ -194,7 +195,7 @@ def _render_demand_fan_section(tech: bool) -> None:
     )[: 2 if tech else 1]:
         pth = mvz[(mvz.scenario == sc_key) & (mvz.year <= last_year) & (mvz.year >= 2025)]
         extra_note = (
-            f"<br>(MVZ's own 'Datacenters & ICT' definition is {mvz_def_2030:.1f} TWh in 2030)"
+            f"<br>({'MVZ' if tech else 'TenneT'}'s own data-centre category, which we read as including other IT, is {mvz_def_2030:.1f} TWh in 2030)"
             if sc_key == "high"
             else ""
         )
@@ -232,9 +233,9 @@ def _render_demand_fan_section(tech: bool) -> None:
                 width=6,
             ),
             hovertemplate=(
-                "<b>PBL KEV 2026 (2030, p. 112)</b><br>"
-                f"Central: {float(kev['mid']):.1f} TWh (56 PJ)<br>"
-                f"Range: {float(kev['low']):.1f}-{float(kev['high']):.1f} TWh (29-70 PJ)<extra></extra>"
+                f"<b>{'PBL KEV 2026 (2030, p. 112)' if tech else 'Government planning agency, 2030'}</b><br>"
+                f"{'Central' if tech else 'Expected'}: {float(kev['mid']):.1f} TWh{' (56 PJ)' if tech else ''}<br>"
+                f"Range: {float(kev['low']):.1f}-{float(kev['high']):.1f} TWh{' (29-70 PJ)' if tech else ''}<extra></extra>"
             ),
         )
     )
@@ -258,9 +259,9 @@ def _render_demand_fan_section(tech: bool) -> None:
                     width=6,
                 ),
                 hovertemplate=(
-                    f"<b>{selected_name} (2030)</b><br>"
-                    f"P50: {float(sel['dc_2030_twh']):.1f} TWh<br>"
-                    f"P10-P90: {float(sel['p10_twh']):.1f}-{float(sel['p90_twh']):.1f} TWh<extra></extra>"
+                    f"<b>{selected_name if tech else PLAIN_CASES[selected_name]} (2030)</b><br>"
+                    f"{'P50' if tech else 'Middle'}: {float(sel['dc_2030_twh']):.1f} TWh<br>"
+                    f"{'P10-P90' if tech else 'Most model runs'}: {float(sel['p10_twh']):.1f}-{float(sel['p90_twh']):.1f} TWh<extra></extra>"
                 ),
             )
         )
@@ -300,7 +301,7 @@ def _render_demand_fan_section(tech: bool) -> None:
             f"{bt['p10']:.2f}, P90 {bt['p90']:.2f}). It probably over-corrects, because the back-test leaves out new sites and the model adds them.",
             "**Trigger:** arithmetic on TenneT's 2030 high-demand run. 9.8 TWh at 33% ICT, 15.4 TWh with the 2023 base gap held constant, and "
             "about +/-4 to 6 TWh from TenneT's choice of simulated years (90% range, `results/trigger_uncertainty.csv`).",
-            "**Two definitions:** CBS counts data centres (5.7 TWh in 2025). MVZ counts 'Datacenters & ICT' (8.5 in 2025, 20.0 in 2030 high). "
+            "**Two definitions:** CBS counts data centres (5.7 TWh in 2025). MVZ's 'Datacenters' has the same values as Netbeheer Nederland's 'Datacenters & ICT' (8.5 in 2025, 20.0 in 2030 high). "
             "MVZ high adds 11.5 TWh, which gives 17.2 on the CBS base.",
             "**Files:** `dash_dc_fan.csv`, `dash_mvz_paths.csv`, `v3_backtest_corrected.csv`, `v3_cbs_trigger.csv`.",
         ], label="Method and sensitivities")
@@ -318,19 +319,74 @@ def _render_demand_fan_section(tech: bool) -> None:
         theme.insight_box("What this means", body)
         theme.notes([
             "**These are shares of our model runs, not real-world odds.** We ran the model 10,000 times with different assumptions.",
-            "**The orange band is our own sum** from TenneT's published numbers. It could be off by about 4 to 6 TWh.",
+            "**The orange band is our own calculation** from TenneT's published numbers. It could be off by about 4 to 6 TWh.",
             "**TenneT counts more than we do.** Its category also includes other IT, so it starts higher. We moved its lines to our starting point, so "
             "you can compare the growth.",
         ])
 
 
-def _render_scarcity_timing_section(tech: bool) -> None:
-    """Section 2: when the tightest hours fall (timing only)."""
+def _render_ict_split_section(tech: bool) -> None:
+    """Section 2: what the unpublished split between data centres and other ICT does to the trigger."""
     theme.section_header(
         "Section 2",
+        "The Unpublished ICT Split Moves the Trigger" if tech else "One Missing Number Changes the Answer",
+        "TenneT's 'Datacenters' has the same values as Netbeheer Nederland's 'Datacenters & ICT'. No public source says how much is other "
+        "ICT. The more there is, the lower the data-centre use at which Dutch missing capacity rises above zero." if tech
+        else "TenneT's forecast seems to mix data centres with other computer equipment. Nobody has published how much is which. The more "
+        "other equipment there is, the sooner extra backup is needed.",
+    )
+    d = data_bridge.ict_split_data()
+    t = d["table"]
+    x, y = t.ict_share * 100, t.trigger_twh
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=x, y=[18] * len(x), mode="lines", line=dict(width=0), hoverinfo="skip", showlegend=False))
+    fig.add_trace(go.Scatter(
+        x=x, y=y, mode="lines", name="Trigger", fill="tonexty", fillcolor="rgba(217,119,6,0.13)",
+        line=dict(color=theme.AMBER, width=3.5), showlegend=False,
+        hovertemplate=("Other ICT: %{x:.0f}% of the growth<br>Trigger: %{y:.1f} TWh<extra></extra>" if tech
+                       else "If %{x:.0f}% of the growth is other equipment,<br>extra backup starts at %{y:.1f} TWh<extra></extra>"),
+    ))
+    names = (("PBL", "pbl", theme.EMERALD, "Government projection"), ("Back-test corrected", "corrected", theme.NAVY, "Our corrected estimate"),
+             ("Visible-routes floor", "floor", theme.CYAN, "Our low estimate"))
+    for tech_name, key, col, plain_name in names:
+        v = float(d[key])
+        fig.add_trace(go.Scatter(x=[0, 50], y=[v, v], mode="lines", line=dict(color=col, width=2, dash="dash"), showlegend=False,
+                                 hovertemplate=f"{tech_name if tech else plain_name}: {v:.1f} TWh<extra></extra>"))
+        fig.add_annotation(x=50, y=v, text=f"<b>{tech_name if tech else plain_name}: {v:.1f}</b>", showarrow=False, xanchor="right",
+                           yanchor="bottom", font=dict(size=12, color=col))
+    fig.add_annotation(x=50, y=17.4, text="<b>Dutch missing capacity</b>" if tech else "<b>Extra backup needed</b>", showarrow=False,
+                       xanchor="right", font=dict(size=13, color=theme.AMBER))
+    fig.add_annotation(x=1, y=7, text="<b>No missing capacity</b>" if tech else "<b>No extra backup needed</b>", showarrow=False, xanchor="left",
+                       font=dict(size=13, color=theme.MUTED))
+    fig.update_xaxes(range=[0, 50.5], ticksuffix="%", automargin=True)
+    fig.update_yaxes(range=[6, 18], automargin=True)
+    theme.plotly_layout(fig, height=400, legend=False, x_title="Share of the growth that is other ICT" if tech
+                        else "How much of TenneT's growth is other computer equipment", y_title="TWh in 2030")
+    theme.chart_header(
+        "Trigger Against the Share of Other ICT" if tech else "When Does Extra Backup Start to Be Needed?",
+        "Where a dashed estimate enters the shaded area, coordinated missing capacity is above zero" if tech
+        else "Follow a dashed line to the right. Where it enters the orange area, extra backup is needed",
+    )
+    st.plotly_chart(fig, config=theme.PLOTLY_CONFIG, width="stretch")
+    r25 = t[(t.ict_share - 0.25).abs() < 1e-9].iloc[0]
+    r0 = t.iloc[0]
+    theme.insight_box(
+        "What the split decides" if tech else "What this means",
+        f"The corrected estimate crosses the trigger once about 10% of the growth is other ICT, the floor at about 37%. PBL's central 15.6 TWh "
+        f"is above it at any share. With 0% ICT, {r0.share_corrected_above:.0%} of corrected draws are above the trigger, with 25% it is "
+        f"{r25.share_corrected_above:.0%}." if tech
+        else "If about a tenth of the growth is other equipment, our corrected estimate already means extra backup is needed. With our low "
+        "estimate it would have to be more than a third. This assumes neighbouring countries add backup too.",
+    )
+
+
+def _render_scarcity_timing_section(tech: bool) -> None:
+    """Section 3: when the tightest hours fall (timing only)."""
+    theme.section_header(
+        "Section 3",
         "Almost All of the Tightest Hours Fall in October to March" if tech
         else "Power Is Tightest on Winter Evenings, and in the Morning Too",
-        "Highest residual load (demand minus wind and solar) summed over NL, BE, DE, GB and DK. 36 ERAA 2025 weather scenarios (R1 combined)." if tech
+        "Highest residual load (demand minus wind and solar) summed over NL, BE, DE, GB and DK. 36 ERAA 2025 weather scenarios (our rule R1, all five countries together)." if tech
         else "We looked at 36 possible weather years and picked the hours when power is hardest to come by. This is when they fall.",
     )
 
@@ -357,11 +413,11 @@ def _render_scarcity_timing_section(tech: bool) -> None:
     if tech:
         theme.notes([
             "**Other cut-offs:** evening share 61% for the tightest 50 hours and 50% for 250. Winter 96-100%, morning 17-19%.",
-            "**Timing only.** Capacity needs come from TenneT's own runs. Source: `results/scarcity_hours_comparison.csv`.",
+            "**Timing only.** The missing-capacity figures come from TenneT's own runs. Source: `results/scarcity_hours_comparison.csv`.",
             "**Weather scenarios** come from three climate models (ENTSO-E data note). They are not measured years.",
             "**MVZ agrees on timing:** shortages are largest in the morning and the evening (MVZ 2026, p. 29).",
             "**A model we do not use:** our Netherlands-only adequacy check is about seven times too sensitive to added capacity compared with "
-            "TenneT's European model. Its shortage levels are not shown here. See report sections 4.5 and 6.2.",
+            "TenneT's European model. Its shortage levels are not shown here.",
         ], label="Method and checks")
     else:
         theme.insight_box(
@@ -372,7 +428,7 @@ def _render_scarcity_timing_section(tech: bool) -> None:
 
 
 def _render_import_section(tech: bool) -> None:
-    """Section 3: net exporter now, net importer around 2030, and what the grid can carry."""
+    """Section 4: net exporter now, net importer around 2030, and what the grid can carry."""
     trade = data_bridge.trade_balance_data()
     fbmc = data_bridge.jao_fbmc_data()
     hl = fbmc["highlights"]
@@ -380,7 +436,7 @@ def _render_import_section(tech: bool) -> None:
     room = f"{hl['share_ge_3_7_gw_pct']:.0f}% of hours"
 
     theme.section_header(
-        "Section 3",
+        "Section 4",
         "Net Exporter in 2025, Expected Net Importer Around 2030" if tech
         else "Today the Netherlands Exports Power. Around 2030 That Is Expected to Change",
         "CBS trade balance against PBL KEV 2026 (pp. 92, 95) and TenneT's MVZ 2026 runs. Room on the Core grid is an exploratory check." if tech
@@ -404,7 +460,7 @@ def _render_import_section(tech: bool) -> None:
     with k3:
         theme.kpi_card(
             "Core import room of 3.7 GW or more" if tech else "Room on the lines for that", room,
-            f"-minNL over {hl['sampled_hours_earlier']:,} sampled winter hours, 2024-25 and 2025-26. P10-P50: "
+            f"Largest import the Core grid allows (-minNL in JAO's data), over {hl['sampled_hours_earlier']:,} sampled winter hours, 2024-25 and 2025-26. P10-P50: "
             f"{hl['p10_import_headroom_gw']:.1f}-{hl['p50_import_headroom_gw']:.1f} GW." if tech
             else "On the mainland lines, in recent winters. Sea cables come on top. In the other hours these lines alone could not carry 3.7 GW.",
             accent="amber",
@@ -488,5 +544,6 @@ def render() -> None:
     theme.restore_choices("demand_grid", choices)
     _render_demand_fan_section(tech)
     theme.remember_choices("demand_grid", choices)
+    _render_ict_split_section(tech)
     _render_scarcity_timing_section(tech)
     _render_import_section(tech)

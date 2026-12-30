@@ -158,4 +158,4 @@ The dashboard reads only `results/`. It needs none of the uncommitted files.
 
 ## Known gaps
 
-See `README.md` ("Limits") and `report/report.md` for documented data gaps, working assumptions, and sensitivity ranges.
+See `README.md` ("Limits") for the main limits.

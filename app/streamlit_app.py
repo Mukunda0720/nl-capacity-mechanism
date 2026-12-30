@@ -1,10 +1,7 @@
-"""Public Streamlit entrypoint — launches Dashboard v2 (Executive Story & Interactive Labs).
+"""Entry point of the public dashboard. The pages are in app_v2/.
 
 Run locally:
     streamlit run app/streamlit_app.py
-
-The multi-tab technical reference view remains available locally at:
-    streamlit run app/streamlit_app_v1.py
 """
 from __future__ import annotations
 

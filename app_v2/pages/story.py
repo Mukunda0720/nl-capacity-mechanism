@@ -27,7 +27,7 @@ def _trigger_figure(hm: dict[str, float], ev: dict[str, object], dc_twh: float, 
     zones = (
         (5.0, lo, "rgba(27, 138, 90, 0.14)", theme.EMERALD, "No extra backup", "Below trigger"),
         (lo, hi, "rgba(217, 130, 43, 0.24)", theme.AMBER, "It depends", f"Trigger: {lo:.1f}-{hi:.1f} TWh"),
-        (hi, 25.5, "rgba(217, 78, 78, 0.15)", theme.CORAL, "Extra backup needed", "Coordinated need above zero"),
+        (hi, 25.5, "rgba(217, 78, 78, 0.15)", theme.CORAL, "Extra backup needed", "Missing capacity above zero"),
     )
     for x0, x1, fill, col, plain, technical in zones:
         fig.add_shape(type="rect", x0=x0, x1=x1, y0=0.30, y1=0.68, fillcolor=fill, line_width=0)
@@ -104,10 +104,10 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
     """Act 1: when does the Dutch need start?"""
     theme.section_header(
         1,
-        "The Coordinated Need Starts at 10.8 to 13.7 TWh of Data-Centre Use" if tech
+        "Coordinated Missing Capacity Starts at 10.8 to 13.7 TWh of Data-Centre Use" if tech
         else "Data Centres Could Tip the Netherlands Into Needing Extra Backup",
-        "TenneT's 2030 high-demand run with capacity added across Europe (MVZ 2026, Table 4-4) has a Dutch need of 0.4 GW. We lower data-centre "
-        "use until that need is zero, 1 MW for 1 MW. CBS definition." if tech
+        "TenneT's 2030 high-demand run with capacity added across Europe (MVZ 2026, Table 4-4; we call it the coordinated run) gives 0.4 GW of missing capacity for the Netherlands: the extra firm capacity needed to meet the norm of 4 shortage hours a year (LOLE). We lower data-centre "
+        "use until that is zero, 1 MW for 1 MW. CBS definition." if tech
         else "Drag the slider to choose how much electricity data centres use in 2030. The colours show whether the "
         "Netherlands then needs extra backup power, if neighbouring countries build some too.",
     )
@@ -115,8 +115,8 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
         "Data-centre electricity use in 2030 (TWh a year)",
         min_value=5.7, max_value=25.0, step=0.1, key="story_dc_slider",
         help=(
-            "CBS 2025: 5.7. Visible-routes floor: 9.4. PBL KEV 2026: 15.6 [8.1-19.4]. MVZ high: 17.2 on the CBS base, or 20.0 on "
-            "MVZ's wider 'Datacenters & ICT' definition."
+            "CBS 2025: 5.7. Visible-routes floor (our low estimate): 9.4. PBL KEV 2026: 15.6 [8.1-19.4]. MVZ high: 17.2 on the CBS base, or 20.0 on "
+            "MVZ's wider 'Datacenters' category, which we read as including other ICT."
             if tech
             else "In 2025 it was 5.7. Our low estimate for 2030 is 9.4. The government's planning agency (PBL) expects 15.6. "
             "TenneT's high case is 17.2 on this scale."
@@ -125,7 +125,7 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
     ev = data_bridge.evaluate_demand_point(dc_twh)
     theme.chart_header(
         "Data-Centre Use in 2030 Against the Coordinated Trigger" if tech else "How Much Is Too Much?",
-        "Trigger range from 25% to 0% ICT in MVZ's 'Datacenters & ICT' growth" if tech
+        "Trigger range if 25% to 0% of the growth in MVZ's 'Datacenters' category is other ICT" if tech
         else "Green: no extra backup. Orange: it depends. Red: extra backup needed. Purple: the government projection.",
     )
     st.plotly_chart(_trigger_figure(hm, ev, dc_twh, tech), config=theme.PLOTLY_CONFIG, width="stretch")
@@ -134,19 +134,19 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
     zone = str(ev["zone"])
     if tech:
         title = str(ev["zone_label"])
-        tail = f"Only-NL need for 2030: {nl:.2f} GW, against {hm['only_nl_need_mvz_high_2030_gw']:.2f} at MVZ high."
+        tail = f"If only the Netherlands adds capacity (Only NL), missing capacity for 2030 is {nl:.2f} GW, against {hm['only_nl_need_mvz_high_2030_gw']:.2f} at MVZ high."
         body = {
             "below": (
-                f"At {dc_twh:.1f} TWh/yr, use is below both ends of the 10.8-13.7 TWh trigger, so the calculated coordinated need is zero. The "
+                f"At {dc_twh:.1f} TWh/yr, use is below both ends of the 10.8-13.7 TWh trigger, so the calculated coordinated missing capacity is zero. The "
                 f"trigger is uncertain by about +/-4 to 6 TWh (90% range), and PBL's central 15.6 is above it. It assumes 12.8 GW is added "
                 f"abroad. {tail}"
             ),
             "uncertainty": (
-                f"At {dc_twh:.1f} TWh/yr, use sits in the 10.8-13.7 TWh uncertainty zone. The coordinated need is 0.00 GW if none "
+                f"At {dc_twh:.1f} TWh/yr, use sits in the 10.8-13.7 TWh uncertainty zone. The coordinated missing capacity is 0.00 GW if none "
                 f"of MVZ's growth is ICT, and {c25:.2f} GW if 25% is. {tail}"
             ),
             "above": (
-                f"At {dc_twh:.1f} TWh/yr, use clears the trigger under both ICT shares. The coordinated need is {c0:.2f} to "
+                f"At {dc_twh:.1f} TWh/yr, use clears the trigger under both ICT shares. The coordinated missing capacity is {c0:.2f} to "
                 f"{c25:.2f} GW. {tail}"
             ),
         }[zone]
@@ -159,7 +159,7 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
         }[zone]
         body = {
             "below": (
-                f"At {dc_twh:.1f} TWh, data centres stay below the 10.8-13.7 TWh range where the need starts. This is not certain: "
+                f"At {dc_twh:.1f} TWh, data centres stay below the 10.8-13.7 TWh range where extra backup starts to be needed. This is not certain: "
                 f"the range could be off by about 4 to 6 TWh, and the government projection of 15.6 is above it. {alone}"
             ),
             "uncertainty": (
@@ -193,27 +193,27 @@ def _render_act1(hm: dict[str, float], tech: bool) -> None:
             "**What moves it:** 9.8 TWh at 33% ICT. 15.4 TWh if the 2023 gap between the CBS and MVZ bases is held constant. "
             "TenneT's choice of simulated years adds about +/-4 to 6 TWh.",
             "**How we get 4 to 6 TWh** (`results/trigger_uncertainty.csv`): TenneT's own bootstrap (MVZ 2026, p. 58) gives +/-0.74 h at the "
-            "norm. One GW changes that by 1.07 to 1.84 h. So 0.40 to 0.68 GW, times 8.76. Other weather scenarios would give 11 to 18 TWh.",
+            "norm. One GW changes LOLE by 1.07 to 1.84 h, so the error is worth 0.40 to 0.68 GW. Times 8.76 gives TWh. Other weather scenarios would give 11 to 18 TWh.",
             "**What it assumes:** about 12.8 GW is added abroad, and every other sector follows TenneT's high scenario. With lower "
-            "demand elsewhere the need returns later.",
+            "demand elsewhere, missing capacity starts at a higher data-centre use.",
             "**1:1 rule:** 1 MW of flat load needs 1 MW of perfectly firm capacity, under NTC and flow-based coupling (Tindemans et al., "
-            "2019; our proof in report section 4.4). MVZ footnote 20 defines firm capacity as always available.",
-            "**Two years:** the band is for calendar 2030. For delivery year 2029-30 the only-NL need is 3.64 GW at MVZ high and "
+            "2019; see src/volume.py). MVZ footnote 20 defines firm capacity as always available.",
+            "**Two years:** the band is for calendar 2030. For delivery year 2029-30 the only-NL missing capacity is 3.64 GW at MVZ high and "
             "2.79 GW at our floor, as in the brief. With interpolated demand and 0.40 GW unchanged, the band would be 10.4 to 13.1 TWh.",
-            "**Two definitions:** CBS counts data centres only (5.7 TWh in 2025). MVZ counts 'Datacenters & ICT' (8.5 TWh in 2025, "
+            "**Two definitions:** CBS counts data centres only (5.7 TWh in 2025). MVZ's 'Datacenters' has the same values as Netbeheer Nederland's 'Datacenters & ICT' (8.5 TWh in 2025, "
             "20.0 in 2030). We put MVZ's growth on the CBS base, which gives 17.2 TWh.",
-            f"**Our model** (`results/v3_backtest_corrected.csv`): the floor crosses the trigger in 6% of draws at 25% ICT and 0% at 0% "
+            f"**Our model** (`results/v3_backtest_corrected.csv`): the visible-routes floor (our low estimate) crosses the trigger in 6% of draws at 25% ICT and 0% at 0% "
             f"ICT. Scaled by the 9-pair CBS back-test (median {hm['backtest_2030_p50_twh']:.1f} TWh) it is 80% and 21%.",
         ], label="Method and sensitivities")
     else:
         theme.notes([
-            "**The range is our own sum**, based on numbers TenneT published. It is not a TenneT figure. TenneT simulates 360 possible years. With "
+            "**The range is our own calculation**, based on numbers TenneT published. It is not a TenneT figure. TenneT simulates 360 possible years. With "
             "other years it could be off by about 4 to 6 TWh.",
             "**It counts on the neighbours.** TenneT's calculation assumes other countries add about 12.8 GW of backup. If they add "
             "less, the Netherlands needs more.",
             "**Our 9.4 TWh is a low estimate.** It only counts growth that shows up in public data. On past years this method came out about 25% "
             "too low, so real use could well be higher.",
-            "**It assumes everyone else uses as much power as in TenneT's high case.** If other use is lower, the need starts later.",
+            "**It assumes everyone else uses as much power as in TenneT's high case.** If other use is lower, data centres can use more before extra backup is needed.",
         ])
 
 
@@ -279,7 +279,7 @@ def _render_act2(hm: dict[str, float], tech: bool) -> None:
         2,
         "Coordinated Case: Pay-as-Cleared Costs EUR 64-290 M a Year More Than Pay-as-Bid" if tech
         else "The Auction Rules Can Change the Bill by Hundreds of Millions",
-        "Published direction (July 2026, design phase): pay-as-bid, an IPC with a proven-cost exemption, and 100% bought at Y-1 for the "
+        "Published direction (July 2026, design phase): pay-as-bid, an intermediate price cap (IPC) with a proven-cost exemption, and 100% bought at Y-1 for the "
         "first three delivery years. Pay-as-cleared is shown for comparison." if tech
         else "This is the bill for all plants together, not only the extra ones. The current plan pays each plant the price it asks for. The other option "
         "pays every plant the same price.",
@@ -292,7 +292,7 @@ def _render_act2(hm: dict[str, float], tech: bool) -> None:
     with left:
         theme.chart_header(
             "Auction Cost by Case, 2029-30" if tech else "What the Auction Could Cost",
-            "Default and Belgian-calibrated bids, IPC 30, 30% mothballing, MVZ high volume" if tech
+            "Two bid rules (default and Belgian-calibrated), IPC of 30 kEUR/MW/yr, 30% of closing gas mothballed, volume for MVZ high" if tech
             else "For 2029-30. If the Netherlands builds alone, some backup is still missing",
         )
         st.plotly_chart(_cost_figure(hm, tech, show_multiyear), config=theme.PLOTLY_CONFIG, width="stretch")
@@ -317,18 +317,18 @@ def _render_act2(hm: dict[str, float], tech: bool) -> None:
         )
         theme.notes([
             "**IPC of 30 kEUR/MW/yr** is our working value. No Dutch level is published.",
-            "**Pay-as-bid moves too.** In the same 31 gas cases it runs from EUR 9 M (cost-based) to 581 M (shaded).",
+            "**Pay-as-bid moves too.** Across 31 cases for gas-plant income and fixed costs it runs from EUR 9 M (cost-based) to 581 M (shaded).",
             "**Volume:** buying for MVZ high is our assumption. The Minister decides, on ACM's proposal (TenneT, 18 November slides, slide 12).",
-            "**Only NL:** MVZ 2026 (p. 62) calls this need 'very likely an overestimate'. We assume no new plant on a 1-year contract at Y-1. "
-            f"The missing capacity is valued at EUR {hm['only_nl_1yr_shortfall_value_meur']:.0f} M/yr (4 h x VoLL). That is a low estimate, "
-            "because hours rise above 4 when capacity is missing.",
-            f"**Closing gas sets the coordinated price.** Its assumed market income moves EUR 514 M to {hm['coord_pac_sweep_low_meur']:.0f}-"
+            "**Only NL:** MVZ 2026 (p. 62) calls this missing capacity 'very likely an overestimate'. We assume no new plant on a 1-year contract at Y-1. "
+            f"The auction shortfall is valued at EUR {hm['only_nl_1yr_shortfall_value_meur']:.0f} M/yr (4 h x VoLL). That is a low estimate, "
+            "because shortage hours rise above 4 when the auction falls short.",
+            f"**Closing gas sets the coordinated price.** These plants would otherwise close. Other assumptions about their market income turn EUR 514 M into {hm['coord_pac_sweep_low_meur']:.0f}-"
             f"{hm['coord_pac_sweep_high_meur']:.0f} M. With TenneT's own range of gas-plant fixed costs (39.7 / 53.4 / 67.1 kEUR/MW) it "
             f"reaches EUR {hm['coord_pac_eva_high_meur']:,.0f} M across 31 cases (`results/eva_gas_income_sensitivity.csv`).",
             "**The shaded gap** exists only because an IPC of 30 is below the 34.8 kEUR/MW closing-gas bid. At 34.8 or higher it is zero.",
             "**Fewer closing plants:** if only 1.3 GW can be kept (our case, from MVZ Table B3-2, p. 80), the Only-NL shortfall is 2.6-2.9 GW.",
-            "**Long contracts** are priced at a gas turbine's net CONE (60.2 kEUR/MW/yr). TenneT's sounding board material caps contracts at 8 "
-            "years for fossil and 15 for new non-fossil plants, so a real turbine could need more.",
+            "**Long contracts** are priced at a gas turbine's net CONE (60.2 kEUR/MW/yr). ACM's proposal in the 8 October sounding board caps contracts at 8 years for "
+            "existing plants and 15 for new non-fossil ones. Its preparatory paper suggests 8 for new fossil plants, so a new gas turbine could need more.",
             "**ACER cost data** (net CONE 77.4): Only-NL pay-as-cleared becomes EUR 1,396 M (long contracts) or 1,904 M (1-year). Coordinated "
             "costs do not change (`results/dutch_cone_sensitivity.csv`).",
         ], label="Assumptions and sensitivities")
@@ -345,7 +345,7 @@ def _render_act2(hm: dict[str, float], tech: bool) -> None:
             "26,000 per MW, against 15,000 to 30,000 here. So our high end may be too high.",
             f"**The bill depends on a few old gas plants** that would otherwise close. With other assumptions about gas plants, the one-price bill "
             f"becomes anything from EUR {hm['coord_pac_sweep_low_meur']:.0f} to {hm['coord_pac_eva_high_meur']:,.0f} million.",
-            "**'Netherlands alone' is a worst case.** TenneT itself says the real need is very likely lower.",
+            "**'Netherlands alone' is a worst case.** TenneT itself says this estimate is very likely too high.",
             "**We assume TenneT buys enough for its highest forecast of demand.** The energy minister decides that, not us.",
         ])
 
@@ -360,7 +360,7 @@ def _render_act3(hm: dict[str, float], tech: bool) -> None:
         3,
         f"Households Use {use:.0f}% of Electricity and Carry 23-27% of the Cost" if tech
         else "Homes Would Pay More Than Their Share of Electricity Use",
-        "Direction of TenneT, the ministry and ACM, in line with CISAF: at least 90% of the cost on the scarcest 1-5% of hours. We spread the "
+        "Design direction of TenneT, the ministry and ACM, in line with CISAF (the EU state-aid framework): at least 90% of the cost on the scarcest 1-5% of hours. We spread the "
         "other 10% per kWh." if tech
         else "The plan is to charge the cost in the hours when power is scarcest. Those are mostly winter evenings and some mornings, when homes use a lot.",
     )
@@ -447,7 +447,7 @@ def _render_act4(hm: dict[str, float], tech: bool) -> None:
         4,
         "A Shortage-Only Contract Breaks Even Near EUR 14,000/MWh, but Does Not Exist Yet" if tech
         else "Data Centres Could Switch Off Instead, but the Contract Does Not Exist Yet",
-        "TDTR85, the existing time-duration-linked transport right, is a congestion product: up to 15% of hours. At the Dutch norm (LOLE of 4 hours a "
+        "TDTR85, the existing time-duration-linked transport right, is a congestion product: it can limit transport in up to 15% of hours. At the Dutch norm (LOLE of 4 hours a "
         "year) a shortage-only contract would be called about 4 hours a year on average." if tech
         else "A data centre could agree to switch off when the country runs short, about 4 hours a year on average. The closest contract today "
         "is for power lines that are too full, not for too little power. It can cut power for up to 1,310 hours a year.",
@@ -503,7 +503,7 @@ def _render_act5(hm: dict[str, float], tech: bool) -> None:
     pages = st.session_state.get("_v2_pages", {})
     cards = (
         ("Demand", "cyan", "How much of the forecast growth is data centres?",
-         "MVZ's 'Datacenters & ICT' split is not public. Knowing it would narrow the 10.8-13.7 TWh trigger directly." if tech
+         "The split of MVZ's 'Datacenters' category between data centres and other ICT is not public. Knowing it would narrow the 10.8-13.7 TWh trigger directly." if tech
          else "TenneT's forecast mixes data centres with other IT. The split would show much better whether extra backup is needed.",
          "See the demand page", "demand_grid", "jump_demand_grid"),
         ("Contracts", "coral", "Can new plants win a contract in time?",
@@ -512,11 +512,11 @@ def _render_act5(hm: dict[str, float], tech: bool) -> None:
          else "We assume nobody builds a new plant for a contract of one year: that is too little certainty. If the Netherlands builds alone, 1.64 GW is "
          "then missing. Longer contracts would solve that in our model.",
          "Try it in the auction lab", "auction_lab", "jump_auction_1"),
-        ("Bidding", "amber", "How much more would plants ask than they need?" if not tech else "How far would bidders shade under pay-as-bid?",
+        ("Bidding", "amber", "How far above their real costs would plants bid?" if not tech else "How far would bidders shade under pay-as-bid?",
          f"The saving against pay-as-cleared is up to EUR {hm['pricing_swing_max_meur']:.0f} M/yr with cost-based bids and EUR "
          f"{hm['pricing_swing_shaded_low_meur']:.0f}-{hm['pricing_swing_shaded_high_meur']:.0f} M/yr with full shading." if tech
-         else f"Paying each plant its own price saves up to EUR {hm['pricing_swing_max_meur']:.0f} million a year. If plants ask for more, only "
-         f"about EUR {hm['pricing_swing_shaded_low_meur']:.0f}-{hm['pricing_swing_shaded_high_meur']:.0f} million is left.",
+         else f"If plants ask only what it costs them to stay ready, paying each its own price is up to EUR {hm['pricing_swing_max_meur']:.0f} million a year cheaper than one price for all. If they ask for more, only "
+         f"about EUR {hm['pricing_swing_shaded_low_meur']:.0f}-{hm['pricing_swing_shaded_high_meur']:.0f} million of that saving is left.",
          "Test it in the auction lab", "auction_lab", "jump_auction_2"),
         ("Fairness", "emerald", "How should homes and data centres pay?",
          "Open points: how small users pay through the time-based tariff, and whether a shortage-only contract should exist." if tech
@@ -563,9 +563,9 @@ def render() -> None:
         theme.kpi_card(
             "Coordinated trigger, 2030" if tech else "When extra backup is needed",
             f"{hm['trigger_low_twh']:.1f}-{hm['trigger_high_twh']:.1f} TWh",
-            f"Data-centre use at which the coordinated Dutch need rises above zero. CBS 2025: {hm['cbs_2025_twh']:.1f}. PBL 2030: 15.6 [8.1-19.4]."
+            f"Data-centre use at which Dutch missing capacity rises above zero if all of Europe adds capacity (the coordinated run). CBS 2025: {hm['cbs_2025_twh']:.1f}. PBL 2030: 15.6 [8.1-19.4]."
             if tech
-            else f"Extra backup is needed once data centres use this much in a year. In 2025 they used {hm['cbs_2025_twh']:.1f}. The government "
+            else f"Extra backup is needed once data centres use this much in a year. In 2025 they used {hm['cbs_2025_twh']:.1f}. The government's planning agency "
             "expects 15.6 in 2030. This assumes neighbouring countries add backup too.",
             accent="cyan",
         )
@@ -573,7 +573,7 @@ def render() -> None:
         theme.kpi_card(
             "Coordinated cost, pay-as-bid" if tech else "What it could cost",
             f"EUR {hm['coord_pab_low_meur']:.0f}-{hm['coord_pab_high_meur']:.0f} " + ("M/yr" if tech else "million a year"),
-            f"Two bid rules, at our assumed IPC of 30. Gas income and fixed costs widen it to EUR 9-581 M. Pay-as-cleared: "
+            f"Two bid rules, at our assumed IPC (intermediate price cap) of 30 kEUR/MW/yr. Gas income and fixed costs widen it to EUR 9-581 M. Pay-as-cleared: "
             f"{hm['coord_pac_meur']:.0f}. Cabinet: 300-600, scaled from Belgian costs." if tech
             else "For all plants, old and new, under the current plan. Nobody knows yet what plants will ask, so this is a range. The cabinet "
             "estimates EUR 300-600 million.",

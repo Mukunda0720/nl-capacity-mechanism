@@ -114,7 +114,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         text=[f"{v:.0f}% kept" if v >= 14.0 else f"{v:.0f}%" for v in df["signal_retained_pct"]],
         textposition="inside",
         insidetextanchor="middle",
-        hovertemplate="%{y}: %{x:.1f}% of the R2 reward kept<extra></extra>",
+        hovertemplate="%{y}: %{x:.1f}% of the reward kept<extra></extra>",
     ))
     fig.add_trace(go.Bar(
         y=df["label"],
@@ -126,7 +126,7 @@ def _build_peak_distortion_figure(peak_df: pd.DataFrame) -> go.Figure:
         text=[f"{v:.0f}% lost" if v >= 14.0 else "" for v in df["signal_blunted_pct"]],
         textposition="inside",
         insidetextanchor="middle",
-        hovertemplate="%{y}: %{x:.1f}% of the R2 reward lost<extra></extra>",
+        hovertemplate="%{y}: %{x:.1f}% of the reward lost<extra></extra>",
     ))
     fig.update_layout(barmode="stack", bargap=0.36)
     fig.update_yaxes(autorange="reversed", automargin=True)
@@ -182,7 +182,7 @@ def _build_flex_breakeven_figure(
         name="Shortage-only contract (does not exist yet)",
         marker=dict(size=13, color=theme.AMBER, symbol="circle", line=dict(color=theme.NAVY, width=2)),
         hovertemplate=(
-            "<b>Scarcity-only adequacy contract</b><br>"
+            "<b>Shortage-only contract</b><br>"
             "4.1 to 4.4 h/yr on average in our model, no yearly cap<br>"
             f"Break-even: EUR {scar_lo:,.0f} to {scar_hi:,.0f}/MWh<extra></extra>"
         ),
@@ -312,7 +312,7 @@ def _render_who_pays(hm: dict[str, float], tech: bool) -> None:
             dc_twh = float(st.slider(
                 "Data-centre use, CBS definition (TWh)" if tech else "Data-centre use (TWh a year)", min_value=5.7, max_value=20.0,
                 step=0.1, key="ff_dc_twh",
-                help="The model adds 2.8 TWh to match MVZ's wider 'Datacenters & ICT' category." if tech else "In 2025 it was 5.7. Our low estimate for 2030 is 9.4.",
+                help="The model adds 2.8 TWh to match MVZ's wider 'Datacenters' category, which we read as including other ICT." if tech else "In 2025 it was 5.7. Our low estimate for 2030 is 9.4.",
             ))
 
     alloc = db.allocation_data(cost_meur=cost_meur, dc_twh=dc_twh)
@@ -407,7 +407,7 @@ def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
     net_cone = float(flex["net_cone_eur_mw_yr"])
     theme.section_header(
         "Section 3",
-        "An Interruptible Contract Pays Only for Computing Below the Break-Even Value" if tech else "Should a Data Centre Switch Off in a Shortage?",
+        "An Interruptible Contract Pays Off Only If Lost Computing Is Worth Less Than Break-Even" if tech else "Should a Data Centre Switch Off in a Shortage?",
         "Net CONE divided by curtailed hours. Assumes a data centre must cover its own load in a shortage, as Ireland asks of large new sites "
         "(CRU/2025236, pp. 60-61, 82). The Netherlands has no such rule." if tech
         else "Suppose a data centre had to take care of itself in a shortage. The Netherlands does not ask this today, but Ireland does for large new "
@@ -477,8 +477,8 @@ def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
         theme.notes([
             "**Chip rent** is lower per MWh for a whole site, once servers and cooling are counted.",
             "**Willingness to shift is low today.** A Dutch study found no workload shifting now and a potential of a few percent at most (Magnus Energy, 2026).",
-            "**Backup generators:** counting existing diesel sets as firm capacity needs a permit change (Bal article 4.54, emergency use under 500 h/yr).",
-            "**Politics:** the motion asking new data centres to add no load at peak (Kamerstuk 29023 nr. 739) was held, so it is not policy.",
+            "**Backup generators:** counting existing diesel sets as firm capacity needs a permit change (Bal, the Dutch environmental activities decree, article 4.54, emergency use under 500 h/yr).",
+            "**Politics:** the motion asking new data centres to add no load at peak (Kamerstuk 29023 nr. 739) was deferred without a vote (aangehouden), so it is not policy.",
         ], label="Notes and limits")
         with st.expander("Tables: savings by option, and shortage hours per year", expanded=False):
             st.markdown(
@@ -500,13 +500,13 @@ def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
 
 
 def _render_sources() -> None:
-    theme.section_header("Section 4", "Where the Numbers Come From", "Everything is public. Assumptions without a public source are listed in the report's appendix.")
+    theme.section_header("Section 4", "Where the Numbers Come From", "Everything is public. Assumptions without a public source are documented in DATA_SOURCES.md.")
     with st.expander("Show all sources", expanded=False):
         st.markdown(
             """
 | Source | What we use it for |
 |---|---|
-| TenneT, MVZ 2026 and its datasets | Dutch need with and without neighbours, plant fleet, gas-plant income |
+| TenneT, MVZ 2026 and its datasets | Missing capacity (the extra backup the Netherlands needs), with and without capacity added abroad; plant fleet; gas-plant income |
 | CBS StatLine | Measured data-centre use, 2018-2025 |
 | PBL, KEV 2026 (pp. 107, 112) | Government projections: data centres 15.6 [8.1-19.4] TWh, households 22.8 TWh |
 | ENTSO-E, ERAA 2025 | 36 weather scenarios from climate models, plant costs behind net CONE (60.2 kEUR/MW/yr) |

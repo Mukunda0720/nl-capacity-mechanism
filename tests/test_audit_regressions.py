@@ -39,30 +39,19 @@ def _pdf_page_count(pdf_path: Path) -> int:
     return len(re.findall(rb"/Type\s*/Page\b(?!s)", raw))
 
 
-# ------------------------------------------------------------------ 1. PDF builds & exact 3-page brief
-def test_brief_pdf_exists_and_is_exact_three_pages():
-    brief_pdf = ROOT / "report" / "brief.pdf"
-    assert brief_pdf.exists(), "report/brief.pdf must exist"
-    assert brief_pdf.stat().st_size > 10_000, "report/brief.pdf appears empty/corrupt"
-    assert _pdf_page_count(brief_pdf) == 3, f"report/brief.pdf must be exact 3 pages, got {_pdf_page_count(brief_pdf)}"
+# ------------------------------------------------------------------ 1. The brief
+def test_brief_pdf_exists_and_has_five_pages():
+    brief_pdf = ROOT / "brief" / "brief.pdf"
+    assert brief_pdf.exists(), "brief/brief.pdf must exist"
+    assert _pdf_page_count(brief_pdf) == 5
 
 
-def test_report_pdf_exists_and_nonempty():
-    report_pdf = ROOT / "report" / "report.pdf"
-    assert report_pdf.exists(), "report/report.pdf must exist"
-    assert _pdf_page_count(report_pdf) >= 100
-
-
-# ------------------------------------------------------------------ 3. Audit disclosures in report/report.md
-def test_pbl_kev_2026_and_tennet_eva_in_report():
-    report_text = (ROOT / "report" / "report.md").read_text(encoding="utf-8")
-    # PBL KEV 2026 (15.6 TWh / 56 PJ)
-    assert "KEV 2026" in report_text
-    assert "15.6" in report_text
-    assert "56" in report_text and "PJ" in report_text
-    # TenneT EVA gas-plant income files cited in report
-    assert "EVA - Detailed" in report_text or "EVA" in report_text
-    assert "144.3" in report_text and "50.5" in report_text
+def test_brief_and_dashboard_do_not_mention_a_report():
+    text = (ROOT / "brief" / "brief.md").read_text(encoding="utf-8") + (ROOT / "README.md").read_text(encoding="utf-8")
+    for p in (ROOT / "app_v2").rglob("*.py"):
+        text += p.read_text(encoding="utf-8")
+    for phrase in ("report.pdf", "report.md", "our report", "full report"):
+        assert phrase not in text.lower()
 
 
 # ------------------------------------------------------------------ 4. Model & CSV audit regressions
