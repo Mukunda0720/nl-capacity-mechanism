@@ -1,21 +1,29 @@
-MIT License
+Copyright (c) 2026 Mukunda Badarinath. All rights reserved.
 
-Copyright (c) 2026 Mukunda Badarinath
+This repository is public so that others can read and check the work. It is not
+open-source software.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may:
+  - read the code, the brief and the results;
+  - download and run the code, unchanged, to check the results;
+  - quote short parts, with clear credit to Mukunda Badarinath and a link to
+    https://github.com/Mukunda0720/nl-capacity-mechanism
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Without written permission from the author you may not:
+  - copy, publish or redistribute the code, the brief, the figures or the
+    results, in whole or in substantial part;
+  - change them or build other work on them;
+  - use them commercially;
+  - present them as your own work.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Rights that the law gives you, such as the right to quote, and the rights that
+the GitHub Terms of Service give to GitHub users, are not affected.
+
+Source data from third parties keeps its own licence or terms. See
+DATA_SOURCES.md. This notice claims no rights in that data.
+
+The work is provided "as is", without warranty of any kind. The author is not
+liable for any claim or damage that follows from its use.
+
+For permission, contact the author:
+https://www.linkedin.com/in/mukunda-badarinath-79b282213
