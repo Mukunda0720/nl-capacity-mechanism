@@ -520,6 +520,8 @@ def render() -> None:
             "**Belgian check:** existing units in pay-as-bid auctions averaged about 14 to 26 kEUR/MW/yr (Elia, 2025-2026), against 15 to 30 here. "
             "Of the three Y-1 auctions, the closest match, two bought capacity, at about 14 and 16. The third bought none; its bids averaged 10.1. So our "
             "upper end is high by that measure.",
+            "**Market power:** the largest owner is pivotal in every draw. Under pay-as-bid it could add EUR 16 to 53 M/yr with an IPC of 30, and EUR 113 "
+            "to 201 M/yr without one (`results/dd_market_power.csv`).",
             "**ACER cost data** (net CONE 77.4): Only-NL pay-as-cleared is EUR 1,396 M/yr with long contracts and 1,904 M/yr with 1-year contracts.",
             "**Payback obligation:** not included here. We test it separately with the 4,000 EUR/MWh day-ahead cap (ACER Decision 02/2026).",
         ], label="Assumptions and checks")

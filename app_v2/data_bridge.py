@@ -723,12 +723,12 @@ def shortage_spread_data() -> dict[str, object]:
     })
     return dict(
         table=table,
-        mean_h=float(low.mean_h),
-        share_zero=float(low.share_zero),
-        one_in_gt_30h=round(float(low.n_years) / float(low.count_gt_30h)),
-        max_h=float(low.max_h),
-        high_mean_h=float(high.mean_h),
-        high_one_in_gt_30h=round(float(high.n_years) / float(high.count_gt_30h)),
+        mean_h=float(high.mean_h),
+        share_zero=float(high.share_zero),
+        one_in_gt_30h=round(float(high.n_years) / float(high.count_gt_30h)),
+        max_h=float(high.max_h),
+        low_mean_h=float(low.mean_h),
+        low_one_in_gt_30h=round(float(low.n_years) / float(low.count_gt_30h)),
     )
 
 

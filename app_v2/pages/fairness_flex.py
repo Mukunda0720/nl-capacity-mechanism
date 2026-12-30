@@ -438,9 +438,9 @@ def _render_switch_off(hm: dict[str, float], tech: bool) -> None:
         theme.kpi_card(
             "Spread of shortage hours" if tech else "4 hours is only an average", f"1 year in {spread['one_in_gt_30h']} above 30 h" if tech
             else f"1 year in {spread['one_in_gt_30h']} is over 30 hours",
-            f"LOLE norm: 4 h. TenneT 2030 low-demand run, before capacity is added: mean {spread['mean_h']:.1f} h, {spread['share_zero']:.0%} of years at zero, maximum "
-            f"{spread['max_h']:.0f} h. High run: 1 in {spread['high_one_in_gt_30h']}." if tech
-            else f"In TenneT's low-demand runs for 2030, {spread['share_zero']:.0%} of years have no shortage and the worst has {spread['max_h']:.0f} hours. "
+            f"LOLE norm: 4 h. TenneT 2030 high-demand run, before capacity is added: mean {spread['mean_h']:.1f} h, {spread['share_zero']:.0%} of years at zero, maximum "
+            f"{spread['max_h']:.0f} h. Low-demand run: 1 in {spread['low_one_in_gt_30h']}." if tech
+            else f"In TenneT's high-demand runs for 2030, {spread['share_zero']:.0%} of years have no shortage and the worst has {spread['max_h']:.0f} hours. "
             "That is before any backup is added.",
             accent="amber",
         )

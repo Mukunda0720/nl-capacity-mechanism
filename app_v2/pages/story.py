@@ -477,15 +477,15 @@ def _render_act4(hm: dict[str, float], tech: bool) -> None:
     if tech:
         theme.notes([
             f"**Break-even:** net CONE (EUR {flex['net_cone_eur_mw_yr']:,.0f}/MW/yr) divided by the hours called.",
-            f"**4 hours is an average, not a cap.** TenneT's 2030 low-demand run, before capacity is added: mean {spread['mean_h']:.1f} h, "
-            f"{spread['share_zero']:.0%} of years at zero, 1 in {spread['one_in_gt_30h']} above 30 h. High-demand run: mean "
-            f"{spread['high_mean_h']:.1f} h, 1 in {spread['high_one_in_gt_30h']} above 30 h.",
+            f"**4 hours is an average, not a cap.** TenneT's 2030 high-demand run, before capacity is added: mean {spread['mean_h']:.1f} h, "
+            f"{spread['share_zero']:.0%} of years at zero, 1 in {spread['one_in_gt_30h']} above 30 h. Low-demand run: mean "
+            f"{spread['low_mean_h']:.1f} h, 1 in {spread['low_one_in_gt_30h']} above 30 h.",
             "**Value of lost computing:** published values run from USD 183 to EUR 84,942/MWh. See the Fairness page for the list and for the "
             "savings by option.",
         ], label="Method and checks")
     else:
         theme.notes([
-            f"**4 hours is an average. Some years are much worse.** In TenneT's low-demand runs for 2030, {spread['share_zero']:.0%} of years have "
+            f"**4 hours is an average. Some years are much worse.** In TenneT's high-demand runs for 2030, {spread['share_zero']:.0%} of years have "
             f"no shortage at all, but 1 year in {spread['one_in_gt_30h']} has more than 30 hours. Those runs are before any backup is added.",
             "**Nobody has published what lost computing costs Dutch data centres.** Other studies range from about USD 183 to EUR 85,000 per MWh.",
             "**The EUR 46 assumes all 1,310 hours are used.** With fewer hours it would be higher.",
