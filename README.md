@@ -8,9 +8,9 @@ models. All data is public. Euros are per year and exclude VAT unless stated.
 Live dashboard: https://nl-capacity-mechanism.streamlit.app. Repository: https://github.com/Mukunda0720/nl-capacity-mechanism. Author: Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft), December 2026.
 [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments welcome.
 
-**Two-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
+**Three-page brief:** report/brief.pdf ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/brief.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/brief.pdf))
 
-**Full technical documentation and appendices:** report/report.pdf, 149 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
+**Full technical documentation and appendices:** report/report.pdf, 150 pages ([view on GitHub](https://github.com/Mukunda0720/nl-capacity-mechanism/blob/main/report/report.pdf) | [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/report/report.pdf)).
 Source in [report/report.md](report/report.md), rebuilt with `python report/build.py`. GitHub's PDF viewer is
 unreliable for these files, so the download links are the safe route.
 

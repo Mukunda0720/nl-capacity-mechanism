@@ -618,7 +618,7 @@ def render_about_box() -> None:
             f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
             f"Version 3.5. Built from public data only. Not a substitute for TenneT's own models. Costs rest on public plant data "
             f"and assumed bids. We keep plants' income from selling power fixed, so savings are upper limits. "
-            f"[Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
+            f"[Three-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
             f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
             f"Comments welcome."
         )

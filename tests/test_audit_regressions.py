@@ -39,12 +39,12 @@ def _pdf_page_count(pdf_path: Path) -> int:
     return len(re.findall(rb"/Type\s*/Page\b(?!s)", raw))
 
 
-# ------------------------------------------------------------------ 1. PDF builds & exact 2-page brief
-def test_brief_pdf_exists_and_is_exact_two_pages():
+# ------------------------------------------------------------------ 1. PDF builds & exact 3-page brief
+def test_brief_pdf_exists_and_is_exact_three_pages():
     brief_pdf = ROOT / "report" / "brief.pdf"
     assert brief_pdf.exists(), "report/brief.pdf must exist"
     assert brief_pdf.stat().st_size > 10_000, "report/brief.pdf appears empty/corrupt"
-    assert _pdf_page_count(brief_pdf) == 2, f"report/brief.pdf must be exact 2 pages, got {_pdf_page_count(brief_pdf)}"
+    assert _pdf_page_count(brief_pdf) == 3, f"report/brief.pdf must be exact 3 pages, got {_pdf_page_count(brief_pdf)}"
 
 
 def test_report_pdf_exists_and_nonempty():

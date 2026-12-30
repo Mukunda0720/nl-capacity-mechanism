@@ -153,7 +153,7 @@ numbers:
     filter: {case: coordinated, ipc: 30.0, bids: clear}
     agg: max
     round: 0
-    text: {brief: "| 224 to 450 | 514 (343 to 686) |", readme: "| 224 to 450 | 514 (343 to 686) |", overview: "EUR 514 M", report: "EUR 514 M under pay-as-cleared"}
+    text: {brief: "Pay-as-cleared costs EUR 514 M (343 to 686)", readme: "| 224 to 450 | 514 (343 to 686) |", overview: "EUR 514 M", report: "EUR 514 M under pay-as-cleared"}
     docs: [brief, readme, overview, report]
   - id: pc_cost_only_nl
     value: 1481
@@ -217,7 +217,7 @@ numbers:
     agg: min
     round: 0
     text: "EUR 198 to 290 M"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_stake_shaded_low
     value: 64
     file: dd_pricing.csv
@@ -271,7 +271,7 @@ numbers:
     minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
     round: 0
     text: "EUR 134 to 222 M"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_shading_belgian
     value: 134
     file: dd_pricing.csv
@@ -280,7 +280,7 @@ numbers:
     minus: {case: coordinated, ipc: 30.0, bid_rule: Belgian-calibrated, bids: cost}
     round: 0
     text: "EUR 134 to 222 M"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_bidrule_cost
     value: 92
     file: dd_pricing.csv
@@ -289,7 +289,7 @@ numbers:
     minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: cost}
     round: 0
     text: "EUR 5 to 92 M"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_bidrule_shaded
     value: 5
     file: dd_pricing.csv
@@ -298,7 +298,7 @@ numbers:
     minus: {case: coordinated, ipc: 30.0, bid_rule: default, bids: shaded}
     round: 0
     text: "EUR 5 to 92 M"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: pc_over_low
     value: 56
     file: dd_pricing.csv
@@ -307,7 +307,7 @@ numbers:
     agg: min
     round: 0
     text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
-    docs: [brief, readme, overview, report]
+    docs: [readme, overview, report]
   - id: pc_over_high
     value: 196
     file: dd_pricing.csv
@@ -316,7 +316,7 @@ numbers:
     agg: max
     round: 0
     text: {brief: "**56 to 196**", readme: "**56 to 196**", overview: "EUR 56 to 196 M", report: "EUR 56 to 196 M under pay-as-cleared"}
-    docs: [brief, readme, overview, report]
+    docs: [readme, overview, report]
   - id: pc_over_only_nl
     value: 0
     file: dd_pricing.csv
@@ -352,7 +352,7 @@ numbers:
     agg: min
     round: 0
     text: {brief: "16 to 53", readme: "EUR 16 to 53 M", report: "EUR 16 to 53 M"}
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_uplift_ipc_high
     value: 53
     file: dd_market_power.csv
@@ -361,7 +361,7 @@ numbers:
     agg: max
     round: 0
     text: {brief: "16 to 53", readme: "EUR 16 to 53 M", report: "EUR 16 to 53 M"}
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_uplift_ipc25_high
     value: 32
     file: dd_market_power.csv
@@ -379,7 +379,7 @@ numbers:
     agg: min
     round: 0
     text: "113 to 201"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_uplift_no_ipc_high
     value: 201
     file: dd_market_power.csv
@@ -388,7 +388,7 @@ numbers:
     agg: max
     round: 0
     text: "113 to 201"
-    docs: [brief, readme, report]
+    docs: [readme, report]
   - id: dd_pivotal_share_min
     value: 1.0
     file: dd_market_power.csv
@@ -396,7 +396,7 @@ numbers:
     filter: {mothball: 0.3, ipc: 30.0}
     agg: min
     round: 1
-    text: "pivotal in every draw"
+    text: {brief: "needed to meet demand in every simulation", readme: "pivotal in every draw", report: "pivotal in every draw"}
     docs: [brief, readme, report]
   - id: dd_payback_low
     value: 169
@@ -630,7 +630,7 @@ numbers:
     filter: {rule: "Planned: 90% on R2 combined, 10% per kWh"}
     scale: 100
     round: 0
-    text: {brief: "would pay 27%", readme: "**27%**", overview: "27%", report: "would pay 27%"}
+    text: {brief: "would pay 27\\%", readme: "**27%**", overview: "27%", report: "would pay 27%"}
     docs: [brief, readme, overview, report]
   - id: dd_share_planned_1dp
     value: 27.0
@@ -648,7 +648,7 @@ numbers:
     filter: {rule: "R3 ACM windows (sensitivity)"}
     scale: 100
     round: 0
-    text: {brief: "24% (23.5%; EUR 6.2 to 12.5 under pay-as-bid) through ACM's 8 October draft tariff windows", readme: "**24%** (23.5%) if small users", report: "23.5%"}
+    text: {brief: "draft tariff windows it is 24\\%, or EUR 6.2 to 12.5 a year under pay-as-bid", readme: "**24%** (23.5%) if small users", report: "23.5%"}
     docs: [brief, readme, report]
   - id: dd_share_top500
     value: 23.2
@@ -884,7 +884,7 @@ numbers:
     scale: 100
     round: 0
     text: "6% of draws"
-    docs: [brief, readme, overview]
+    docs: [readme, overview]
   - id: need_share_corrected_ict25
     value: 80
     file: v3_backtest_corrected.csv
@@ -892,7 +892,7 @@ numbers:
     filter: {correction: mean}
     scale: 100
     round: 0
-    text: {brief: "returns in 80% of 2030 draws", readme: "(80% of draws in 2030)"}
+    text: {brief: "returns in 80% of 2030 simulations", readme: "(80% of draws in 2030)"}
     docs: [brief, readme]
   - id: need_share_corrected_ict0
     value: 21
@@ -901,7 +901,7 @@ numbers:
     filter: {correction: mean}
     scale: 100
     round: 0
-    text: {brief: "and 21% (0% ICT)", readme: "(21%)"}
+    text: {brief: "and in 21% if none is", readme: "(21%)"}
     docs: [brief, readme]
 
   # ---- 2. The identity ----------------------------------------------------------------------------
@@ -1064,7 +1064,7 @@ numbers:
     filter: {case: coordinated, rule: R0 per kWh}
     scale: 100
     round: 0
-    text: "20%"
+    text: {brief: "use 20\\% of the electricity", readme: "20%", overview: "20%"}
     docs: [brief, readme, overview]
   - id: cost_share_households_r3_1dp
     value: 23.5
@@ -1858,3 +1858,56 @@ numbers:
     round: 1
     text: "12.0 to 24.2 EUR under R3"
     docs: [report]
+
+  # ---- Shown only in the three-page brief ----------------------------------------------------------
+  - id: brief_corrected_p50
+    value: 12.5
+    file: v3_backtest_corrected.csv
+    column: dc_2030_p50
+    filter: {correction: mean}
+    round: 1
+    text: "Corrected, it is 12.5 TWh"
+    docs: [brief]
+  - id: brief_trigger_ict33
+    value: 9.8
+    file: v3_cbs_trigger.csv
+    column: cbs_trigger_twh
+    filter: {year: "2030", basis: growth, ict_share: 0.3333333333333333}
+    round: 1
+    text: "9.8 to 15.4 TWh"
+    docs: [brief]
+  - id: brief_trigger_base_gap
+    value: 15.4
+    file: v3_cbs_trigger.csv
+    column: cbs_trigger_twh
+    filter: {year: "2030", basis: 2023_base_gap}
+    round: 1
+    text: "9.8 to 15.4 TWh"
+    docs: [brief]
+  - id: brief_years_without_shortage
+    value: 52
+    file: shortage_hours_spread.csv
+    column: share_zero
+    filter: {run_id: 2030_high}
+    scale: 100
+    round: 0
+    text: "Half of the simulated years have no shortage"
+    docs: [brief]
+  - id: brief_years_over_30h
+    value: 10
+    file: shortage_hours_spread.csv
+    column: share_gt_30h
+    filter: {run_id: 2030_high}
+    scale: 100
+    round: 0
+    text: "one in ten has more than 30 hours"
+    docs: [brief]
+  - id: brief_clear_highest_gas_cost
+    value: 1180
+    file: eva_gas_income_sensitivity.csv
+    column: clear_mvz_high_meur
+    filter: {ipc: 30.0}
+    agg: max
+    round: 0
+    text: "as much as EUR 1,180 M"
+    docs: [brief]

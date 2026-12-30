@@ -664,6 +664,6 @@ def chain(boxes: list[tuple[str, str, str]], cls: str = "chain") -> None:
 def about() -> None:
     with st.container(border=True):
         st.markdown(f"**About.** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). December 2026. "
-                    f"Built from public data only. [Two-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
+                    f"Built from public data only. [Three-page brief]({BRIEF_URL}) · [Full report]({REPORT_URL}) · "
                     f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
                     "Comments welcome.")

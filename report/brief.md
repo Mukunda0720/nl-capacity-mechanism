@@ -1,90 +1,158 @@
 ---
-title: "Data-centre demand and the Dutch capacity mechanism"
-subtitle: "A two-page brief for market design"
-author: "Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft) · December 2026 · Public data only"
+title: "When does data-centre growth create a Dutch capacity need?"
+author: "Mukunda Badarinath"
 documentclass: article
-classoption: [11pt, a4paper]
-geometry: "margin=1.55cm"
-linestretch: 1.02
+classoption: [10pt, a4paper]
+geometry: "left=1.9cm,right=1.9cm,top=1.5cm,bottom=1.55cm,footskip=0.75cm"
+linestretch: 1.08
+mainfont: Arial
 colorlinks: true
-urlcolor: tudelftnavy
-linkcolor: tudelftnavy
+urlcolor: briefblue
+linkcolor: briefblue
 header-includes:
-  - \usepackage{xcolor}
-  - \definecolor{tudelftcyan}{HTML}{00A6D6}
-  - \definecolor{tudelftnavy}{HTML}{0C2340}
-  - \definecolor{slatebg}{HTML}{F3F7FA}
-  - \usepackage{microtype}
-  - \usepackage{needspace}
-  - \usepackage{booktabs}
-  - \usepackage{graphicx}
-  - \usepackage{float}
-  - \usepackage{caption}
-  - \captionsetup{font=small,labelfont=bf}
-  - \usepackage{titling}
-  - \setlength{\droptitle}{-2.3cm}
-  - \pretitle{\begin{center}\Large\bfseries\color{tudelftnavy}}
-  - \posttitle{\end{center}\vspace{0.15em}}
-  - \preauthor{\begin{center}\small\color{black!75}}
-  - \postauthor{\end{center}\vspace{0.1em}\noindent{\color{tudelftcyan}\rule{\textwidth}{1.2pt}}\vspace{-0.4em}}
-  - \predate{}
-  - \postdate{}
-  - \usepackage{etoolbox}
-  - \AtBeginEnvironment{longtable}{\small}
-  - \renewcommand{\arraystretch}{1.14}
-  - \setlength{\parskip}{0.26em}
-  - \setlength{\parindent}{0pt}
+  - |
+    ```{=latex}
+    \definecolor{briefnavy}{HTML}{0C2340}
+    \definecolor{briefblue}{HTML}{0072B2}
+    \definecolor{briefgrey}{HTML}{5B6470}
+    \definecolor{briefpale}{HTML}{EEF3F7}
+    \usepackage{graphicx}
+    \usepackage{tabularx}
+    \usepackage{booktabs}
+    \usepackage{enumitem}
+    \usepackage[most]{tcolorbox}
+    \usepackage{fancyhdr}
+    \usepackage{microtype}
+    \setlength{\emergencystretch}{2em}
+    \pagestyle{fancy}
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[L]{\footnotesize\color{briefgrey}Independent study with public data. Not a publication of TenneT or TU Delft.}
+    \fancyfoot[R]{\footnotesize\color{briefgrey}\thepage\ / 3}
+    \setlength{\parskip}{0.42em}
+    \setlength{\parindent}{0pt}
+    \setlist{nosep,leftmargin=1.5em}
+    \newcommand{\finding}[2]{\vspace{0.55em}{\large\bfseries\color{briefnavy}#1}\hfill{\footnotesize\color{briefgrey}#2}\par\nopagebreak\vspace{-1.15em}{\color{briefblue}\rule{\textwidth}{0.8pt}}\par\nopagebreak\vspace{-0.1em}}
+    \newcommand{\figtitle}[2]{{\small\bfseries\color{briefnavy}Figure #1. #2}\par\nopagebreak}
+    \newcommand{\fignote}[1]{\nopagebreak{\footnotesize\color{briefgrey}#1\par}}
+    \newcommand{\keynum}[2]{\begin{minipage}[t]{0.315\textwidth}\raggedright{\Large\bfseries\color{briefblue}#1}\par\vspace{0.15em}{\small #2\par}\end{minipage}}
+    \renewcommand{\maketitle}{}
+    \newcommand{\briefhead}{{\small\color{briefgrey}\textbf{POLICY BRIEF}\hfill 30 December 2026\par}\vspace{0.1em}{\fontsize{16}{20}\selectfont\bfseries\raggedright\color{briefnavy}When does data-centre growth create a Dutch capacity need?\par}\vspace{0.15em}{\small\color{briefgrey}The first Dutch capacity auction, delivery year 2029-30\\ Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft)\par}}
+    \newcommand{\briefend}{{\small\color{briefgrey}\raggedright\textbf{Report, code and data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{github.com/Mukunda0720/nl-capacity-mechanism}\\ \textbf{Dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\quad\textbf{Contact:} \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\quad Version 4.0. All sources are listed in the report.\par}}
+    ```
 ---
 
-**In short**
+\briefhead
 
-- TenneT's Dutch capacity need in the coordinated run depends on data-centre growth. It is there only if data-centre use passes about 10.8 to 13.7 TWh in 2030, against 5.7 TWh in 2025.
-- Whether that happens depends largely on a split that is not public: how much of MVZ's 'Datacenters & ICT' growth is data centres.
-- Pay-as-bid costs less than pay-as-cleared in our estimates. In the coordinated run most of the difference disappears if bidders bid up towards the expected clearing price.
+\begin{tcolorbox}[colback=briefnavy,colframe=briefnavy,coltext=white,sharp corners,boxsep=1pt,left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=0.7em,after skip=0.8em]
+\textbf{In TenneT's high-demand scenario, if all of Europe adds capacity, the Netherlands needs to add its own only if data centres use more than about 10.8 to 13.7 TWh in 2030.} They used 5.7 TWh in 2025. Where in that range the point lies depends on a split that is not public: how much of the growth in TenneT's category ``Datacenters \& ICT'' is really data centres.
+\end{tcolorbox}
 
-**The question.** TenneT's Monitor Voorzieningszekerheid 2026 (MVZ 2026) has Dutch data-centre use rising from 8.5 TWh in 2025 to 20.0 TWh in 2030 in the high scenario ("MVZ high"); PBL's *Klimaat- en Energieverkenning 2026* (KEV 2026, p. 112) projects 56 [29–70] PJ (15.6 [8.1–19.4] TWh) in 2030, while Statistics Netherlands (CBS) measured 5.7 TWh in 2025. The Minister decides the procurement scenario on ACM's proposal (TenneT 18 Nov slides, slide 12); sizing to MVZ high is our modelling assumption (and MVZ p. 62 calls the only-NL figure "very likely an overestimate"). This brief asks what that uncertainty means for the first capacity auction (2029-30) using TenneT's coordinated and only-NL runs. All data is public. Each finding is marked from Robust to Exploratory.
+\keynum{10.8 to 13.7 TWh}{data-centre use in 2030 at which a Dutch need appears}\hfill
+\keynum{EUR 224 to 450 M}{a year for the auction under pay-as-bid, if all of Europe adds capacity}\hfill
+\keynum{27\% of the cost}{paid by households, who use 20\% of the electricity}
 
-**1. A trigger to watch (Robust as arithmetic on TenneT's 2030 high-demand run).** At MVZ high the coordinated run has a Dutch need of 0.4 GW. At lower data-centre use that need disappears, returning only when CBS-measured use passes about **10.8 to 13.7 TWh in 2030**, against **5.7 TWh in 2025** (**9.8 TWh** at 33% ICT share; **15.4 TWh** if the 2023 base gap holds constant). The level depends on the 2025 base, ICT share, and MVZ sampling uncertainty (about ±4 to 6 TWh, 90% range by TenneT's method); it does not depend on our own demand model.
+\vspace{0.6em}
 
-Our open, reproducible demand model, built from public connection data, puts 2030 use at a **9.4 TWh visible-routes floor** (Figure 1, below PBL KEV 2026's 15.6 [8.1–19.4] TWh; PBL's central projection of 15.6 TWh is above the trigger band, so on that path the need returns; a second sensitivity case with ~4 GW contracted in 2026 and 36–51% utilisation gives **9.9 to 10.6 TWh**). On the base floor the need stays at zero if none of the category's growth is ICT, and returns in 6% of draws if a quarter is. A 9-pair back-test against CBS runs low (mean -25.3%); corrected, the need returns in 80% of 2030 draws (25% ICT) and 21% (0% ICT). The split of the category decides it, and MVZ does not publish it.
+**The question.** TenneT's *Monitor Voorzieningszekerheid 2026* (MVZ) finds that by 2030 the Netherlands no longer meets its norm of 4 shortage hours a year on average (loss of load expectation, LOLE). The "need" is the firm capacity that brings it back to 4 hours. In the high-demand scenario that is **0.4 GW** if all of Europe adds capacity (the coordinated run) and **3.7 GW** if only the Netherlands does, which MVZ calls "very likely an overestimate" (p. 62). Both assume that data centres and ICT grow from 8.5 TWh in 2025 to 20.0 TWh in 2030. This brief asks what changes if they grow less.
 
-**2. One MW of flat load needs one MW of firm capacity (Robust).** This holds in TenneT's model under transfer limits and under flow-based coupling, because the network sees a zone only through its net position. It lets the published needs be restated for any data-centre path. In the only-NL run the need for the delivery year falls from 3.64 GW at MVZ high to 2.79 GW at our visible-routes median.
+\finding{1. Data-centre growth decides whether the need exists}{Confidence: robust arithmetic on TenneT's run}
 
-**3. The pricing rule matters most if bidders bid their costs (Range, on exploratory costs).** Pay-as-bid is the published design direction (TenneT, 6 July 2026). Pay-as-cleared is the CISAF fast-track rule and the preference Energie-Nederland stated in the sounding board (29 October 2026 minutes; workshop on the agenda for 18 November 2026, TenneT slides 3, 21). We compare them on identical Y-1 volumes with a 30 kEUR/MW-yr intermediate price cap (IPC, our working assumption) and a cost-based exemption (required by CISAF).
+\figtitle{1}{The 2030 estimates fall on both sides of the trigger range}
+\includegraphics[width=\textwidth]{figures/fig_brief_trigger.png}
+\fignote{Shaded areas and bars: 10th to 90th percentile for our model, published range for PBL (the Netherlands Environmental Assessment Agency). ``TenneT high'' is MVZ high-demand growth added to the 2025 CBS value. Sources: Statistics Netherlands (CBS), TenneT MVZ 2026, PBL KEV 2026 (p. 112), own model.}
 
-| Auction cost, EUR M a year | Pay-as-bid | Pay-as-cleared |
-|:--------------------------------------------------------|:-----------------|:-----------------|
-| Coordinated, bought for MVZ high | 224 to 450 | 514 (343 to 686) |
-| Only NL, 1-year Y-1 (no new build; leaves 1.64 GW short) | 280 to 506 | 1,481 |
-| Only NL, if new capacity can be contracted at Y-1 | 378 to 605 | 1,086 |
-| Saving from sizing to our visible-routes floor, coordinated | **25 to 128** | **56 to 196** |
-| Saving after 9-pair back-test correction (0% / 25% ICT), coord. | **17 to 91** / **7 to 25** | **34 to 142** / **11 to 37** |
+- **Our floor is 9.4 TWh, below the range.** It counts only growth we can trace in public connection data. It is not a forecast, and not a volume to buy.
+- **Corrected, it is 12.5 TWh, inside the range.** Against past CBS figures our method came out 25% too low on average. After correction the need returns in 80% of 2030 simulations if a quarter of the growth is ICT, and in 21% if none is.
+- **PBL's central projection is 15.6 TWh, above the range.** On that path the need returns.
 
-In the coordinated case pay-as-cleared costs EUR 514 M (343 to 686 over the closing-gas income sweep), or EUR 198 to 290 M/yr more than cost-based pay-as-bid, but only EUR 64 to 69 M more under full shading, a gap that exists only because the 30 kEUR/MW IPC sits below the 34.8 closing-gas bid (gap = 0 at IPC >= 34.8). Shading moves cost by EUR 134 to 222 M, and the bid rule by EUR 5 to 92 M. How far Dutch bidders would shade is not known. In Belgium's pay-as-bid auctions, average bids of existing units ranged from about 14 to 26 kEUR/MW (Elia, 2025-2026), against 15 to 30 in our range.
+**How sure is it?** Sampling error in TenneT's simulations alone can move the trigger by about ±4 to 6 TWh. Other assumptions on the 2025 base and the ICT share give 9.8 to 15.4 TWh. Read it as a range to watch, not a threshold.
 
-The only-NL need exceeds the existing fleet, so its cost depends on whether new capacity clears at Y-1. The first only-NL row omits the missing 1.64 GW (2.6–2.9 GW if only 1.3 GW of closing gas can be kept; our reading of MVZ p. 80); the shortfall pushes pay-as-cleared to the global price cap (90.3 kEUR/MW) whereas new build clears at net CONE (60.2 kEUR/MW). Using consistent ACER Dutch OCGT parameters (956.41 EUR/kW, FOM 31.39, WACC 3.53% real, 30 yr; net CONE 77.4 kEUR/MW), only-NL pay-as-cleared rises to EUR 1,904 M (1-year cap) or EUR 1,396 M (multi-year), while coordinated costs are unchanged.
+\newpage
 
-*Market power (Conditional).* With all volume at Y-1 the largest owner is pivotal in every draw. Under pay-as-bid the IPC limits its mark-up to EUR 16 to 53 M a year above cost-based bids, against 113 to 201 without an IPC.
+\finding{2. The trigger follows from TenneT's own numbers}{Confidence: robust}
 
-**4. Options for data-centre load (Exploratory).** Requiring new data centres to bring *their own firm capacity*, as in Ireland, lowers consumer cost by EUR 40 to 47 M a year in later delivery years, mostly because less is bought for forecast load. Against a top-up already sized to our visible-routes floor, the system saves only EUR 2 to 12 M. The existing *time-duration-linked transport right* can curtail up to ~1,310 hours/yr (break-even EUR 46/MWh). An *adequacy-only interruptible contract* (~4 hours/yr; break-even EUR 13,800 to 14,700/MWh; cf. Ireland's CRU/2025236, pp. 60–61, 82) does not exist in the Netherlands today. The 4 hours is an average, not a cap: in TenneT's 2030 low-demand run (mean 7.2 h, unchanged in October), 61% of simulated years have no shortages while 1 in 17 exceed 30 h.
+One MW less constant load means one MW less firm capacity needed. This holds in TenneT's model, because the grid sees a country only through its total import or export. So a need of 0.4 GW equals 3.5 TWh a year of constant load.
 
-**5. Who pays (Range).** Following the CISAF requirement, at least 90% of the cost falls on the scarcest hours. On the PBL KEV 2026 household base (22.8 TWh, p. 107), households use 20% of electricity and would pay 27% (EUR 7.1 to 14.4 a year under pay-as-bid, EUR 16.4 under pay-as-cleared, coordinated, excl. VAT), or 24% (23.5%; EUR 6.2 to 12.5 under pay-as-bid) through ACM's 8 October draft tariff windows (`0 / 0.31 / 0.48 / 0.65 / 1.00`).
+\figtitle{2}{From TenneT's high scenario to the trigger, in TWh a year}
+\includegraphics[width=\textwidth]{figures/fig_brief_steps.png}
+\fignote{0.4 GW $\times$ 8,760 hours = 3.5 TWh. The ICT share is not published, so 0\% and 25\% are our assumptions. Sources: CBS, TenneT MVZ 2026, own calculation.}
 
-\needspace{6\baselineskip}
+**If only the Netherlands adds capacity, the need shrinks but does not disappear.** For 2029-30 it falls from 3.64 GW in the high scenario to 2.79 GW at our floor.
 
-**Where TenneT's view would help most**
+\finding{3. The pricing rule matters most when supply is short}{Confidence: exploratory, own supply curve}
 
-1. Can the split of 'Datacenters & ICT' between data centres and ICT be shared or published?
-2. Is our reading of the two added-capacity runs right?
-3. Can new capacity get a multi-year contract in the Y-1 auctions?
-4. What evidence is there on how far bidders would shade under pay-as-bid?
+Under pay-as-bid each winner receives its own bid. Under pay-as-cleared all winners receive the same price, normally the highest accepted bid. Pay-as-bid is the published design direction (July 2026). Pay-as-cleared is the rule for the EU's fast-track approval (CISAF).
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.88\textwidth]{figures/fig_brief_trigger.png}
-\caption{The trigger to watch, TWh a year. CBS-measured data-centre use 2018 to 2025, our visible-routes floor median (P50) and P10 to P90, the back-test-corrected 2030 band, PBL KEV 2026 (15.6 [8.1–19.4] TWh), the trigger band from TenneT's coordinated run, and MVZ high as growth on the CBS 2025 base.}
-\end{figure}
+\figtitle{3}{Pay-as-cleared costs more on our central estimates, and far more when supply is short}
+\includegraphics[width=\textwidth]{figures/fig_brief_cost.png}
+\fignote{Volume bought for the high scenario, one year ahead, with a price cap of 30 kEUR/MW a year on existing plants (our assumption). Orange line: range over the income of closing gas plants. The cabinet range assumes a design like Belgium's. Sources: letter to parliament of 19 June 2026, own model.}
 
-\vfill
+- **All of Europe adds capacity.** Pay-as-bid costs EUR 224 to 450 M a year, which overlaps the cabinet's EUR 300 to 600 M. Pay-as-cleared costs EUR 514 M (343 to 686). If owners bid up towards the expected price, the gap shrinks to EUR 64 to 69 M.
+- **Only the Netherlands does.** Pay-as-bid costs EUR 280 to 506 M with one-year contracts, but 1.64 GW is missing. If new plants can win contracts it costs EUR 378 to 605 M. Pay-as-cleared costs EUR 1,481 M and EUR 1,086 M.
+- **Buying for our floor instead** saves EUR 25 to 128 M a year under pay-as-bid in the coordinated case, and EUR 7 to 91 M after the correction in finding 1. If demand then turns out higher, the system could be short.
 
-\small \textbf{Limits.} The cost results rest on a public supply curve and assumed bids. They hold energy-market income constant, so the savings are upper bounds. Report, code and data: [github.com/Mukunda0720/nl-capacity-mechanism](https://github.com/Mukunda0720/nl-capacity-mechanism). Dashboard: [nl-capacity-mechanism.streamlit.app](https://nl-capacity-mechanism.streamlit.app). Contact: Mukunda Badarinath, [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Version v3.5, 27 December 2026.
+\newpage
+
+\finding{4. Households pay more than their share of use}{Confidence: range, depends on the final tariff}
+
+\begin{minipage}[t]{0.485\textwidth}
+\figtitle{4}{Household share in 2029-30}
+\includegraphics[width=\textwidth]{figures/fig_brief_shares.png}
+\fignote{Sources: PBL KEV 2026 (p. 107), ACM draft of 8 October 2026, own model.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.475\textwidth}\setlength{\parskip}{0.42em}
+The plan is that at least 90\% of the cost falls on use in the scarcest hours, when households use relatively much.
+
+\textbf{They use 20\% of the electricity but would pay 27\%.} That is EUR 7.1 to 14.4 a year per household under pay-as-bid, or EUR 16.4 under pay-as-cleared (coordinated, excluding VAT).
+
+Through the regulator ACM's draft tariff windows it is 24\%, or EUR 6.2 to 12.5 a year under pay-as-bid.
+\end{minipage}
+
+\finding{5. Data centres can lower the need, but the contract matters}{Confidence: exploratory}
+
+\begin{minipage}[t]{0.485\textwidth}
+\figtitle{5}{Shortage hours differ widely by year}
+\includegraphics[width=\textwidth]{figures/fig_brief_hours.png}
+\fignote{360 simulated years, 2030 high demand, before capacity is added. Source: TenneT MVZ 2026.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.475\textwidth}\setlength{\parskip}{0.42em}
+The norm of 4 hours is an average, not a yearly limit.
+
+\textbf{Half of the simulated years have no shortage, and one in ten has more than 30 hours.}
+
+So a contract that lets data centres switch off for only a few hours a year would fall short in the worst years, when it is needed most.
+\end{minipage}
+
+\vspace{0.3em}
+\begingroup\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Option} & \textbf{What it asks} & \textbf{What we find} \\
+\midrule
+Bring your own firm capacity & New data centres supply backup for their own load, as in Ireland & Consumers pay EUR 40 to 47 M a year less in later years. The system as a whole saves EUR 2 to 12 M \\
+Existing time-limited grid contract & Up to about 1,310 hours a year without supply & Pays only if an hour without power costs less than EUR 46/MWh \\
+Contract for shortages only (does not exist yet) & About 4 hours a year on average & Pays if it costs less than about EUR 13,800 to 14,700/MWh \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\begin{tcolorbox}[colback=briefpale,colframe=briefpale,sharp corners,boxsep=1pt,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=1em,after skip=0.6em]
+{\bfseries\color{briefnavy}Where TenneT's view would help most}
+\begin{enumerate}
+\item Can the split of ``Datacenters \& ICT'' between data centres and ICT be shared or published?
+\item Is our reading of the two added-capacity runs right?
+\item Can new capacity get a multi-year contract in the one-year-ahead auctions?
+\item What evidence is there on how far owners would raise their bids under pay-as-bid?
+\end{enumerate}
+\end{tcolorbox}
+
+\finding{Limits and further research}{}
+
+- **Need.** We take it from TenneT's published runs. Our own one-country model could not reproduce them, so we use it only for the timing of shortages.
+- **Cost.** It rests on a public supply curve and assumed bids. Energy-market income and neighbouring countries are held constant. With the gas-plant costs in TenneT's own data, pay-as-cleared could cost as much as EUR 1,180 M in the coordinated case. Use the costs to compare designs, not as a budget.
+- **Market power.** The largest owner is needed to meet demand in every simulation (it is "pivotal"). Holding back capacity under pay-as-cleared is not modelled.
+- **Next steps.** A coupled European model, strategic bidding under both pricing rules, and flexibility compared with grid investment.
+
+\vspace{0.5em}
+\briefend

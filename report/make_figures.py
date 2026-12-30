@@ -809,7 +809,6 @@ def fig_tornado() -> None:
 # ------------------------------------------------------------------ Checkpoint 3 & Brief figures
 RULE_COL = {"default": BLUE, "Belgian-calibrated": ORANGE}
 RULE_LAB = {"default": "Default bid rule (r = 0.5)", "Belgian-calibrated": "Belgian-calibrated (r = 0.28)"}
-VERM_FILL = (213 / 255, 94 / 255, 0, 0.16)
 
 
 def c1() -> None:
@@ -944,44 +943,6 @@ def cisaf() -> None:
     save(fig, "fig_5_9_cisaf")
 
 
-def trigger() -> None:
-    """The CBS trigger for the brief: CBS 2018 to 2025, model fan, back-test-corrected band, trigger band, MVZ high."""
-    from src.backtest_demand import CBS_GWH
-    fan = pd.read_csv(RES / "dash_dc_fan.csv")
-    fan = fan[(fan.view == "visible") & (fan.year <= 2030)]
-    paths = pd.read_csv(RES / "dash_mvz_paths.csv")
-    hi = paths[(paths.scenario == "high") & (paths.year <= 2030)]
-    trig = pd.read_csv(RES / "v3_cbs_trigger.csv")
-    t = trig[(trig.year.astype(str) == "2030") & (trig.basis == "growth")].set_index("ict_share").cbs_trigger_twh
-    lo_t, hi_t = float(t.loc[0.25]), float(t.loc[0.0])
-    bt = pd.read_csv(RES / "v3_backtest_corrected.csv").set_index("correction").loc["mean"]
-    c10, c50, c90 = (float(bt[f"dc_2030_p{k}"]) for k in (10, 50, 90))
-    fig, ax = plt.subplots(figsize=(7.4, 3.3))
-    ax.fill_between([2029, 2031.0], lo_t, hi_t, color=VERM_FILL, lw=0, zorder=0)
-    ax.annotate("", xy=(2029, (lo_t + hi_t) / 2), xytext=(2024.5, (lo_t + hi_t) / 2),
-                arrowprops=dict(arrowstyle="->", color=VERMILLION, lw=1))
-    ax.text(2018.1, (lo_t + hi_t) / 2, f"2030 trigger: the Dutch need returns above {lo_t:.1f} (ICT 25%)"
-            + chr(10) + f"to {hi_t:.1f} TWh (ICT 0%) in TenneT's coordinated run", va="center", ha="left", fontsize=8,
-            color=VERMILLION)
-    ax.fill_between(fan.year, fan.p10, fan.p90, color=SKY, alpha=0.35, lw=0, label="Model P10 to P90")
-    ax.plot(fan.year, fan.p50, color=BLUE, lw=2.2, label="Model P50 (visible-routes floor)")
-    ax.errorbar([2030.25], [c50], yerr=[[c50 - c10], [c90 - c50]], fmt="D", color=BLUE, mfc="white", ms=6,
-                elinewidth=5, ecolor=SKY, capsize=0, label="Back-test-corrected 2030," + chr(10) + "P50 and P10 to P90")
-    ax.errorbar([2030.65], [15.6], yerr=[[15.6 - 8.1], [19.4 - 15.6]], fmt="s", color=GREEN, mfc="white", ms=6,
-                elinewidth=2.4, ecolor=GREEN, capsize=3, label="PBL KEV 2026 (2030):" + chr(10) + "15.6 [8.1–19.4] TWh")
-    ax.plot(hi.year, hi.twh, ":", marker="^", color=MVZ_HIGH, ms=6, lw=1.2,
-            label="MVZ high growth on the CBS 2025 base" + chr(10) + "(published 2028 and 2030, lines between)")
-    ys = sorted(y for y in CBS_GWH if 2018 <= y <= 2025)
-    ax.plot(ys, [CBS_GWH[y] / 1000 for y in ys], "o", color=INK, ms=5, label="CBS measured")
-    ax.set_xlim(2017.6, 2031.0)
-    ax.set_ylim(0, 22.0)
-    ax.set_xticks(range(2018, 2031, 2))
-    ax.set_ylabel("Data-centre use (TWh a year)")
-    ax.legend(loc="upper left", fontsize=7.5, ncol=2, columnspacing=1.2)
-    fig.tight_layout()
-    save(fig, "fig_brief_trigger")
-
-
 def main() -> None:
     fig_fan()
     fig_needed()
@@ -1014,7 +975,6 @@ def main() -> None:
     c3()
     c4()
     cisaf()
-    trigger()
 
 
 if __name__ == "__main__":

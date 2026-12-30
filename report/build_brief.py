@@ -1,4 +1,4 @@
-"""Build the two-page brief: report/brief.md -> brief.tex (Pandoc) -> brief.pdf (XeLaTeX).
+"""Build the three-page brief: figures, then report/brief.md -> brief.tex (Pandoc) -> brief.pdf (XeLaTeX).
 
 Run: python report/build_brief.py
 """
@@ -11,12 +11,14 @@ from pathlib import Path
 import pypandoc
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brief_figures  # noqa: E402
 from build import xelatex  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
 
 def main() -> None:
+    brief_figures.main()
     tex = HERE / "brief.tex"
     pypandoc.convert_file(str(HERE / "brief.md"), "latex", format="markdown+autolink_bare_uris", outputfile=str(tex),
                           extra_args=["--standalone"])
