@@ -6,7 +6,7 @@ use of data centres. All data is public.
 
 - **Dashboard:** https://nl-capacity-mechanism.streamlit.app (plain-English and technical mode)
 - **Brief, five pages:** [read](brief/brief.pdf) or [download](https://github.com/Mukunda0720/nl-capacity-mechanism/raw/main/brief/brief.pdf)
-- **Author:** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments are welcome.
+- **Author:** Mukunda Badarinath, MSc Sustainable Energy Technology (TU Delft). [mukundabadarinath@gmail.com](mailto:mukundabadarinath@gmail.com) · [LinkedIn](https://www.linkedin.com/in/mukunda-badarinath-79b282213). Comments are welcome.
 
 This is an independent study. It is not a publication of TenneT and not a substitute for TenneT's own models.
 

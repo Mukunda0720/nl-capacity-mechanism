@@ -625,6 +625,6 @@ def render_about_box() -> None:
             f"Built from public data only. Not a substitute for TenneT's own models. Costs rest on public plant data "
             f"and assumed bids; use them to compare designs, not as a budget estimate. "
             f"[Policy brief]({BRIEF_URL}) · "
-            f"[Repository]({REPO_URL}) · [LinkedIn]({LINKEDIN_URL}). "
+            f"[Repository]({REPO_URL}) · [mukundabadarinath@gmail.com](mailto:mukundabadarinath@gmail.com) · [LinkedIn]({LINKEDIN_URL}). "
             f"Comments welcome."
         )

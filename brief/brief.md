@@ -210,7 +210,7 @@ Contract for shortages only (does not exist yet) & Switched off only when the wh
 \begin{tcolorbox}[colback=white,colframe=briefborder,boxrule=0.5pt,borderline north={2pt}{0pt}{briefnavy},sharp corners,boxsep=1pt,left=10pt,right=10pt,top=6pt,bottom=6pt,before skip=0pt,after skip=0.6em]
 {\small\bfseries\color{briefnavy}About the author}\par\vspace{0.2em}
 {\footnotesize Mukunda Badarinath holds an MSc in Sustainable Energy Technology from TU Delft and built this study independently, both the model and the dashboard. The MSc thesis (2025, with Tata Steel as external partner) developed a stochastic bidding model with risk management for the day-ahead electricity market.\par\vspace{0.3em}
-\textbf{Dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\qquad\textbf{Code and data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{GitHub}\par\vspace{0.15em}\textbf{Contact:} \href{mailto:mukundabadarinath@outlook.com}{mukundabadarinath@outlook.com}, \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\par}
+\textbf{Dashboard:} \href{https://nl-capacity-mechanism.streamlit.app}{nl-capacity-mechanism.streamlit.app}\qquad\textbf{Code and data:} \href{https://github.com/Mukunda0720/nl-capacity-mechanism}{GitHub}\par\vspace{0.15em}\textbf{Contact:} \href{mailto:mukundabadarinath@gmail.com}{mukundabadarinath@gmail.com}, \href{https://www.linkedin.com/in/mukunda-badarinath-79b282213}{LinkedIn}\par}
 \end{tcolorbox}
 
 \briefrefs
