@@ -96,177 +96,56 @@ def _mvz_high() -> pd.DataFrame:
 
 
 def fig_method() -> None:
-    """1. Clean horizontal 4-stage visual pipeline diagram (no confidence/tier footer tags)."""
-    fig, ax = plt.subplots(figsize=(10.0, 2.00))
-    ax.set_xlim(0, 10.0)
-    ax.set_ylim(0, 2.00)
-    ax.axis("off")
-
-    stages = [
-        {
-            "num": "STAGE 1",
-            "title": "Demand",
-            "color": BLUE,
-            "fill": SOFT_BLUE,
-            "lines": [
-                "10,000 Monte Carlo draws",
-                "Public queues & 9-pair CBS back-test",
-                "PBL KEV 2026 range",
-            ],
-        },
-        {
-            "num": "STAGE 2",
-            "title": "Adequacy & Grid",
-            "color": AMBER,
-            "fill": SOFT_AMBER,
-            "lines": [
-                "TenneT MVZ 2026 runs (1:1 rule)",
-                "36 ERAA climate years (timing)",
-                "JAO Core Flow-Based check",
-            ],
-        },
-        {
-            "num": "STAGE 3",
-            "title": "Auction",
-            "color": CORAL,
-            "fill": SOFT_CORAL,
-            "lines": [
-                "Public merit-order supply curve",
-                "Y-1 pay-as-bid vs pay-as-cleared",
-                "Elia CRM, EVA & ACER checks",
-            ],
-        },
-        {
-            "num": "STAGE 4",
-            "title": "Fairness & Flex",
-            "color": EMERALD,
-            "fill": SOFT_EMERALD,
-            "lines": [
-                "CISAF 90% vs ACM draft windows",
-                "Households vs flat DC load",
-                "DC adequacy contracts",
-            ],
-        },
+    """Vertical flowchart of the study: public data, what was done and what each step gives. Drawn at print size."""
+    steps = [
+        ("Demand", BLUE, SOFT_BLUE,
+         "CBS use 2017-2025, public grid\nqueues and grid limits",
+         "Simulate data-centre use 10,000 times;\ntest the method on nine past periods",
+         "Low and corrected\nestimates for 2030"),
+        ("Need", AMBER_DARK, SOFT_AMBER,
+         "TenneT's MVZ 2026 results,\nPBL projection, JAO grid data",
+         "Extend TenneT's results to any level of data-\ncentre use; vary the ICT split; check import room",
+         "Trigger in TWh,\nneed in GW"),
+        ("Scarce hours", SLATE, SOFT_SLATE,
+         "ERAA 2025 demand and weather\nfor five countries",
+         "Find the tightest hours in 36 weather years\n(used for timing only)",
+         "Hours that decide\nwho pays"),
+        ("Auction", CORAL, SOFT_CORAL,
+         "Public plant costs and\nBelgian auction results",
+         "Build a supply curve; compare pricing rules,\nbid cap, market power and contract length",
+         "Cost in EUR M\nper year"),
+        ("Who pays", EMERALD, SOFT_EMERALD,
+         "EU state-aid rule (CISAF) and\nACM's draft tariff windows",
+         "Split the cost over four user groups;\nvalue flexible use by households",
+         "Cost share and\nflexibility reward"),
+        ("Contracts", NAVY, "#E3E9F1",
+         "Irish rule (CRU) and Dutch\nnon-firm grid right (TDTR85)",
+         "Compare own backup, the non-firm right and\na contract for shortages only",
+         "Savings and break-\neven per contract"),
     ]
-
-    box_w = 2.26
-    gap = 0.26
-    x0 = 0.09
-    box_y = 0.08
-    box_h = 1.84
-    hdr_h = 0.56
-
-    for idx, st in enumerate(stages):
-        x = x0 + idx * (box_w + gap)
-        # Main card
-        card = patches.FancyBboxPatch(
-            (x, box_y),
-            box_w,
-            box_h,
-            boxstyle="round,pad=0.02,rounding_size=0.09",
-            facecolor="#FFFFFF",
-            edgecolor=st["color"],
-            linewidth=1.35,
-            zorder=2,
-        )
-        ax.add_patch(card)
-
-        # Header tinted strip
-        hdr = patches.FancyBboxPatch(
-            (x, box_y + box_h - hdr_h),
-            box_w,
-            hdr_h,
-            boxstyle="round,pad=0.02,rounding_size=0.09",
-            facecolor=st["fill"],
-            edgecolor="none",
-            zorder=3,
-        )
-        ax.add_patch(hdr)
-        ax.add_patch(
-            patches.Rectangle(
-                (x - 0.015, box_y + box_h - hdr_h - 0.02),
-                box_w + 0.03,
-                0.13,
-                facecolor=st["fill"],
-                edgecolor="none",
-                zorder=3,
-            )
-        )
-        ax.plot(
-            [x - 0.01, x + box_w + 0.01],
-            [box_y + box_h - hdr_h - 0.02, box_y + box_h - hdr_h - 0.02],
-            color=st["color"],
-            lw=0.85,
-            alpha=0.45,
-            zorder=4,
-        )
-        card_top = patches.FancyBboxPatch(
-            (x, box_y),
-            box_w,
-            box_h,
-            boxstyle="round,pad=0.02,rounding_size=0.09",
-            facecolor="none",
-            edgecolor=st["color"],
-            linewidth=1.35,
-            zorder=5,
-        )
-        ax.add_patch(card_top)
-
-        # Stage label & title
-        ax.text(
-            x + 0.10,
-            box_y + box_h - 0.17,
-            st["num"],
-            fontsize=8.5,
-            fontweight="bold",
-            color=st["color"],
-            va="center",
-            ha="left",
-            zorder=6,
-        )
-        ax.text(
-            x + 0.10,
-            box_y + box_h - 0.41,
-            st["title"],
-            fontsize=11.6,
-            fontweight="bold",
-            color=NAVY,
-            va="center",
-            ha="left",
-            zorder=6,
-        )
-
-        # Body text lines
-        body_y = box_y + box_h - hdr_h - 0.28
-        for j, line in enumerate(st["lines"]):
-            ax.text(
-                x + 0.09,
-                body_y - j * 0.36,
-                line,
-                fontsize=8.6,
-                fontweight="normal",
-                color=INK,
-                va="center",
-                ha="left",
-                zorder=6,
-            )
-
-        # Connecting arrow to next stage
-        if idx < len(stages) - 1:
-            ax_start = x + box_w + 0.03
-            ax_end = x + box_w + gap - 0.03
-            ay = box_y + box_h / 2
-            arrow = patches.FancyArrowPatch(
-                (ax_start, ay),
-                (ax_end, ay),
-                arrowstyle="-|>,head_length=5.5,head_width=3.8",
-                color=SLATE,
-                linewidth=1.6,
-                zorder=6,
-            )
-            ax.add_patch(arrow)
-
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    w, row, gap, head = 6.7, 0.42, 0.15, 0.24
+    h = head + len(steps) * row + (len(steps) - 1) * gap + 0.04
+    fig = plt.figure(figsize=(w, h))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    cols = (0.10, 1.42, 3.22, 5.62)
+    for x, lab in zip(cols, ("Step", "Public data used", "What was done", "Result")):
+        ax.text(x, h - 0.11, lab, fontsize=8, fontweight="bold", color=SLATE, va="center")
+    for i, (name, col, fill, data, done, gives) in enumerate(steps):
+        y = h - head - (i + 1) * row - i * gap
+        ax.add_patch(patches.Rectangle((0.02, y), w - 0.04, row, facecolor="#FFFFFF", edgecolor=col, lw=0.9))
+        ax.add_patch(patches.Rectangle((0.02, y), 1.28, row, facecolor=fill, edgecolor=col, lw=0.9))
+        ax.add_patch(patches.Rectangle((5.52, y), w - 0.02 - 5.52, row, facecolor=fill, edgecolor="none", zorder=0.9))
+        mid = y + row / 2
+        ax.text(cols[0], mid, f"{i + 1}. {name}", fontsize=8.8, fontweight="bold", color=col, va="center")
+        ax.text(cols[1], mid, data, fontsize=7.6, va="center", linespacing=1.15)
+        ax.text(cols[2], mid, done, fontsize=7.6, va="center", linespacing=1.15)
+        ax.text(cols[3], mid, gives, fontsize=7.6, fontweight="bold", color=NAVY, va="center", linespacing=1.15)
+        if i < len(steps) - 1:
+            ax.add_patch(patches.FancyArrowPatch((0.66, y - 0.005), (0.66, y - gap + 0.005), color=SLATE, lw=1.1,
+                                                 arrowstyle="-|>,head_length=3.5,head_width=2.6", shrinkA=0, shrinkB=0))
     save(fig, "fig_method")
 
 
@@ -403,7 +282,7 @@ def fig_need() -> None:
                     color=col, fontsize=9)
     ax.text(5.85, 3.25, "If only the Netherlands\nadds capacity", color=CORAL, fontsize=9.2, fontweight="bold", va="center")
     ax.text(5.85, 0.5, "If all of Europe\nadds capacity", color=BLUE, fontsize=9.2, fontweight="bold", va="center")
-    for val, lab in ((CBS_2025_TWH, "2025 use"), (floor, "Our floor"), (corr, "Corrected"), (PBL_2030[1], "PBL")):
+    for val, lab in ((CBS_2025_TWH, "2025 use"), (floor, "Floor"), (corr, "Corrected"), (PBL_2030[1], "PBL")):
         ax.plot([val, val], [0, 4.55], color=SLATE, lw=0.8, ls=":", zorder=1)
         ax.text(val, 4.62, f"{lab}\n{val:.1f}", ha="left" if val == CBS_2025_TWH else "center", va="bottom", fontsize=8.3,
                 color=INK, linespacing=1.15)
@@ -429,7 +308,7 @@ def fig_ict() -> None:
     ax.text(49, 17.2, "Dutch need", color=AMBER_DARK, fontweight="bold", fontsize=9, ha="right", va="center")
     ax.text(1.2, 7.0, "No Dutch need", color=SLATE, fontweight="bold", fontsize=9, va="center")
     for lab, v, col in (("PBL", PBL_2030[1], EMERALD), ("Corrected", float(bt.loc["mean"].dc_2030_p50), NAVY),
-                        ("Our floor", float(bt.loc["model as published"].dc_2030_p50), BLUE)):
+                        ("Floor", float(bt.loc["model as published"].dc_2030_p50), BLUE)):
         ax.axhline(v, color=col, lw=1.2, ls="--", zorder=3)
         ax.text(49, v + 0.18, f"{lab} {v:.1f}", color=col, fontsize=8.6, fontweight="bold", ha="right", va="bottom", zorder=5)
         s = np.interp(-v, -y, x)

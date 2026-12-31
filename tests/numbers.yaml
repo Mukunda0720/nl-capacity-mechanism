@@ -1399,7 +1399,7 @@ numbers:
     correction: model as published
   round: 1
   text:
-    brief: our floor of 9.4 TWh
+    brief: the floor of 9.4 TWh
   docs:
   - brief
 - id: need_share_published_ict25

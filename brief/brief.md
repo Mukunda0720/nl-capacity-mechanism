@@ -69,7 +69,7 @@ TenneT gives these results for one level of data-centre use. Figure 1 extends th
 
 \figtitle{1}{With European coordination, data centres decide whether there is a Dutch need at all}
 \cfig{0.91}{figures/fig_need.png}
-\fignote{Dots show TenneT's results for 2030 with high demand; the bands extend them to other levels of data-centre use. Lower edge of each band: all growth is data centres. Upper edge: a quarter is other ICT (Section 3). Demand and added capacity abroad are held constant. Sources: Statistics Netherlands (CBS, 2026), PBL (2026), TenneT (2026a), own calculation.}
+\fignote{Dots show TenneT's results for 2030 with high demand; the bands extend them to other levels of data-centre use. Lower edge of each band: all growth is data centres. Upper edge: a quarter is other ICT (Section 3). Demand and added capacity abroad are held constant. Sources: Statistics Netherlands (CBS, 2026), PBL (2026), TenneT (2026a), own calculations.}
 
 - **With European coordination, data centres decide.** The need is zero until they pass the trigger. At the 15.6 TWh that PBL projects, it is 0.2 to 0.5 GW.
 - **Without it, they do not.** Even with no data-centre growth after 2025, the Netherlands would need 2.4 GW.
@@ -80,9 +80,9 @@ TenneT gives these results for one level of data-centre use. Figure 1 extends th
 
 \figtitle{2}{Public estimates for 2030 lie below, inside and above the trigger}
 \cfig{0.80}{figures/fig_trigger.png}
-\fignote{Panel A: measured use to 2025, our floor (10th to 90th percentile) and TenneT's high-demand growth added to the 2025 CBS figure. Panel B: estimates for 2030 with their ranges. Estimates above the orange band imply a Dutch need. Sources: CBS (2026), TenneT (2026a), PBL (2026, p. 112), own model.}
+\fignote{Panel A: measured use to 2025, this study's low estimate, the floor (10th to 90th percentile) and TenneT's high-demand growth added to the 2025 CBS figure. Panel B: estimates for 2030 with their ranges. Estimates above the orange band imply a Dutch need. Sources: CBS (2026), TenneT (2026a), PBL (2026, p. 112), own calculations.}
 
-- **Below: our floor of 9.4 TWh.** It counts only growth visible in public grid queues, less expected drop-out. It is a low estimate, not a forecast or a volume to buy.
+- **Below: the floor of 9.4 TWh.** It counts only growth visible in public grid queues, less expected drop-out. It is a low estimate, not a forecast or a volume to buy.
 - **Inside: 12.5 TWh after correction.** We tested the method on nine past periods and it came out 25% too low on average. The correction may go somewhat too far.
 - **Above: PBL's 15.6 TWh.** The range is wide, though. At its low end (8.1 TWh) there is no need.
 
@@ -98,11 +98,11 @@ TenneT publishes one demand line, called ``Datacenters''. Its values are the sam
 
 The split matters because other ICT uses up part of the growth in TenneT's scenario. The larger that part, the less room is left for data centres before a Dutch need appears.
 
-With our corrected estimate of 12.5 TWh, a need appears once about 10\% of the growth is other ICT. At our floor it takes about 37\%. At PBL's 15.6 TWh there is a need whatever the split.
+With the corrected estimate of 12.5 TWh, a need appears once about 10\% of the growth is other ICT. At the floor it takes about 37\%. At PBL's 15.6 TWh there is a need whatever the split.
 \end{minipage}
 
 \vspace{0.35em}
-\fignote{The orange line is the trigger. A Dutch need arises where an estimate (dashed) lies in the shaded area; the percentages mark the share of other ICT at which this starts. All of Europe adds capacity. Sources: CBS (2026), PBL (2026), TenneT (2026a), own model.}
+\fignote{The orange line is the trigger. A Dutch need arises where an estimate (dashed) lies in the shaded area; the percentages mark the share of other ICT at which this starts. All of Europe adds capacity. Sources: CBS (2026), PBL (2026), TenneT (2026a), own calculations.}
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{7.2cm}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
@@ -110,7 +110,7 @@ With our corrected estimate of 12.5 TWh, a need appears once about 10\% of the g
 \textbf{Share of the growth that is other ICT} & \textbf{None} & \textbf{A quarter} & \textbf{A third} \\
 \midrule
 Trigger, TWh in 2030 & 13.7 & 10.8 & 9.8 \\
-Simulations with a Dutch need, our floor & 0\% & 6\% & 34\% \\
+Simulations with a Dutch need, the floor & 0\% & 6\% & 34\% \\
 Simulations with a Dutch need, corrected & 21\% & 80\% & 91\% \\
 Dutch need at PBL's 15.6 TWh & 0.2 GW & 0.5 GW & 0.7 GW \\
 \bottomrule
@@ -119,28 +119,30 @@ Dutch need at PBL's 15.6 TWh & 0.2 GW & 0.5 GW & 0.7 GW \\
 
 \newpage
 
-The trigger has other uncertainties too. Another set of simulated years could move it by about ±4 to 6 TWh (90% range; our calculation with the method of MVZ p. 58, on its 2028 run before the October correction). If the gap between TenneT's and CBS's figures stayed at its 2023 level, it would be 15.4 TWh. It is a range to follow in the yearly CBS data, not a sharp limit.
+The trigger has other uncertainties too. Another set of simulated years could move it by about ±4 to 6 TWh (90% range; own calculation with the method of MVZ p. 58, on its 2028 run before the October correction). If the gap between TenneT's and CBS's figures stayed at its 2023 level, it would be 15.4 TWh. It is a range to follow in the yearly CBS data, not a sharp limit.
 
-We start from TenneT's runs for a reason. Our own one-country model finds a need of only about 0.5 GW where TenneT finds 3.7 GW, most likely because it cannot show how countries share shortages. Imports are also not guaranteed. In the winter hours we sampled for 2024-25 and 2025-26, the mainland grid had room for 3.7 GW of imports in 72\% of the hours (JAO, 2024-2026), and room on the grid does not mean that neighbours have power to spare.
+This study builds on TenneT's runs because shortages cross borders. The model built for this study covers only the Netherlands and finds a need of about 0.5 GW, against TenneT's 3.7 GW. The most likely reason is that it cannot show several countries being short at the same time.
+
+Imports may not fill this gap. In a sample of winter hours from 2024-25 and 2025-26, the mainland grid had room for 3.7 GW of imports in 72\% of the hours (JAO, 2024-2026). Even then, neighbours may have no power to spare.
 
 \finding{4. The auction rules decide what it costs}
 
-Under pay-as-bid, the published Dutch direction (TenneT, 2026b), each winner gets its own bid. Under pay-as-cleared, the EU fast-track rule (CISAF; EC, 2025), all winners get the same price, normally the highest accepted bid. We compare both on the same volume, bought one year ahead (Y-1). Bids of existing plants are capped at 30 kEUR/MW a year (our assumption) unless they prove higher costs.
+Under pay-as-bid, the published Dutch direction (TenneT, 2026b), each winner gets its own bid. Under pay-as-cleared, the EU fast-track rule (CISAF; EC, 2025), all winners get the same price, normally the highest accepted bid. We compare both on the same volume, bought one year ahead (Y-1). Bids of existing plants are capped at 30 kEUR/MW a year (an assumption of this study) unless they prove higher costs.
 
-\figtitle{4}{Pay-as-cleared costs more on our central estimates, and far more when supply is short}
+\figtitle{4}{Pay-as-cleared costs more on central estimates, and far more when supply is short}
 \cfig{0.84}{figures/fig_cost.png}
-\fignote{Blue bars run from bids at cost to bids raised towards the expected price. Red line: range for the market income of closing gas plants. Grey area: the cabinet's estimate for a design like Belgium's. Green line: Belgian auction prices applied to our Dutch volume. High demand; 30\% of closing gas plants mothballed. Sources: KGG (2026, p. 9), Elia (2025--2026), own model.}
+\fignote{Blue bars run from bids at cost to bids raised towards the expected price. Red line: range for the market income of closing gas plants. Grey area: the cabinet's estimate for a design like Belgium's. Green line: Belgian auction prices applied to the Dutch volume in this study. High demand; 30\% of closing gas plants mothballed. Sources: KGG (2026, p. 9), Elia (2025--2026), own calculations.}
 
 - **How plants bid decides the saving.** With European coordination, pay-as-bid costs EUR 224 to 450 M a year and pay-as-cleared EUR 514 M (343 to 686). If plants bid their cost, pay-as-bid saves EUR 198 to 290 M. If they bid up towards the expected price, EUR 64 to 69 M is left.
-- **A price cap limits market power.** The auction cannot be filled without the largest owner. Under pay-as-bid that owner could add EUR 16 to 53 M a year with the cap we assume, and EUR 113 to 201 M without one.
+- **A price cap limits market power.** The auction cannot be filled without the largest owner. Under pay-as-bid that owner could add EUR 16 to 53 M a year with the assumed cap, and EUR 113 to 201 M without one.
 - **Going alone costs more.** We assume nobody builds a new plant on a one-year contract, so 1.64 GW stays short. Pay-as-cleared then costs EUR 1,481 M, or EUR 1,086 M if multi-year contracts bring in new plants. With ACER's Dutch plant costs both are almost 30% higher (ACER, 2026).
-- **Buying less saves money but adds risk.** If demand follows our floor, sizing to it saves EUR 25 to 128 M a year under pay-as-bid with European coordination, and EUR 7 to 91 M with our corrected estimate. If demand is higher, the system could be short.
+- **Buying less saves money but adds risk.** If demand follows the floor, sizing to it saves EUR 25 to 128 M a year under pay-as-bid with European coordination, and EUR 7 to 91 M with the corrected estimate. If demand is higher, the system could be short.
 
 \finding{5. Households would pay more than their share of use}
 
 \figtitle{5}{Who pays (A), and the flexibility reward that is left under fixed tariff windows (B)}
 \cfig{0.76}{figures/fig_shares_flex.png}
-\fignote{Panel A: share of electricity use and share of cost under ACM's draft tariff windows and under a charge on the scarcest hours. Panel B: part of the household saving from shifting use that remains under ACM's windows, relative to a charge on the scarcest hours only. Data centres: TenneT's category. Sources: PBL (2026, p. 107), ACM (2026, p. 4), own model.}
+\fignote{Panel A: share of electricity use and share of cost under ACM's draft tariff windows and under a charge on the scarcest hours. Panel B: part of the household saving from shifting use that remains under ACM's windows, relative to a charge on the scarcest hours only. Data centres: TenneT's category. Sources: PBL (2026, p. 107), ACM (2026, p. 4), own calculations.}
 
 The plan puts at least 90% of the cost on the scarcest hours (CISAF; EC, 2025). Household use is relatively high then, while data-centre use is flat. So households would pay 27% of the cost, or EUR 61 to 122 M a year under pay-as-bid. Fixed tariff windows, as the regulator ACM drafts them (ACM, 2026), lower that to 24%, but they also weaken the reward for being flexible: a home battery keeps 62% of its saving, a heat pump 18% and smart EV charging 9%.
 
@@ -164,7 +166,7 @@ So a contract that can switch a data centre off for only a few hours a year woul
 \toprule
 \textbf{Contract option} & \textbf{What it asks} & \textbf{What we find} \\
 \midrule
-Own firm capacity, as in Ireland (CRU, 2025) & New data centres supply backup for their load in later delivery years & Consumers pay EUR 40 to 47 M/yr less; the system saves EUR 2 to 12 M/yr beyond sizing to our floor \\
+Own firm capacity, as in Ireland (CRU, 2025) & New data centres supply backup for their load in later delivery years & Consumers pay EUR 40 to 47 M/yr less; the system saves EUR 2 to 12 M/yr beyond sizing to the floor \\
 Existing non-firm grid right (TDTR85; ACM, 2024) & Up to about 1,310 hours/yr without grid transport & Beats building a gas turbine only if lost computing costs less than EUR 46/MWh \\
 Contract for shortages only (does not exist yet) & Switched off only when the whole system is short, about 4 hours/yr on average & Same test: less than about EUR 13,800 to 14,700/MWh. Could suit computing that can pause \\
 \bottomrule
@@ -175,20 +177,20 @@ Contract for shortages only (does not exist yet) & Switched off only when the wh
 
 \finding{Method}
 
-\figtitle{7}{Structure of the model}
+\figtitle{7}{Main steps of the study}
 \cfig{1.0}{figures/fig_method.png}
 
-\fignote{Each stage uses the result of the previous one. Source: own model.}
+\fignote{The need and the scarce hours feed the auction, the cost split and the contracts. ACM: Dutch energy regulator. ERAA: European adequacy assessment. JAO: data on cross-border grid capacity. Source: own illustration.}
 
-\vspace{0.7em}
+\vspace{0.5em}
 
 \begin{tcbraster}[raster columns=2, raster equal height, raster column skip=0.4cm, raster before skip=0pt, raster after skip=0.8em]
 \begin{tcolorbox}[colback=briefcard,colframe=briefborder,boxrule=0.5pt,borderline north={2pt}{0pt}{briefgrey},sharp corners,boxsep=1pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
 {\small\bfseries\color{briefnavy}Limits of this study}\par\vspace{0.22em}
 \footnotesize
 \begin{itemize}[leftmargin=1.1em,itemsep=0.22em,topsep=0pt]
-\item The need comes from TenneT's runs. Our own model only times the scarce hours.
-\item Costs rest on our own supply curve, with market income and neighbours held fixed. They compare designs and are not a budget: with TenneT's highest gas-plant costs and no market income for closing plants, pay-as-cleared could reach EUR 1,180 M/yr even with European coordination.
+\item The need comes from TenneT's runs. The study's own model only times the scarce hours.
+\item Costs rest on a supply curve built from public data, with market income and neighbours held fixed. They compare designs and are not a budget: with TenneT's highest gas-plant costs and no market income for closing plants, pay-as-cleared could reach EUR 1,180 M/yr even with European coordination.
 \item Holding back capacity under pay-as-cleared is not modelled.
 \end{itemize}
 \end{tcolorbox}

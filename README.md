@@ -18,7 +18,7 @@ This is an independent study. It is not a publication of TenneT and not a substi
    add its own only if data centres use more than about 10.8 to 13.7 TWh in 2030. They used 5.7 TWh in 2025. If only
    the Netherlands adds capacity, a need remains whatever data centres do.
 2. **An unpublished split moves that trigger.** TenneT's "Datacenters" category has the same values as the grid
-   operators' "Datacenters & ICT". At our corrected estimate of 12.5 TWh, a need appears once about 10% of the growth is
+   operators' "Datacenters & ICT". At the corrected estimate of 12.5 TWh, a need appears once about 10% of the growth is
    other ICT.
 3. **How plants bid decides what pay-as-bid saves.** With European coordination, pay-as-bid costs EUR 224 to 450 M a year
    and pay-as-cleared EUR 514 M (343 to 686). The saving is EUR 198 to 290 M if plants bid their cost, and EUR 64 to 69 M
@@ -45,10 +45,10 @@ this in a three-zone model with transfer limits and with flow-based coupling.
 
 ## Limits
 
-- The need comes from TenneT's published runs. Our own one-country model could not reproduce them (it finds about 0.5 GW
+- The need comes from TenneT's published runs. The study's own one-country model could not reproduce them (it finds about 0.5 GW
   where TenneT finds 3.7 GW), so it is used only for the timing of scarce hours.
 - Another set of simulated years could move the trigger by about ±4 to 6 TWh.
-- Costs rest on our own supply curve, with market income and neighbouring countries held fixed. Use them to compare
+- Costs rest on the study's own supply curve, with market income and neighbouring countries held fixed. Use them to compare
   designs, not as a budget.
 - Holding back capacity under pay-as-cleared is not modelled.
 
