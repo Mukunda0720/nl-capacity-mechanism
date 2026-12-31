@@ -121,9 +121,9 @@ Dutch need at PBL's 15.6 TWh & 0.2 GW & 0.5 GW & 0.7 GW \\
 
 The trigger has other uncertainties too. Another set of simulated years could move it by about ±4 to 6 TWh (90% range; own calculation with the method of MVZ p. 58, on its 2028 run before the October correction). If the gap between TenneT's and CBS's figures stayed at its 2023 level, it would be 15.4 TWh. It is a range to follow in the yearly CBS data, not a sharp limit.
 
-This study builds on TenneT's runs because shortages cross borders. The model built for this study covers only the Netherlands and finds a need of about 0.5 GW, against TenneT's 3.7 GW. The most likely reason is that it cannot show several countries being short at the same time.
+The need in this brief comes from TenneT's results, because TenneT models the whole European system. In a cold, still winter, several countries can be short of power at the same time. The model built for this study covers only the Netherlands and cannot show this. That is the most likely reason why it finds a need of only about 0.5 GW, against TenneT's 3.7 GW.
 
-Imports may not fill this gap. In a sample of winter hours from 2024-25 and 2025-26, the mainland grid had room for 3.7 GW of imports in 72\% of the hours (JAO, 2024-2026). Even then, neighbours may have no power to spare.
+Imports cannot be counted on to fill this gap. In a sample of winter hours from 2024-25 and 2025-26, the mainland grid had room for 3.7 GW of imports in 72\% of the hours (JAO, 2024-2026). Even when the grid has room, neighbouring countries may face the same shortage and have no power to spare.
 
 \finding{4. The auction rules decide what it costs}
 
